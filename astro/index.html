@@ -545,6 +545,13 @@ html body .tl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;wi
 html body .tl input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 html body .tl input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
 html body .tl span{font-size:13px;color:var(--ink);font-weight:500}
+/* save the horizon map: a download button on the map, shown on hover (always on touch screens) */
+html body .lb .minibox{position:relative;width:max-content;margin:0 auto}
+html body .lb .minisave{position:absolute;top:2px;right:2px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--ink);cursor:pointer;opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s,color .15s,border-color .15s;backdrop-filter:blur(6px)}
+html body .lb .minibox:hover .minisave,html body .lb .minisave:focus-visible{opacity:1;transform:none}
+html body .lb .minisave:hover{border-color:var(--accent);color:var(--accent)}
+html body .lb .minisave svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:none){html body .lb .minisave{opacity:1;transform:none}}
 /* year dropdown + smaller header totals */
 html body #yearSel{width:auto;min-width:130px;height:32px;font-size:13px}
 @media (max-width:760px){html body #yearSel{width:100%;height:40px;font-size:15px}html body .fgyear{display:block}html body .fgyear .flabel{display:block;margin-bottom:6px}}
@@ -641,7 +648,7 @@ html body .lb #lbSky{background:var(--accent);color:#fff;font-weight:600}html bo
     <p class="exlab" id="lbExLab" hidden></p><div class="exs" id="lbEx" hidden></div>
     <dl id="lbMeta"></dl>
       <details class="tech" id="lbTech"><summary>Technical details</summary><dl id="lbTechDl"></dl></details>
-    <div class="mini"><canvas id="lbMini" width="260" height="260" aria-label="Where the object stood in the sky"></canvas><p id="lbMiniCap"></p></div>
+    <div class="mini"><div class="minibox"><canvas id="lbMini" width="260" height="260" aria-label="Where the object stood in the sky"></canvas><button type="button" class="minisave" id="lbMiniSave" title="Save map (480 × 480 PNG) + details (.txt)" aria-label="Save this map as a 480 × 480 PNG and a text file with all the details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button></div><p id="lbMiniCap"></p></div>
     <div class="row skyrow"><button class="btn" id="lbSky">Show on sky map</button></div>
     <p class="zhint" id="lbZHint" hidden>Click to enlarge · double-click to reset</p>
   </aside>
@@ -16372,7 +16379,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
 }
 /* ---------- lightbox ---------- */
 let cur=-1, mode='still';
-let cmpI=-1, zoom=false, exI=-1;
+let cmpI=-1, zoom=false, exI=-1, lbInfo=null;
 function loadInto(img,src,onDone){ const tok=(img._tok=(img._tok||0)+1); img.classList.add('loading'); img.removeAttribute('src');
   const done=()=>{ if(tok!==img._tok) return; img.classList.remove('loading'); onDone&&onDone(); }; img.onload=done; img.onerror=done; img.src=src; if(img.complete&&img.naturalWidth) done(); }
 function openLB(i,keepMode){
@@ -16389,7 +16396,7 @@ function openLB(i,keepMode){
   $('#lbTitle').textContent=it.t;
   /* Animation and Labels as on/off switches; both off = the photo */
   const sw=(m,txt,tip)=>`<button type="button" class="sw" role="switch" data-m="${m}" aria-checked="${mode===m}"${tip?` title="${tip}"`:''}><i aria-hidden="true"></i>${txt}</button>`;
-  $('#lbModes').innerHTML=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Labels','Features named by Skyshot'):'');
+  $('#lbModes').innerHTML=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Show labels','Features named by Skyshot'):'');
   const same=ITEMS.filter(x=>x.target===it.target&&x.i!==it.i);
   $('#lbTools').innerHTML=''; $('#lbTools').hidden=true;   /* "Compare with…" removed */
   let altTxt=''; if(it.ra!=null&&it.ts){ useSite(it); const [al,az]=altAz(it.ra,it.dec,lstDeg(it.ts)); altTxt=`${al.toFixed(0)}° · ${azName(az)} · from ${SITE.name}`; }
@@ -16415,6 +16422,7 @@ function openLB(i,keepMode){
   if(it.wcs) tech.push(['Plate solve',`Skyshot · ${(it.wcs.s*it.wcs.w).toFixed(2)}° wide · rotation ${it.wcs.rot.toFixed(1)}°${it.wcs.mir?' · mirrored':''}`]);
   const exl=it.ex||[]; $('#lbEx').hidden=$('#lbExLab').hidden=!exl.length;
   if(exl.length){ $('#lbExLab').textContent=`${exl.length+1} photos from this night`; $('#lbEx').innerHTML=[it,...exl].map((m,k)=>`<button type="button" data-x="${k-1}" aria-pressed="${k-1===exI}" aria-label="Photo ${k+1} of ${exl.length+1}"><img src="${m.th}" alt="" loading="lazy">${m.anim?'<i>Anim</i>':''}</button>`).join(''); }
+  lbInfo={i:cur,rows,tech};
   $('#lbMeta').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#lbTechDl').innerHTML=tech.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join(''); $('#lbTech').hidden=!tech.length;
   $('#lbSky').hidden=it.ra==null;
@@ -16427,13 +16435,15 @@ function openLB(i,keepMode){
 $('#lbEx').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;exI=+b.dataset.x;cmpI=-1;zoom=false;mode='still';openLB(cur,true);});
 $('#lbTools').addEventListener('change',e=>{ if(e.target.id==='lbCmp'){cmpI=+e.target.value;zoom=false;openLB(cur,true);} });
 /* mini sky: the sky dome seen from below, zenith in the centre, north up, east left */
-function drawMini(it){
-  const cv=$('#lbMini'), c=cv.getContext('2d'), wrap=cv.parentElement;
-  if(it.ra==null||!it.ts){wrap.hidden=true;return;} wrap.hidden=false;
-  const dpr=window.devicePixelRatio||1, S=260; cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px'; c.setTransform(dpr,0,0,dpr,0,0);
+function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that size instead of the panel's map */
+  const cv=out?out.canvas:$('#lbMini'), c=cv.getContext('2d'), wrap=cv.parentElement;
+  if(it.ra==null||!it.ts){ if(!out) wrap.hidden=true; return; } if(!out) wrap.hidden=false;
+  const S=260, dpr=out?out.size/(S+28):(window.devicePixelRatio||1);   /* export: 14 px margin round the compass letters */
+  if(out){ cv.width=cv.height=out.size; c.fillStyle='#121518'; c.fillRect(0,0,out.size,out.size); c.setTransform(dpr,0,0,dpr,14*dpr,14*dpr); }
+  else { cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px'; c.setTransform(dpr,0,0,dpr,0,0); }
   useSite(it); const lst=lstDeg(it.ts), R=112, cx=S/2, cy=S/2;
   const pt=(al,az)=>{const r=(90-al)/90*R, A=az*D2R; return [cx-r*Math.sin(A), cy-r*Math.cos(A)];};
-  c.clearRect(0,0,S,S); c.fillStyle='#070A14'; c.beginPath(); c.arc(cx,cy,R,0,7); c.fill();
+  if(!out) c.clearRect(0,0,S,S); c.fillStyle='#070A14'; c.beginPath(); c.arc(cx,cy,R,0,7); c.fill();
   c.strokeStyle='rgba(143,165,255,.18)'; c.lineWidth=1; for(const al of [30,60]){c.beginPath();c.arc(cx,cy,(90-al)/90*R,0,7);c.stroke();}
   for(let A=0;A<360;A+=45){const p=pt(0,A);c.beginPath();c.moveTo(cx,cy);c.lineTo(p[0],p[1]);c.stroke();}
   for(const [ra,dec,m] of SKY.stars){ if(m>3.6) continue; const [al,az]=altAz(ra,dec,lst); if(al<0) continue; const p=pt(al,az);
@@ -16444,6 +16454,7 @@ function drawMini(it){
   const [al,az]=altAz(it.ra,it.dec,lst);
   if(al>=0){ const p=pt(al,az); c.fillStyle='rgba(5,7,15,.9)'; c.beginPath(); c.arc(p[0],p[1],7.5,0,7); c.fill(); c.fillStyle=colorOf(it); c.beginPath(); c.arc(p[0],p[1],5.5,0,7); c.fill();
     c.strokeStyle='#fff'; c.lineWidth=1.2; c.beginPath(); c.arc(p[0],p[1],10,0,7); c.stroke(); }
+  if(out) return;
   $('#lbMiniCap').textContent=`${it.target} at ${al.toFixed(0)}° altitude, ${azName(az)} · ${SITE.name}, ${it.tsApprox?'~':''}${locT(it.ts)}`;
 }
 function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cur; cmpI=-1;zoom=false;exI=-1;
@@ -16982,6 +16993,28 @@ $('#linkBtn').onclick=async()=>{ let base; try{ base=window.top===window?locatio
     try{ const ta=document.createElement('textarea'); ta.value=url; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(e2){} }
   if(ok){ b.classList.add('ok'); b.title='Link copied'; clearTimeout(b._k); b._k=setTimeout(()=>{b.classList.remove('ok');b.title='Copy link to this view';},1800); if(state.view==='sky') toast('Link copied'); }
   else if(state.view==='sky') toast('Copy this link: '+url); else b.title=url; };
+/* ---------- save the horizon map (480 × 480 PNG) and a text file with every detail of the photo ---------- */
+async function saveFile(name,blob){
+  const dl=window.claude&&claude.use?await claude.use('downloads').catch(()=>null):null;   /* inside claude.ai */
+  if(dl){ try{ await dl.save({filename:name,data:blob}); return true; }catch(e){ return false; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); return true; }
+$('#lbMiniSave').onclick=async()=>{
+  const it=ITEMS[cur]; if(!it||it.ra==null||!it.ts) return;
+  const c=document.createElement('canvas'); drawMini(it,{canvas:c,size:480});
+  const png=await new Promise(r=>c.toBlob(r,'image/png'));
+  const plain=v=>String(v).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+  const I=lbInfo&&lbInfo.i===cur?lbInfo:{rows:[],tech:[]}, w=Math.max(...[...I.rows,...I.tech].map(r=>r[0].length),8)+2;
+  const line=([a,b])=>(a+':').padEnd(w)+plain(b);
+  const txt=[it.t, ...(it.kind!==it.t?[it.kind]:[]), (SHARE_BASE||'https://www.alach.pl/astro/')+'#sky/'+it.id, '',
+    ...I.rows.map(line), '', 'Technical details', ...I.tech.map(line), '',
+    'Sky map', $('#lbMiniCap').textContent,
+    'Horizon view seen from '+SITE.name+' ('+SITE.lat.toFixed(3)+'°, '+SITE.lon.toFixed(3)+'°): zenith in the centre, horizon on the green circle, north up, east left; stars to magnitude 3.6.',
+    '', 'Saved from AlachAstro '+new Date().toISOString().slice(0,10)].join('\n');
+  const base='alachastro-'+it.id;
+  const ok1=await saveFile(base+'-sky.png',png), ok2=await saveFile(base+'-details.txt',new Blob([txt+'\n'],{type:'text/plain;charset=utf-8'}));
+  if(typeof toast==='function') toast(ok1&&ok2?'Map and details saved':'Could not save the files');
+};
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.k); toast.k=setTimeout(()=>t.hidden=true,msg.length>40?6000:2200); }
 $('#snap').onclick=async()=>{
   drawSky(); const c=skySnapshot(); const name='alachastro-sky-'+new Date().toISOString().slice(0,10)+'.png';
@@ -17073,6 +17106,15 @@ function hidePill(){ clearTimeout(pillT); pill.classList.remove('on'); }
 img.addEventListener('load',()=>requestAnimationFrame(()=>{ if(lb.hidden||zoomed()||!canZoom()||shownFor===img.src) return; shownFor=img.src; setTimeout(()=>{ if(!lb.hidden&&!zoomed()) showPill('fit',3200); },350); }));
 new MutationObserver(()=>{ if(lb.hidden){ hidePill(); shownFor=null; } }).observe(lb,{attributes:true,attributeFilter:['hidden']});
 new ResizeObserver(pillPlace).observe(st); addEventListener('resize',pillPlace);
+/* enlarged photo: fold the details panel out of the way, and unfold it again when the photo goes back to fit
+   (only if it was folded for the zoom; a fold chosen by hand stays) */
+{ const aside=document.getElementById('lbAside'), mb=document.getElementById('lbMin'); let auto=false;
+  if(aside&&mb){
+    new MutationObserver(()=>{ const z=zoomed(), min=aside.classList.contains('min');
+      if(z&&!min){ auto=true; mb.click(); }
+      else if(!z&&auto){ auto=false; if(min) mb.click(); } }).observe(st,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{ if(!aside.classList.contains('min')) auto=false; }).observe(aside,{attributes:true,attributeFilter:['class']});   /* unfolded by hand meanwhile */
+  } }
 let d=null, lastUp=0, lastX=0, lastY=0, zoomedAt=0;
 st.addEventListener('pointerdown',e=>{ if(e.button!==0) return;
   if(zoomed()){ d={x:e.clientX,y:e.clientY,sl:st.scrollLeft,stp:st.scrollTop,moved:false,id:e.pointerId}; e.preventDefault(); }
