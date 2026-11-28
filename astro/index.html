@@ -519,6 +519,32 @@ html body #lbAside.min > #lbEx button{width:44px;height:44px;flex:none}
 html body .lb aside.min > .lbctl{top:12px!important;transform:none!important}
 html body #lbAside.min > .kindtag{display:inline-flex!important;line-height:30px;min-height:30px}   /* type in the bar's header, level with the buttons */
 html body #lbAside.min > h3{line-height:1.2!important;margin:6px -154px 0 0!important;max-width:none!important;white-space:normal}   /* name uses the full width under the header */
+/* sky map controls: one frosted panel in three groups, line icons, layers that are on tinted with the accent */
+html body .skyctl{gap:0;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid color-mix(in srgb,var(--line) 85%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+html body .skyctl .grp{display:flex;flex-direction:column;gap:2px}
+html body .skyctl .grp+.grp{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+html body .skyctl button{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);opacity:1;transition:background .15s,color .15s}
+html body .skyctl button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .skyctl button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+html body .skyctl button[aria-pressed="false"]{color:var(--muted)}
+html body .skyctl button[aria-pressed="false"]:hover{color:var(--ink)}
+html body .skyctl button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+html body .skyctl button[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+html body .skyctl button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+html body .skyctl #info{font:inherit}
+/* timeline: frosted bar, round play button, slim slider filled with the accent up to the date */
+html body .tl{gap:14px;padding:8px 18px 8px 8px;border-radius:999px;background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid color-mix(in srgb,var(--line) 85%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+html body .tl button{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#121518;display:grid;place-items:center;padding:0;transition:transform .15s,filter .15s}
+html body .tl button:hover{filter:brightness(1.08);transform:scale(1.05)}
+html body .tl button svg{width:16px;height:16px;fill:currentColor}
+html body .tl input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:transparent;cursor:pointer;--p:100%}
+html body .tl input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p),color-mix(in srgb,var(--ink) 16%,transparent) var(--p))}
+html body .tl input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+html body .tl input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
+html body .tl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s}
+html body .tl input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+html body .tl input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+html body .tl span{font-size:13px;color:var(--ink);font-weight:500}
 /* year dropdown + smaller header totals */
 html body #yearSel{width:auto;min-width:130px;height:32px;font-size:13px}
 @media (max-width:760px){html body #yearSel{width:100%;height:40px;font-size:15px}html body .fgyear{display:block}html body .fgyear .flabel{display:block;margin-bottom:6px}}
@@ -570,19 +596,25 @@ html body .lb #lbSky{background:var(--accent);color:#fff;font-weight:600}html bo
       <canvas id="skycanvas" aria-label="Interactive star chart with photo positions"></canvas>
       <div class="skyread"><span id="skyread"></span><button id="hzClear" hidden>Clear selection</button></div>
       <div class="skyctl">
-        <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
-        <button id="zout" title="Zoom out" aria-label="Zoom out">−</button>
-        <button id="reset" title="Reset view" aria-label="Reset view">⟲</button>
-        <button id="tGrid" title="Coordinate grid" aria-label="Coordinate grid" aria-pressed="true">#</button>
-        <button id="tLines" title="Constellation lines" aria-label="Constellation lines" aria-pressed="true">✶</button>
-        <button id="tNames" title="Constellation names" aria-label="Constellation names" aria-pressed="true">A</button>
-        <button id="info" title="About this chart" aria-label="About this chart" aria-pressed="false">i</button>
-        <button id="tTime" title="Timeline" aria-label="Timeline" aria-pressed="false">◷</button>
-        <button id="tTracks" title="Planet and comet tracks" aria-label="Planet and comet tracks" aria-pressed="true">⌇</button>
-        <button id="snap" title="Copy view as image" aria-label="Copy view as image"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+        <div class="grp">
+          <button id="zin" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="zout" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+        </div>
+        <div class="grp">
+          <button id="tGrid" title="Coordinate grid" aria-label="Coordinate grid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-2.6 2.2-3.8 5-3.8 8s1.2 5.8 3.8 8M12 4c2.6 2.2 3.8 5 3.8 8s-1.2 5.8-3.8 8"/></svg></button>
+          <button id="tLines" title="Constellation lines" aria-label="Constellation lines" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l5-6 4 3 5-8"/><circle cx="5" cy="17" r="1.6" fill="currentColor"/><circle cx="10" cy="11" r="1.6" fill="currentColor"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/><circle cx="19" cy="6" r="1.6" fill="currentColor"/></svg></button>
+          <button id="tNames" title="Constellation names" aria-label="Constellation names" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19l6-14 6 14M8.4 14h7.2"/></svg></button>
+          <button id="tTracks" title="Planet and comet tracks" aria-label="Planet and comet tracks" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 4-4 6-6s5-2 6-4 1-3 4-4" stroke-dasharray="2.2 2.6"/><circle cx="20" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></button>
+        </div>
+        <div class="grp">
+          <button id="tTime" title="Timeline" aria-label="Timeline" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></button>
+          <button id="info" title="About this chart" aria-label="About this chart" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg></button>
+          <button id="snap" title="Copy view as image" aria-label="Copy view as image"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+        </div>
       </div>
       <div class="skylegend" id="legend"></div>
-      <div class="tl" id="tl" hidden><button id="tlPlay" aria-label="Play timeline">▶</button><input type="range" id="tlRange" min="0" max="1" value="1" aria-label="Timeline date"><span id="tlLabel"></span></div>
+      <div class="tl" id="tl" hidden><button id="tlPlay" aria-label="Play timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button><input type="range" id="tlRange" min="0" max="1" value="1" aria-label="Timeline date"><span id="tlLabel"></span></div>
       <div class="pulse" id="pulse" hidden aria-hidden="true"><i></i><i></i></div>
       <div class="tip" id="tip" hidden></div>
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -16387,7 +16419,10 @@ function openLB(i,keepMode){
   $('#lbTechDl').innerHTML=tech.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join(''); $('#lbTech').hidden=!tech.length;
   $('#lbSky').hidden=it.ra==null;
   drawMini(it);
-  const lb=$('#lb'); if(lb.hidden){lb.hidden=false;document.body.style.overflow='hidden';$('#lbClose').focus();}
+  const lb=$('#lb'); if(lb.dataset.closing){ delete lb.dataset.closing; lb.getAnimations().forEach(a=>a.cancel()); lb.style.pointerEvents=''; document.body.style.overflow='hidden'; }
+  if(lb.hidden){ const fromSky=zOnMap(i);   /* right-click, pick list, double-click, selected photo… */
+    lb.hidden=false;document.body.style.overflow='hidden';$('#lbClose').focus();
+    if(fromSky){ lbZoomIn(i); if(view.hl!==i) setTimeout(()=>{ if(!lb.hidden&&cur===i) selectItem(i,null,0); },zRM()?0:460); }   /* selected and centred under the viewer, so closing pulls out onto it */ }
 }
 $('#lbEx').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;exI=+b.dataset.x;cmpI=-1;zoom=false;mode='still';openLB(cur,true);});
 $('#lbTools').addEventListener('change',e=>{ if(e.target.id==='lbCmp'){cmpI=+e.target.value;zoom=false;openLB(cur,true);} });
@@ -16411,11 +16446,42 @@ function drawMini(it){
     c.strokeStyle='#fff'; c.lineWidth=1.2; c.beginPath(); c.arc(p[0],p[1],10,0,7); c.stroke(); }
   $('#lbMiniCap').textContent=`${it.target} at ${al.toFixed(0)}° altitude, ${azName(az)} · ${SITE.name}, ${it.tsApprox?'~':''}${locT(it.ts)}`;
 }
-function closeLB(){$('#lb').hidden=true;document.body.style.overflow='';cmpI=-1;zoom=false;exI=-1;}
+function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cur; cmpI=-1;zoom=false;exI=-1;
+  if(was&&zOnMap(i)){ lbZoomOut(i); return; }   /* closing over the sky map: the map pulls out from the object */
+  lb.hidden=true;document.body.style.overflow=''; }
 function stepLB(d){const v=visible();if(!v.length)return;let k=v.findIndex(x=>x.i===cur);k=(k+d+v.length)%v.length;openLB(v[k].i);}
 $('#lbClose').onclick=closeLB; $('#lbPrev').onclick=()=>stepLB(-1); $('#lbNext').onclick=()=>stepLB(1);
 $('#lbModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=mode===b.dataset.m?'still':b.dataset.m;openLB(cur,true);}});
-$('#lbSky').onclick=()=>{const i=cur;closeLB();location.hash='sky';setView('sky');requestAnimationFrame(()=>requestAnimationFrame(()=>selectItem(i,HOME.scale*1.1)));};
+$('#lbSky').onclick=()=>{ const i=cur; cmpI=-1;zoom=false;exI=-1; $('#lb').style.pointerEvents='none';
+  location.hash='sky'; setView('sky');   /* the map is set on the object under the viewer, then pulls out from it */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ selectItem(i,HOME.scale*1.1,0); requestAnimationFrame(()=>requestAnimationFrame(()=>lbZoomOut(i))); })); };
+
+/* ---------- zoom between the sky map and the viewer ----------
+   The whole sky map zooms: opening a photo from the map dives into the object's place while the viewer fades in;
+   going back ("Show on sky map", or closing the viewer over the map) starts the map close in on that place and
+   pulls out while the viewer fades away. Only the object's position is needed, so it works for every photo. */
+const ZK=8;   // how far the map zooms in
+const zRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zOnMap=i=>state.view==='sky'&&!$('#skyView').hidden&&markers.some(m=>m.it.i===i);   // any object shown on the map, selected or not
+function zPointC(i){ if(selRect&&selRect.i===i) return [selRect.cx,selRect.cy]; const m=markers.find(m=>m.it.i===i);
+  return m?[m.x,m.y]:[canvas.clientWidth/2,canvas.clientHeight/2]; }
+const zKeys=(a,b,n=12)=>Array.from({length:n+1},(_,k)=>({transform:`scale(${(a*Math.pow(b/a,k/n)).toFixed(4)})`}));   // even zoom speed
+function mapZoom(i,inward){ const [x,y]=zPointC(i); canvas.style.transformOrigin=`${x}px ${y}px`;
+  return inward?canvas.animate(zKeys(1,ZK),{duration:420,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'})
+               :canvas.animate(zKeys(ZK,1),{duration:520,easing:'cubic-bezier(.15,.6,.3,1)'}); }
+function lbZoomIn(i){
+  if(zRM()) return; const lb=$('#lb'), z=mapZoom(i,true);
+  lb.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:420,easing:'ease-in'}).onfinish=()=>z.cancel();
+  $('#lbImg').animate([{transform:'scale(.55)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.3,.5,.2,1)'});
+}
+function lbZoomOut(i){ const lb=$('#lb');
+  const end=()=>{ if(!lb.dataset.closing) return; delete lb.dataset.closing; lb.getAnimations().forEach(a=>a.cancel()); lb.hidden=true; lb.style.pointerEvents=''; };
+  lb.dataset.closing='1'; lb.style.pointerEvents='none'; document.body.style.overflow='';
+  if(zRM()) return end();
+  lb.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'}).onfinish=end;
+  $('#lbImg').animate([{transform:'none'},{transform:'scale(1.6)'}],{duration:280,easing:'ease-in'});
+  mapZoom(i,false);
+}
 let lbDownBg=false; $('#lb').addEventListener('pointerdown',e=>{lbDownBg=e.target.id==='lb'||e.target.classList.contains('stage');});
 $('#lb').addEventListener('click',e=>{if(lbDownBg&&(e.target.id==='lb'||e.target.classList.contains('stage')))closeLB();});   /* a press that started on the panel (e.g. a drag) never closes the viewer */
 document.addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft')stepLB(-1);if(e.key==='ArrowRight')stepLB(1);const it=ITEMS[cur];if(it&&it.ex&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const n=it.ex.length+1;exI=((exI+1+(e.key==='ArrowDown'?1:-1)+n)%n)-1;mode='still';openLB(cur,true);}});
@@ -16517,7 +16583,7 @@ function drawHorizon(it){
   const [alt,az]=altAz(it.ra,it.dec,lstDeg(t.iso));
   return {alt,az,t};
 }
-function selectItem(i,scale){
+function selectItem(i,scale,dur){
   const it=ITEMS[i]; if(state.view==='sky') setHash('sky/'+it.id); if(it.ra==null){view.hl=i;drawSky();return;}
   useSite(it); const lst=lstDeg(obsTime(it).iso); view.hl=i;
   const [al,az]=altAzL(it.ra,it.dec,lst,SITE.lat);
@@ -16526,7 +16592,7 @@ function selectItem(i,scale){
   const half=2*Math.atan((view.H-top)/2/sc/2)/D2R;
   let c=half*0.8;
   if(al>c+half*0.75||al<c-half*0.75) c=al-half*0.25;
-  animateFrame({lat:SITE.lat,lst,ra:-az,dec:Math.max(-30,Math.min(89,c)),scale:sc,hz:1});
+  animateFrame({lat:SITE.lat,lst,ra:-az,dec:Math.max(-30,Math.min(89,c)),scale:sc,hz:1},dur);
 }
 function clearSelection(){
   if(state.view==='sky') setHash('sky');
@@ -16698,7 +16764,7 @@ function shape(cat,x,y,r,fill){ ctx.fillStyle=fill; ctx.beginPath();
   else if(cat==='comets'){ ctx.moveTo(x,y-r*1.3);ctx.lineTo(x+r*1.2,y+r*0.9);ctx.lineTo(x-r*1.2,y+r*0.9);ctx.closePath(); }
   else ctx.arc(x,y,r,0,7);
   ctx.fill(); }
-function hit(x,y,rad=11){return markers.filter(m=>Math.hypot(m.x-x,m.y-y)<rad);}
+function hit(x,y,rad=11){return markers.filter(m=>Math.hypot(m.x-x,m.y-y)<rad).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));}   // nearest first
 // interaction
 let drag=null, pinch=null, moved=false;
 let inertia=null, drawQ=false, samples=[];
@@ -16732,17 +16798,19 @@ box.addEventListener('pointermove',e=>{
     const now=performance.now(); samples.push({t:now,ra:view.ra,dec:view.dec}); while(samples.length>2&&now-samples[0].t>90) samples.shift();
     $('#tip').hidden=true; reqDraw(); return;}
   if(inSelPhoto(x,y)){ $('#tip').hidden=true; box.style.cursor='zoom-in'; return; }
-  const h=hit(x,y); const tip=$('#tip');
-  if(h.length){const it=h[0].it; tip.innerHTML=`<img src="${it.th}" alt="" onload="this.classList.add('ld')"><div><b>${it.t}${h.length>1?` +${h.length-1}`:''}</b><span>${fmtDate(it.date)}${it.con?' · '+it.con:''}</span><span class="hint">Click to select · right-click to enlarge</span></div>`;
+  if(!$('#pick').hidden||e.target.closest('.pick,.skyctl,.tl')){ $('#tip').hidden=true; $('#tip')._key=''; return; }   /* the hint never covers the list or the controls */
+  const h=hit(x,y); const tip=$('#tip'), key=h.map(m=>m.it.i).join(',');
+  if(h.length){const it=h[0].it; if(tip._key!==key||tip.hidden){ tip._key=key; tip.innerHTML=`<img src="${it.th}" alt="" onload="this.classList.add('ld')"><div><b>${it.t}${h.length>1?` +${h.length-1}`:''}</b><span>${fmtDate(it.date)}${it.con?' · '+it.con:''}</span><span class="hint">Click to select · right-click to enlarge</span></div>`; }
     tip.hidden=false; tip.style.left=Math.min(x+14,view.W-290)+'px'; tip.style.top=Math.max(8,y-70)+'px'; box.style.cursor='pointer';}
-  else {tip.hidden=true; box.style.cursor='';}
+  else {tip.hidden=true; tip._key=''; box.style.cursor='';}
 });
 function endPtr(e){
   const rect=box.getBoundingClientRect(), x=e.clientX-rect.left, y=e.clientY-rect.top;
   ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; box.classList.remove('dragging');
   if(drag&&!moved&&inSelPhoto(x,y)){ openLB(selRect.i); drag=null; return; }
   if(drag&&!moved){ const h=hit(x,y,e.pointerType==='touch'?18:11);
-    if(h.length===1){ const i=h[0].it.i; if(e.pointerType==='touch'&&view.hl===i&&FR) openLB(i); else selectItem(i); }
+    const one=h.length===1||(h.length>1&&h.every(m=>m.it.target===h[0].it.target));   /* dots of one object (e.g. Jupiter's nights along its track): the nearest is selected, no list */
+    if(one){ const i=h[0].it.i; if(e.pointerType==='touch'&&view.hl===i&&FR) openLB(i); else selectItem(i); }
     else if(h.length>1){ const pk=$('#pick'); h.sort((a,b)=>a.it.date.localeCompare(b.it.date));
       pk.dataset.mode='select'; pk.innerHTML=h.map(m=>`<button data-i="${m.it.i}"><img src="${m.it.th}" alt="" onload="this.classList.add('ld')"><div>${m.it.t}<span>${fmtDate(m.it.date)}</span></div></button>`).join('');
       pk.hidden=false; pk.style.left=Math.min(x+10,view.W-260)+'px'; pk.style.top=Math.min(Math.max(8,y-20),view.H-310)+'px'; $('#tip').hidden=true; } }
@@ -16783,13 +16851,14 @@ $('#skyread').addEventListener('click',e=>{const b=e.target.closest('.selth');if
 const TLD=[...new Set(ITEMS.filter(i=>i.ra!=null).map(i=>i.date))].sort();
 let tlTimer=null;
 $('#tlRange').max=TLD.length-1; $('#tlRange').value=TLD.length-1;
-function tlSet(k){ state.tl=k; $('#tlRange').value=k; const d=TLD[k]; $('#tlLabel').textContent=fmtDate(d)+` · ${ITEMS.filter(i=>i.ra!=null&&i.date<=d).length} photos`; drawSky(); }
+const TL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>', TL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.8" height="13" rx="1"/><rect x="13.7" y="5.5" width="3.8" height="13" rx="1"/></svg>';
+function tlSet(k){ state.tl=k; $('#tlRange').value=k; $('#tlRange').style.setProperty('--p',(k/Math.max(1,TLD.length-1)*100).toFixed(2)+'%'); const d=TLD[k]; $('#tlLabel').textContent=fmtDate(d)+` · ${ITEMS.filter(i=>i.ra!=null&&i.date<=d).length} photos`; drawSky(); }
 $('#tTime').onclick=()=>{ const on=$('#tl').hidden; $('#tl').hidden=!on; $('#tTime').setAttribute('aria-pressed',on);
-  if(on) tlSet(+$('#tlRange').value); else { clearInterval(tlTimer); tlTimer=null; $('#tlPlay').textContent='▶'; state.tl=null; drawSky(); } };
+  if(on) tlSet(+$('#tlRange').value); else { clearInterval(tlTimer); tlTimer=null; $('#tlPlay').innerHTML=TL_PLAY; state.tl=null; drawSky(); } };
 $('#tlRange').addEventListener('input',e=>tlSet(+e.target.value));
-$('#tlPlay').onclick=()=>{ if(tlTimer){clearInterval(tlTimer);tlTimer=null;$('#tlPlay').textContent='▶';$('#tlPlay').setAttribute('aria-label','Play timeline');return;}
-  let k=+$('#tlRange').value; if(k>=TLD.length-1) k=0; tlSet(k); $('#tlPlay').textContent='❚❚'; $('#tlPlay').setAttribute('aria-label','Pause timeline');
-  tlTimer=setInterval(()=>{ k++; if(k>=TLD.length){clearInterval(tlTimer);tlTimer=null;$('#tlPlay').textContent='▶';return;} tlSet(k); },450); };
+$('#tlPlay').onclick=()=>{ if(tlTimer){clearInterval(tlTimer);tlTimer=null;$('#tlPlay').innerHTML=TL_PLAY;$('#tlPlay').setAttribute('aria-label','Play timeline');return;}
+  let k=+$('#tlRange').value; if(k>=TLD.length-1) k=0; tlSet(k); $('#tlPlay').innerHTML=TL_PAUSE; $('#tlPlay').setAttribute('aria-label','Pause timeline');
+  tlTimer=setInterval(()=>{ k++; if(k>=TLD.length){clearInterval(tlTimer);tlTimer=null;$('#tlPlay').innerHTML=TL_PLAY;return;} tlSet(k); },450); };
 new ResizeObserver(resize).observe(box);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',document.querySelector('nav.views').offsetHeight+'px')).observe(document.querySelector('nav.views'));
 $('#info').onclick=()=>{const n=$('#skynote');n.hidden=!n.hidden;$('#info').setAttribute('aria-pressed',!n.hidden);};
