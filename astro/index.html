@@ -548,7 +548,13 @@ html body .tl span{font-size:13px;color:var(--ink);font-weight:500}
 /* save the horizon map: a download button on the map, shown on hover (always on touch screens) */
 html body .lb .minibox{position:relative;width:max-content;margin:0 auto}
 html body .lb .minisave{position:absolute;top:2px;right:2px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--ink);cursor:pointer;opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s,color .15s,border-color .15s;backdrop-filter:blur(6px)}
-html body .lb .minibox:hover .minisave,html body .lb .minisave:focus-visible{opacity:1;transform:none}
+html body .lb .minibox:hover .minisave,html body .lb .minisave:focus-visible,html body .lb .minibox.open .minisave{opacity:1;transform:none}
+html body .lb .minimenu{position:absolute;top:40px;right:2px;z-index:5;min-width:196px;padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:1px}
+html body .lb .minimenu[hidden]{display:none}
+html body .lb .minimenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 13px var(--f-body);text-align:left;cursor:pointer}
+html body .lb .minimenu button:hover,html body .lb .minimenu button:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:0}
+html body .lb .minimenu svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .lb .minimenu small{margin-left:auto;color:var(--muted);font-size:11.5px}
 html body .lb .minisave:hover{border-color:var(--accent);color:var(--accent)}
 html body .lb .minisave svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:none){html body .lb .minisave{opacity:1;transform:none}}
@@ -648,7 +654,7 @@ html body .lb #lbSky{background:var(--accent);color:#fff;font-weight:600}html bo
     <p class="exlab" id="lbExLab" hidden></p><div class="exs" id="lbEx" hidden></div>
     <dl id="lbMeta"></dl>
       <details class="tech" id="lbTech"><summary>Technical details</summary><dl id="lbTechDl"></dl></details>
-    <div class="mini"><div class="minibox"><canvas id="lbMini" width="260" height="260" aria-label="Where the object stood in the sky"></canvas><button type="button" class="minisave" id="lbMiniSave" title="Save map (480 × 480 PNG) + details (.txt)" aria-label="Save this map as a 480 × 480 PNG and a text file with all the details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button></div><p id="lbMiniCap"></p></div>
+    <div class="mini"><div class="minibox"><canvas id="lbMini" width="260" height="260" aria-label="Where the object stood in the sky"></canvas><button type="button" class="minisave" id="lbMiniSave" title="Save or copy" aria-label="Save the map or copy the details" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button><div class="minimenu" id="lbMiniMenu" role="menu" hidden><button type="button" role="menuitem" data-act="png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4.5"/></svg>Save map<small>PNG 260×260</small></button><button type="button" role="menuitem" data-act="txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12h5M9.5 15.5h5"/></svg>Save details<small>.txt</small></button><button type="button" role="menuitem" data-act="html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg>Copy HTML<small>formatted</small></button><button type="button" role="menuitem" data-act="bb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v14h3M16 5h3v14h-3"/></svg>Copy BBCode<small>forums</small></button></div></div><p id="lbMiniCap"></p></div>
     <div class="row skyrow"><button class="btn" id="lbSky">Show on sky map</button></div>
     <p class="zhint" id="lbZHint" hidden>Click to enlarge · double-click to reset</p>
   </aside>
@@ -16277,8 +16283,8 @@ const ITEMS = [
   "kind": "Planet",
   "cat": "planets",
   "con": "Cetus",
-  "ra": 8.10187,
-  "dec": 0.66813,
+  "ra": 8.10300,
+  "dec": 0.66856,
   "img": "img/2026-11-27-saturn-v2.jpg",
   "th": "img/2026-11-27-saturn-v2_th.jpg",
   "tw": 358,
@@ -16473,8 +16479,8 @@ $('#lbTools').addEventListener('change',e=>{ if(e.target.id==='lbCmp'){cmpI=+e.t
 function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that size instead of the panel's map */
   const cv=out?out.canvas:$('#lbMini'), c=cv.getContext('2d'), wrap=cv.parentElement;
   if(it.ra==null||!it.ts){ if(!out) wrap.hidden=true; return; } if(!out) wrap.hidden=false;
-  const S=260, dpr=out?out.size/(S+28):(window.devicePixelRatio||1);   /* export: 14 px margin round the compass letters */
-  if(out){ cv.width=cv.height=out.size; c.fillStyle='#121518'; c.fillRect(0,0,out.size,out.size); c.setTransform(dpr,0,0,dpr,14*dpr,14*dpr); }
+  const S=260, dpr=out?out.size/S:(window.devicePixelRatio||1);   /* export: the map as shown in the panel, on the panel's background */
+  if(out){ cv.width=cv.height=out.size; c.fillStyle='#121518'; c.fillRect(0,0,out.size,out.size); c.setTransform(dpr,0,0,dpr,0,0); }
   else { cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px'; c.setTransform(dpr,0,0,dpr,0,0); }
   useSite(it); const lst=lstDeg(it.ts), R=112, cx=S/2, cy=S/2;
   const pt=(al,az)=>{const r=(90-al)/90*R, A=az*D2R; return [cx-r*Math.sin(A), cy-r*Math.cos(A)];};
@@ -17053,22 +17059,62 @@ async function saveFile(name,blob){
   if(dl){ try{ await dl.save({filename:name,data:blob}); return true; }catch(e){ return false; } }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); return true; }
-$('#lbMiniSave').onclick=async()=>{
-  const it=ITEMS[cur]; if(!it||it.ra==null||!it.ts) return;
-  const c=document.createElement('canvas'); drawMini(it,{canvas:c,size:480});
-  const png=await new Promise(r=>c.toBlob(r,'image/png'));
-  const plain=v=>String(v).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
-  const I=lbInfo&&lbInfo.i===cur?lbInfo:{rows:[],tech:[]}, w=Math.max(...[...I.rows,...I.tech].map(r=>r[0].length),8)+2;
-  const line=([a,b])=>(a+':').padEnd(w)+plain(b);
-  const txt=[it.t, ...(it.kind!==it.t?[it.kind]:[]), (SHARE_BASE||'https://www.alach.pl/astro/')+'#sky/'+it.id, '',
-    ...I.rows.map(line), '', 'Technical details', ...I.tech.map(line), '',
-    'Sky map', $('#lbMiniCap').textContent,
-    'Horizon view seen from '+SITE.name+' ('+SITE.lat.toFixed(3)+'°, '+SITE.lon.toFixed(3)+'°): zenith in the centre, horizon on the green circle, north up, east left; stars to magnitude 3.6.',
-    '', 'Saved from AlachAstro '+new Date().toISOString().slice(0,10)].join('\n');
-  const base='alachastro-'+it.id;
-  const ok1=await saveFile(base+'-sky.png',png), ok2=await saveFile(base+'-details.txt',new Blob([txt+'\n'],{type:'text/plain;charset=utf-8'}));
-  if(typeof toast==='function') toast(ok1&&ok2?'Map and details saved':'Could not save the files');
-};
+/* the photo's details in four forms: text file, HTML (pastes as formatted text), BBCode for forums */
+function lbDetails(){
+  const it=ITEMS[cur], I=lbInfo&&lbInfo.i===cur?lbInfo:{rows:[],tech:[]};
+  const plain=v=>String(v).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+  const clean=v=>plain(v).replace(/\s*\(from file name\)/,'');
+  const rows=I.rows.map(([a,b])=>[a,clean(b)]).filter(r=>r[1]), tech=I.tech.map(([a,b])=>[a,clean(b)]).filter(r=>r[1]);
+  return {it, link:(SHARE_BASE||'https://www.alach.pl/astro/')+'#sky/'+it.id, head:it.t+' · '+fmtDate(it.date), rows, tech, cap:$('#lbMiniCap').textContent,
+    note:'Horizon view from '+SITE.name+' ('+SITE.lat.toFixed(3)+'° N, '+SITE.lon.toFixed(3)+'° E) at the time of capture: zenith in the centre, horizon on the green circle, north up, east left; stars to magnitude 3.6.'};
+}
+const escH=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function detailsTxt(D){ const w=Math.max(...[...D.rows,...D.tech].map(r=>r[0].length),8)+2, line=([a,b])=>(a+':').padEnd(w)+b;
+  return [D.it.t, ...(D.it.kind!==D.it.t?[D.it.kind]:[]), D.link, '', ...D.rows.map(line), '', 'Technical details', ...D.tech.map(line), '',
+    'Sky map', D.cap, D.note, '', 'Saved from AlachAstro '+new Date().toISOString().slice(0,10)].join('\n')+'\n'; }
+/* rows for posting: no repeats of the title, RA and Dec on one line, the description goes under the title */
+function postRows(D){
+  const it=D.it, get=(L,k)=>(L.find(r=>r[0]===k)||[])[1];
+  const obs=D.rows.filter(([a,b])=>!(a==='Target'&&b===it.t)&&a!=='Description');
+  const ra=get(D.tech,'RA'), dec=get(D.tech,'Dec');
+  const tech=[...(ra&&dec?[['Position',`RA ${ra} · Dec ${dec}`]]:[]), ...D.tech.filter(([a])=>a!=='RA'&&a!=='Dec')];
+  return {obs, tech, desc:get(D.rows,'Description')};
+}
+function detailsHtml(D){
+  const R=postRows(D), L='padding:4px 20px 4px 0;white-space:nowrap;vertical-align:top;color:#8a8f98;font-weight:600', V='padding:4px 0;vertical-align:top';
+  const sec=t=>`  <tr><td colspan="2" style="padding:14px 0 6px;font-weight:700;border-bottom:1px solid rgba(128,128,128,.35)">${escH(t)}</td></tr>`;
+  const tr=([a,b])=>`  <tr><td style="${L}">${escH(a)}</td><td style="${V}">${escH(b)}</td></tr>`;
+  const note=D.note[0].toLowerCase()+D.note.slice(1);
+  return [`<h3 style="margin:0 0 6px">${escH(D.it.t)} <span style="font-weight:400;color:#8a8f98">· ${escH(fmtDate(D.it.date))}</span></h3>`,
+    ...(R.desc?[`<p style="margin:0 0 6px"><i>${escH(R.desc)}</i></p>`]:[]),
+    '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0">', sec('Observation'), ...R.obs.map(tr), sec('Technical details'), ...R.tech.map(tr), '</table>',
+    `<p style="margin:14px 0 4px"><a href="${escH(D.link)}">See it on the AlachAstro sky map →</a></p>`,
+    `<p style="margin:0;font-size:12px;color:#8a8f98"><i>Sky map: ${escH(note)}</i></p>`].join('\n'); }
+function detailsBB(D){
+  const R=postRows(D), li=([a,b])=>`[*][b]${a}:[/b] ${b}`, note=D.note[0].toLowerCase()+D.note.slice(1);
+  return [`[b]${D.it.t}[/b] · ${fmtDate(D.it.date)}`, ...(R.desc?[`[i]${R.desc}[/i]`]:[]), '',
+    '[b]Observation[/b]', '[list]', ...R.obs.map(li), '[/list]', '',
+    '[b]Technical details[/b]', '[list]', ...R.tech.map(li), '[/list]', '',
+    `[url=${D.link}]See it on the AlachAstro sky map →[/url]`, `[i]Sky map: ${note}[/i]`].join('\n'); }
+async function copyText(text,html){
+  try{ if(html&&window.ClipboardItem&&navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]); return true; }
+    await navigator.clipboard.writeText(text); return true; }
+  catch(e){ const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select();   /* older browsers / blocked clipboard */
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} t.remove(); return ok; } }
+{ const btn=$('#lbMiniSave'), menu=$('#lbMiniMenu');
+  const close=()=>{ menu.hidden=true; btn.setAttribute('aria-expanded','false'); btn.parentElement.classList.remove('open'); };
+  btn.onclick=e=>{ e.stopPropagation(); const open=menu.hidden; close(); if(open){ menu.hidden=false; btn.setAttribute('aria-expanded','true'); btn.parentElement.classList.add('open'); menu.querySelector('button').focus(); } };
+  document.addEventListener('pointerdown',e=>{ if(!menu.hidden&&!e.target.closest('#lbMiniMenu,#lbMiniSave')) close(); },true);
+  menu.addEventListener('keydown',e=>{ const b=[...menu.querySelectorAll('button')], k=b.indexOf(document.activeElement);
+    if(e.key==='Escape'){ e.stopPropagation(); close(); btn.focus(); } else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); b[(k+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus(); } });
+  menu.onclick=async e=>{ const m=e.target.closest('[data-act]'); if(!m) return; close();
+    const it=ITEMS[cur]; if(!it||it.ra==null||!it.ts) return; const D=lbDetails(), base='alachastro-'+it.id, act=m.dataset.act; let ok;
+    if(act==='png'){ const c=document.createElement('canvas'); drawMini(it,{canvas:c,size:260}); ok=await saveFile(base+'-sky.png',await new Promise(r=>c.toBlob(r,'image/png'))); toast(ok?'Map saved':'Could not save the map'); }
+    else if(act==='txt'){ ok=await saveFile(base+'-details.txt',new Blob([detailsTxt(D)],{type:'text/plain;charset=utf-8'})); toast(ok?'Details saved':'Could not save the file'); }
+    else if(act==='html'){ const h=detailsHtml(D); ok=await copyText(h,h); toast(ok?'HTML copied – paste it as formatted text':'Could not copy'); }
+    else { ok=await copyText(detailsBB(D)); toast(ok?'BBCode copied':'Could not copy'); } };
+}
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.k); toast.k=setTimeout(()=>t.hidden=true,msg.length>40?6000:2200); }
 $('#snap').onclick=async()=>{
   drawSky(); const c=skySnapshot(); const name='alachastro-sky-'+new Date().toISOString().slice(0,10)+'.png';
