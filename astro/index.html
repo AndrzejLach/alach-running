@@ -16479,8 +16479,8 @@ $('#lbTools').addEventListener('change',e=>{ if(e.target.id==='lbCmp'){cmpI=+e.t
 function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that size instead of the panel's map */
   const cv=out?out.canvas:$('#lbMini'), c=cv.getContext('2d'), wrap=cv.parentElement;
   if(it.ra==null||!it.ts){ if(!out) wrap.hidden=true; return; } if(!out) wrap.hidden=false;
-  const S=260, dpr=out?out.size/S:(window.devicePixelRatio||1);   /* export: the map as shown in the panel, transparent round the disc */
-  if(out){ cv.width=cv.height=out.size; c.setTransform(dpr,0,0,dpr,0,0); }
+  const S=260, dpr=out?out.size/(S+14):(window.devicePixelRatio||1);   /* export: the map as in the panel, transparent round the disc, 7 px room for the letter badges */
+  if(out){ cv.width=cv.height=out.size; c.setTransform(dpr,0,0,dpr,7*dpr,7*dpr); }
   else { cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px'; c.setTransform(dpr,0,0,dpr,0,0); }
   useSite(it); const lst=lstDeg(it.ts), R=112, cx=S/2, cy=S/2;
   const pt=(al,az)=>{const r=(90-al)/90*R, A=az*D2R; return [cx-r*Math.sin(A), cy-r*Math.cos(A)];};
@@ -16489,9 +16489,12 @@ function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that
   for(let A=0;A<360;A+=45){const p=pt(0,A);c.beginPath();c.moveTo(cx,cy);c.lineTo(p[0],p[1]);c.stroke();}
   for(const [ra,dec,m] of SKY.stars){ if(m>3.6) continue; const [al,az]=altAz(ra,dec,lst); if(al<0) continue; const p=pt(al,az);
     c.fillStyle='rgba(235,240,255,'+Math.min(1,.35+(3.6-m)*.2)+')'; c.beginPath(); c.arc(p[0],p[1],Math.max(.6,(4-m)*.55),0,7); c.fill(); }
-  c.strokeStyle='rgba(150,215,130,.9)'; c.lineWidth=1.5; c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke();
-  c.fillStyle='rgba(180,235,160,.95)'; c.font='600 11px Geist,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-  for(const [A,l] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const p=pt(-11,A); c.fillText(l,p[0],p[1]);}
+  if(out){ c.strokeStyle='#070A14'; c.lineWidth=4; c.beginPath(); c.arc(cx,cy,R+.5,0,7); c.stroke(); }   /* export: dark edge so the disc reads on light backgrounds too */
+  c.strokeStyle=out?'rgb(130,210,110)':'rgba(150,215,130,.9)'; c.lineWidth=out?1.8:1.5; c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke();
+  c.font='600 11px Geist,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  for(const [A,l] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const p=pt(-11,A);
+    if(out){ c.fillStyle='#070A14'; c.beginPath(); c.arc(p[0],p[1],8,0,7); c.fill(); }   /* export: each letter on a small dark badge */
+    c.fillStyle='rgba(180,235,160,.95)'; c.fillText(l,p[0],p[1]+.5);}
   const [al,az]=altAz(it.ra,it.dec,lst);
   if(al>=0){ const p=pt(al,az); c.fillStyle='rgba(5,7,15,.9)'; c.beginPath(); c.arc(p[0],p[1],7.5,0,7); c.fill(); c.fillStyle=colorOf(it); c.beginPath(); c.arc(p[0],p[1],5.5,0,7); c.fill();
     c.strokeStyle='#fff'; c.lineWidth=1.2; c.beginPath(); c.arc(p[0],p[1],10,0,7); c.stroke(); }
