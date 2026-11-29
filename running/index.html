@@ -369,8 +369,8 @@ html body .note{margin-top:14px}
 <script src="land.js"></script>
 <script src="flags.js"></script>
 <script src="stars.js"></script>
-<!-- runs.js changes daily but the server lets browsers cache .js for a week, so ask for it with today's date -->
-<script>document.write('<script src="runs.js?v=' + new Date().toISOString().slice(0, 10) + '"><\/script>')</script>
+<!-- runs.js changes after each update but the server lets browsers cache .js for a week, so ask for it with the current hour (UTC): a new run shows within an hour of the push -->
+<script>document.write('<script src="runs.js?v=' + new Date().toISOString().slice(0, 13) + '"><\/script>')</script>
 <script>
 const DATA = window.RUNS_DATA; // loaded from runs.js
 const LAND = window.LAND_BASE; // from land.js; detailed outlines load later from land-fine.json
