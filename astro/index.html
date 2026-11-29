@@ -16479,8 +16479,8 @@ $('#lbTools').addEventListener('change',e=>{ if(e.target.id==='lbCmp'){cmpI=+e.t
 function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that size instead of the panel's map */
   const cv=out?out.canvas:$('#lbMini'), c=cv.getContext('2d'), wrap=cv.parentElement;
   if(it.ra==null||!it.ts){ if(!out) wrap.hidden=true; return; } if(!out) wrap.hidden=false;
-  const S=260, dpr=out?out.size/S:(window.devicePixelRatio||1);   /* export: the map as shown in the panel, on the panel's background */
-  if(out){ cv.width=cv.height=out.size; c.fillStyle='#121518'; c.fillRect(0,0,out.size,out.size); c.setTransform(dpr,0,0,dpr,0,0); }
+  const S=260, dpr=out?out.size/S:(window.devicePixelRatio||1);   /* export: the map as shown in the panel, transparent round the disc */
+  if(out){ cv.width=cv.height=out.size; c.setTransform(dpr,0,0,dpr,0,0); }
   else { cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px'; c.setTransform(dpr,0,0,dpr,0,0); }
   useSite(it); const lst=lstDeg(it.ts), R=112, cx=S/2, cy=S/2;
   const pt=(al,az)=>{const r=(90-al)/90*R, A=az*D2R; return [cx-r*Math.sin(A), cy-r*Math.cos(A)];};
