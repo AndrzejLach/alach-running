@@ -469,8 +469,8 @@ html,*{scrollbar-width:thin;scrollbar-color:rgba(147,160,168,.28) transparent}
 }
 
 /* year bar: smaller year */
-html body .flow .mhead h2{font-size:12.5px!important;letter-spacing:.04em!important}
-html body .flow .mhead .mstat{font-size:11.5px}
+html body .month .mhead h2{font-size:12.5px!important;letter-spacing:.04em!important}
+html body .month .mhead .mstat{font-size:11.5px}
 
 /* viewer: Show on sky map spans the panel, same height and style as the Photo / Labels buttons */
 html body .lb #lbSky{display:block;width:100%;text-align:center}
@@ -16390,7 +16390,7 @@ function renderGallery(v){
     const sorted=[...groups].sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
     el.innerHTML=sorted.map(([t,list])=>{const yrs=[...new Set(list.map(i=>i.year))].sort();const span=yrs.length>1?yrs[0]+'–'+yrs[yrs.length-1]:yrs[0];
       return `<section class="month" aria-label="${t}"><div class="mhead"><h2><span class="tdot" style="background:${colorOf(list[0])}"></span>${t.replace(' (Double Cluster)','')}<i>${span}</i></h2><span class="mstat">${list.length} photo${list.length>1?'s':''}</span><div class="mtargets"><span>${list[0].kind}</span>${list[0].con&&list[0].cat!=='planets'&&list[0].cat!=='moon'?`<span>${list[0].con}</span>`:''}</div></div>
-      <div class="grid">${list.map(card).join('')}</div></section>`;}).join('');
+      <div class="grid">${list.map(it=>card(it)).join('')}</div></section>`;}).join('');
     return;
   }
   [...v].reverse().forEach(it=>{const k=it.date.slice(0,7);(groups.get(k)||groups.set(k,[]).get(k)).push(it);});
