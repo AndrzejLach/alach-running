@@ -75,6 +75,7 @@ h1 span{color:var(--astro)}
 .btn.sec{border:1px solid var(--line);background:var(--chip)}
 .btn.sec:hover{border-color:#3a434b;transform:translateY(-1px)}
 .req{margin-top:16px;font-size:13px;color:var(--muted)}
+.req a{color:var(--muted);text-underline-offset:3px}.req a:hover{color:var(--ink)}
 .shot{margin-top:56px;border-radius:20px;background:#000;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px -40px rgba(51,209,193,.25),0 30px 80px rgba(0,0,0,.5)}
 .shot img{display:block;width:100%;height:auto}
 
@@ -191,12 +192,12 @@ footer nav{display:flex;gap:18px}
       <p class="lead">AlachAstroSoft is one native macOS app for the whole planetary workflow: capture, lucky-imaging
         stacking, measurement, derotation and processing. It works on a single image or a whole night with one click.</p>
       <div class="cta">
-        <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download the test build</a>
+        <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest/download/AlachAstroSoft-arm64.zip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download for Mac</a>
         <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
-      <p class="req">Free and open source (MPL-2.0) · Apple Silicon (M1 or later) · macOS 26 or later</p>
+      <p class="req">Version 0.5.0 · 176 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="https://github.com/AndrzejLach/AlachAstroSoft/releases" target="_blank" rel="noopener">release notes</a></p>
       <div class="replaces"><span>One app instead of</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s><span>· no Windows emulator needed</span></div>
       <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="The Derotate tab: a night of Saturn stacks with quality scores, the derotated result, a score chart and the recommended preset with its reasons"></figure>
     </div>
@@ -340,8 +341,8 @@ footer nav{display:flex;gap:18px}
         <p class="sub rv">AlachAstroSoft is in testing. The more cameras, telescopes and nights it sees, the better it gets.
           It is free; all I ask is that you tell me what works and what doesn't.</p>
         <ol class="steps">
-          <li class="rv"><h3>Download and unzip</h3><p>Get <code>AlachAstroSoft-&lt;version&gt;-arm64.zip</code> from the
-            releases page and move <b>AlachAstroSoft.app</b> to Applications.</p></li>
+          <li class="rv"><h3>Download and unzip</h3><p>Download the zip with the button below, open it and move
+            <b>AlachAstroSoft.app</b> to Applications.</p></li>
           <li class="rv"><h3>Allow it once</h3><p>The test build is not signed by Apple yet. Right-click the app → <b>Open</b>, or
             System Settings → Privacy &amp; Security → <b>Open Anyway</b>. Or in Terminal:</p>
             <pre>xattr -dr com.apple.quarantine /Applications/AlachAstroSoft.app</pre></li>
@@ -349,8 +350,8 @@ footer nav{display:flex;gap:18px}
             (optionally) your site. Then open a night of captures or stacks.</p></li>
         </ol>
         <div class="cta rv">
-          <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download the test build</a>
+          <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest/download/AlachAstroSoft-arm64.zip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download for Mac</a>
           <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft/blob/main/docs/TESTERS.md" target="_blank" rel="noopener">Tester guide</a>
           <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft/issues/new" target="_blank" rel="noopener">Report a problem</a>
         </div>
