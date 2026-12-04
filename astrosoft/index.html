@@ -382,13 +382,13 @@ footer nav{display:flex;gap:18px}
   const D = window.STAR_CAT_DATA || [], R = Math.PI / 180;
   const ra0 = 82 * R, de0 = 6 * R;                         // view centre, near Orion's belt
   const T = [[-0.3,155,176,255],[0,202,215,255],[0.5,248,247,255],[1,255,214,165],[1.5,255,183,110],[2.2,255,150,80]];
-  const DEPTH = [0.15, 0.5, 1];                             // faint, middle, bright layer
+  const DEPTH = [0.08, 0.4, 1];                             // faint, middle, bright layer
   const stars = [];
   for (let i = 0; i < D.length; i += 4) {
     const ra = D[i] / 10 * R, de = D[i + 1] / 10 * R, m = D[i + 2] / 10, bv = D[i + 3] / 100;
     const cosc = Math.sin(de0) * Math.sin(de) + Math.cos(de0) * Math.cos(de) * Math.cos(ra - ra0);
     const c = Math.acos(Math.max(-1, Math.min(1, cosc)));
-    if (c > 170 * R) continue;
+    if (c > 178 * R) continue;
     const k = c < 1e-6 ? 1 : c / Math.sin(c);               // azimuthal equidistant around the centre
     const x = k * Math.cos(de) * Math.sin(ra - ra0);
     const y = k * (Math.cos(de0) * Math.sin(de) - Math.sin(de0) * Math.cos(de) * Math.cos(ra - ra0));
@@ -407,10 +407,10 @@ footer nav{display:flex;gap:18px}
     queued = false;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const f = Math.max(W, H * 1.1) / (100 * R), cx = W / 2, cy = H * 0.42;
-    const k = Math.min(0.24, 120 * R * f / Math.max(1, document.documentElement.scrollHeight - H));   // never drift past the catalogue's edge
+    const k = Math.min(0.42, 150 * R * f / Math.max(1, document.documentElement.scrollHeight - H));   // never drift past the catalogue's edge
     const sy = RM ? 0 : scrollY * k;
     for (const s of stars) {
-      const X = cx + s.x * f - mx * 40 * s.d, Y = cy + s.y * f - sy * s.d - my * 28 * s.d;
+      const X = cx + s.x * f - mx * 70 * s.d, Y = cy + s.y * f - sy * s.d - my * 50 * s.d;
       if (X < -6 || X > W + 6 || Y < -6 || Y > H + 6) continue;
       ctx.globalAlpha = s.a; ctx.fillStyle = s.col;
       ctx.beginPath(); ctx.arc(X, Y, s.r, 0, 7); ctx.fill();
