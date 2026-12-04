@@ -107,8 +107,14 @@ h2{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacin
 .f .ic svg{width:20px;height:20px}
 .f h3{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
 .f p{font-size:14.5px;color:#aab5bc;line-height:1.5}
-.f .n{display:block;margin-top:14px;font-family:var(--mono);font-size:12.5px;color:var(--astro)}
+.f .n{display:block;margin-top:14px;align-self:start;font-family:var(--mono);font-size:12.5px;color:var(--astro)}
 
+/* cards share row lines (subgrid): icon, title, text and figure start at the same height across a row */
+@supports (grid-template-rows:subgrid){
+  .grid{grid-auto-rows:auto;row-gap:0}
+  .f{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;margin-bottom:16px}
+  .f .ic,.f h3{align-self:start}
+}
 /* split */
 .split{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
 .split.rev{grid-template-columns:1fr 1.1fr}
