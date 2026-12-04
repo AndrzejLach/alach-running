@@ -123,7 +123,7 @@ ul.ticks li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;he
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:44px}
 .st{border-top:1px solid var(--line);padding-top:18px}
-.st b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.st b{display:block;white-space:nowrap;font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:-.03em;color:var(--ink)}
 .st b span{color:var(--astro)}
 .st p{font-size:14px;color:var(--muted);margin-top:4px}
 
@@ -190,8 +190,8 @@ footer nav{display:flex;gap:18px}
     <div class="wrap">
       <span class="tag"><i></i>Free test builds · macOS on Apple Silicon</span>
       <h1>Planetary imaging, <span>start to finish</span>, on your Mac.</h1>
-      <p class="lead">AlachAstroSoft is one native macOS app for the whole planetary workflow: capture, lucky-imaging
-        stacking, measurement, derotation and processing. It works on a single image or a whole night with one click.</p>
+      <p class="lead">AlachAstroSoft is a macOS app for planetary imaging: capture, lucky-imaging stacking, measurement,
+        derotation and processing, for a single image or a whole night.</p>
       <div class="cta">
         <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest/download/AlachAstroSoft-arm64.zip">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download for Mac</a>
@@ -199,7 +199,7 @@ footer nav{display:flex;gap:18px}
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
       <p class="req">Version 0.5.0 · 176 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="https://github.com/AndrzejLach/AlachAstroSoft/releases" target="_blank" rel="noopener">release notes</a></p>
-      <div class="replaces"><span>One app instead of</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s><span>· no Windows emulator needed</span></div>
+      <div class="replaces"><span>Covers what is usually done with</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s></div>
       <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="The Derotate tab: a night of Saturn stacks with quality scores, the derotated result, a score chart and the recommended preset with its reasons"></figure>
     </div>
   </div>
@@ -207,7 +207,7 @@ footer nav{display:flex;gap:18px}
   <section id="flow">
     <div class="wrap">
       <p class="lbl rv">The workflow</p>
-      <h2 class="rv">From the camera to the finished image, without switching programs.</h2>
+      <h2 class="rv">The steps it covers</h2>
       <div class="flow rv">
         <div><b>01</b><h3>Capture</h3><p>Control ZWO cameras directly and record SER with UTC per frame.</p></div>
         <div><b>02</b><h3>Stack</h3><p>Grade frames, align with multi-point alignment, stack raw and sharpened.</p></div>
@@ -226,71 +226,62 @@ footer nav{display:flex;gap:18px}
 
   <section id="features">
     <div class="wrap">
-      <p class="lbl rv">Key features</p>
-      <h2 class="rv">Built for imagers who want to spend more time at the telescope.</h2>
+      <p class="lbl rv">Features</p>
+      <h2 class="rv">What it does</h2>
       <div class="grid">
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>
           <h3>Capture</h3>
-          <p>Direct ZWO camera control with live preview, histogram, ROI that follows the planet, per-target presets
-            and a live seeing trace. Records SER with a timestamp on every frame.</p>
-          <span class="n">ASI462MC: 142.8 fps, 0 dropped</span>
+          <p>Controls ZWO cameras directly: live preview, histogram, region of interest that can follow the planet, presets per target, seeing trace. Records SER (8 or 16 bit) with a UTC time for every frame.</p>
+          <span class="n">ASI462MC, 480×480, 5 ms: 142.8 fps, 0 dropped (indoor test)</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 4.5 9-4.5" opacity=".5"/></svg></div>
           <h3>Lucky-imaging stacking</h3>
-          <p>Reads SER and AVI (including ASICap's files over 2 GB), centres and rejects bad frames, grades quality,
-            then stacks with global and multi-point alignment, drizzle and RGB alignment. Writes raw and sharpened twins.</p>
-          <span class="n">Saturn: 2–15 % sharper than AS!3</span>
+          <p>Reads SER and AVI, including ASICap AVI files over 2 GB. Centres and crops, drops clouded and cut-off frames, grades frame quality, then aligns (global and multi-point) and stacks, with optional drizzle. Writes a raw stack and a sharpened <code>_conv</code> twin.</p>
+          <span class="n">vs AS!3 on the same files: Saturn +2 to +15 % (3 captures), Uranus −7 %, by the app's sharpness score</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="7.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
           <h3>Automatic measurement</h3>
-          <p>Finds the limb, fits the outline with flattening from the ephemeris and ignores the terminator side.
-            Orientation and mirroring are worked out from the moons. Manual frame when you want it.</p>
-          <span class="n">centre within 0.3 px on synthetic truth</span>
+          <p>Finds the limb and fits the outline, with the flattening taken from the ephemeris and the terminator side left out. Orientation and mirroring come from the moons' positions. The outline can be adjusted by hand.</p>
+          <span class="n">centre within 0.3 px on synthetic images; 302 frames from 9 nights tested</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
           <h3>Derotation</h3>
-          <p>Exact reprojection onto the planet's globe, limb-darkening correction and no seams. Moons are placed where they
-            were at the reference time; Saturn's rings are composited with correct occlusion. Rolling series and animations too.</p>
-          <span class="n">parity or better vs WinJUPOS</span>
+          <p>Maps each stack onto the planet's globe, rotates it to a reference time and projects it back, with limb-darkening correction. Moons are placed at their reference-time positions; on Saturn the globe is derotated and the rings come from the reference frame. Also rolling series and animations.</p>
+          <span class="n">compared with WinJUPOS output on two test nights</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
           <h3>Processing</h3>
-          <p>Background and glow removal, RGB balance and alignment, deconvolution (with a PSF taken from a moon),
-            edge-aware wavelets, deringing, denoise, colour and local contrast. Every step manual or Auto.</p>
-          <span class="n">GIF · APNG · WebP animations</span>
+          <p>Background and glow removal, RGB balance and alignment, deconvolution (Richardson–Lucy, RL+TV or Wiener; PSF from a moon or a model), wavelets, deringing, noise reduction, colour and local contrast. Each step manual or Auto.</p>
+          <span class="n">animations: GIF, APNG, WebP</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg></div>
           <h3>Ephemerides</h3>
-          <p>Mercury to Neptune: central meridians (Jupiter System I/II/III), pole angle, sub-Earth and sub-Sun latitude, phase,
-            Saturn's ring tilt and moon positions, from JPL ephemerides and IAU rotation models.</p>
-          <span class="n">checked against JPL Horizons, 1990–2040</span>
+          <p>Mercury to Neptune: central meridian (Jupiter System I/II/III), pole angle, sub-Earth and sub-Sun latitude, phase, Saturn's ring tilt and moon positions, from JPL ephemerides and IAU rotation models.</p>
+          <span class="n">compared with JPL Horizons, 1990–2040</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h12"/><path d="m17 15 2 2 3-4"/></svg></div>
           <h3>A whole night at once</h3>
-          <p>Point it at a night's folder: it stacks every capture, measures, picks the best window and reference
-            time with a reason for each choice, derotates and writes the results. In the app or from the command line.</p>
-          <span class="n">21 AVIs, 67 GB → result in ~2.5 min</span>
+          <p>For a night's folder it stacks the captures, measures them, suggests a time window and reference time (with the reason for each choice), derotates and saves the results. Also available from the command line.</p>
+          <span class="n">one night, 21 AVIs (67 GB): about 2.5 min</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="13.5" cy="11" r="3"/></svg></div>
           <h3>Collimation helper</h3>
-          <p>Reads a defocused star from the camera or a capture program's window and tells you which screw to turn,
-            which way and how far. It learns your scope's response as you go. Night-vision mode included.</p>
-          <span class="n">40/40 simulated scopes collimated</span>
+          <p>Measures a defocused star from the camera or from another program's window and suggests which screw to turn, which way and how far. It learns the telescope's response from your corrections. Night-vision mode.</p>
+          <span class="n">tested on simulated telescopes; not yet on a real star</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><circle cx="7" cy="7" r="2.5" stroke="#ff6b6b"/><circle cx="17" cy="17" r="2.5" stroke="#6ba8ff"/></svg></div>
           <h3>ADC setup &amp; equipment</h3>
-          <p>A live red–blue dispersion meter guides your ADC lever and rotation, with a prediction from your site.
-            Your telescope, camera and barlow give the image scale and the expected planet size.</p>
-          <span class="n">ADC set to under 1 px in the self-test</span>
+          <p>Measures the red–blue offset from the camera to guide the ADC lever and rotation, with a prediction from your site. Telescope, camera and barlow give the image scale and the expected planet size.</p>
+          <span class="n">tested on a simulated ADC; not yet on the sky</span>
         </article>
       </div>
     </div>
@@ -300,13 +291,13 @@ footer nav{display:flex;gap:18px}
     <div class="wrap split">
       <figure class="media rv"><img src="img/process.jpg" width="1600" height="1000" loading="lazy" alt="The Process tab: the derotated Saturn, its histogram and the colour controls"></figure>
       <div>
-        <p class="lbl rv">Modern and native</p>
-        <h2 class="rv">A real Mac app, not an emulator.</h2>
-        <p class="sub rv">SwiftUI on macOS 26 with a dark-first interface, zoom everywhere and a night-vision mode for the
-          observing field. Heavy work runs in the background and reports progress.</p>
+        <p class="lbl rv">The app</p>
+        <h2 class="rv">A native macOS app</h2>
+        <p class="sub rv">SwiftUI on macOS 26, dark by default, with zoom in every image view and a night-vision mode. Long
+          jobs run in the background and show their progress.</p>
         <ul class="ticks rv">
-          <li>Everything works on one image, a folder or a whole night</li>
-          <li>Recommended settings with the reason behind each choice</li>
+          <li>Works on one image, a folder or a whole night</li>
+          <li>Suggested settings, each with the reason for it</li>
           <li>Raw and sharpened (<code>_conv</code>) stacks kept together as pairs and derotated together</li>
           <li>Command-line tool <code>derot</code> for scripting and automation</li>
         </ul>
@@ -319,16 +310,16 @@ footer nav{display:flex;gap:18px}
       <figure class="media rv"><img src="img/compare.jpg" width="1000" height="1000" loading="lazy" alt="Saturn derotated by WinJUPOS (left) and by AlachAstroSoft (right), with the same sharpening">
         <figcaption>Saturn, 8 Nov 2026: WinJUPOS (left) vs AlachAstroSoft (right), same sharpening.</figcaption></figure>
       <div>
-        <p class="lbl rv">Accuracy first</p>
-        <h2 class="rv">Built from published science, checked against the references.</h2>
-        <p class="sub rv">Every formula comes from public sources: IAU rotation models, JPL ephemerides and the
-          Explanatory Supplement to the Astronomical Almanac. Results are compared with JPL Horizons, WinJUPOS and AutoStakkert!3
-          on real nights.</p>
+        <p class="lbl rv">Validation</p>
+        <h2 class="rv">Based on published sources, compared with reference tools</h2>
+        <p class="sub rv">The formulas come from public sources: IAU rotation models, JPL ephemerides and the
+          Explanatory Supplement to the Astronomical Almanac. Results are compared with JPL Horizons, and with WinJUPOS and
+          AutoStakkert!3 on a few of the developer's own nights.</p>
         <div class="stats">
-          <div class="st rv"><b>&lt;0.1<span>°</span></b><p>central meridian vs JPL Horizons</p></div>
-          <div class="st rv"><b>&lt;0.1<span>″</span></b><p>moon positions vs Horizons</p></div>
-          <div class="st rv"><b>302</b><p>real frames measured over 9 nights</p></div>
-          <div class="st rv"><b>&lt;0.1<span> px</span></b><p>RGB alignment, stack to stack</p></div>
+          <div class="st rv"><b>≤0.003<span>°</span></b><p>central meridian vs JPL Horizons</p></div>
+          <div class="st rv"><b>≤0.04<span>″</span></b><p>moon positions vs Horizons</p></div>
+          <div class="st rv"><b>302</b><p>real frames measured, 9 nights</p></div>
+          <div class="st rv"><b>0.04–0.08<span> px</span></b><p>RGB alignment error, one Saturn night</p></div>
         </div>
       </div>
     </div>
@@ -337,10 +328,10 @@ footer nav{display:flex;gap:18px}
   <section id="test">
     <div class="wrap">
       <div class="test">
-        <p class="lbl rv">Become a tester</p>
-        <h2 class="rv">Try it on your own captures.</h2>
-        <p class="sub rv">AlachAstroSoft is in testing. The more cameras, telescopes and nights it sees, the better it gets.
-          It is free; all I ask is that you tell me what works and what doesn't.</p>
+        <p class="lbl rv">Testing</p>
+        <h2 class="rv">Test it on your own captures</h2>
+        <p class="sub rv">This is a test build, so expect rough edges. It has mostly been used with one telescope and camera;
+          reports from other equipment are especially useful.</p>
         <ol class="steps">
           <li class="rv"><h3>Download and unzip</h3><p>Download the zip with the button below, open it and move
             <b>AlachAstroSoft.app</b> to Applications.</p></li>
