@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlachAstroSoft – planetary imaging, start to finish, on your Mac</title>
+<meta name="description" content="A free, native macOS app for planetary imagers: capture, lucky-imaging stacking, measurement, derotation and processing in one place, for a single image or a whole night. Test builds available.">
+<link rel="canonical" href="https://www.alach.pl/astrosoft/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.alach.pl/astrosoft/">
+<meta property="og:site_name" content="alach.pl">
+<meta property="og:title" content="AlachAstroSoft – planetary imaging on your Mac">
+<meta property="og:description" content="Capture, stack, measure, derotate and process planets in one native macOS app. Free test builds.">
+<meta property="og:image" content="https://www.alach.pl/astrosoft/img/derotate.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#121518">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/astro/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --bg:#121518; --panel:#171b1f; --ink:#e7eaec; --muted:#93a0a8; --line:#2a3036;
+  --chip:#232a30; --sel:#3ee0d0; --astro:#33D1C1;
+  --f:"Geist",system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --r:16px; color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--sel);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:10;background:rgba(18,21,24,.72);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px}
+.crumb{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;font-size:15px}
+.crumb .home{color:var(--muted);font-weight:500}
+.crumb .home:hover{color:var(--ink)}
+.crumb .sep{color:var(--line)}
+.crumb b{font-weight:700}
+.crumb b span{color:var(--astro)}
+nav.links{display:flex;gap:22px;font-size:14px}
+nav.links a{color:var(--muted);text-decoration:none;transition:color .2s}
+nav.links a:hover{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;padding:96px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;z-index:-1;
+  background:radial-gradient(600px 320px at 72% 30%,rgba(51,209,193,.16),transparent 70%),radial-gradient(500px 260px at 10% 0%,rgba(51,209,193,.07),transparent 70%)}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--astro);border:1px solid rgba(51,209,193,.35);border-radius:999px;padding:4px 12px;margin-bottom:24px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--astro);box-shadow:0 0 10px var(--astro)}
+h1{font-weight:800;font-size:clamp(40px,7vw,84px);line-height:.98;letter-spacing:-.045em;max-width:14ch}
+h1 span{color:var(--astro)}
+.lead{margin-top:24px;max-width:60ch;font-size:clamp(17px,1.6vw,20px);color:#b7c1c7}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,background .2s,border-color .2s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.pri{background:var(--astro);color:#06201d}
+.btn.pri:hover{background:#4fe3d4;transform:translateY(-1px)}
+.btn.sec{border:1px solid var(--line);background:var(--chip)}
+.btn.sec:hover{border-color:#3a434b;transform:translateY(-1px)}
+.req{margin-top:16px;font-size:13px;color:var(--muted)}
+.shot{margin-top:56px;border-radius:20px;background:#000;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px -40px rgba(51,209,193,.25),0 30px 80px rgba(0,0,0,.5)}
+.shot img{display:block;width:100%;height:auto}
+
+/* replaces */
+.replaces{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:40px;font-size:14px;color:var(--muted)}
+.replaces s{text-decoration:none;font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+
+section{padding:88px 0}
+.lbl{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--astro);margin-bottom:12px;font-weight:500}
+h2{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.03em;max-width:22ch}
+.sub{margin-top:14px;color:var(--muted);max-width:62ch}
+
+/* pipeline */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:44px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.flow div{padding:22px 20px;border-right:1px solid var(--line);position:relative}
+.flow div:last-child{border-right:0}
+.flow b{display:block;font-family:var(--mono);font-size:12px;color:var(--astro);font-weight:500;margin-bottom:6px}
+.flow h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.flow p{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.f{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:border-color .3s,transform .3s}
+.f:hover{border-color:rgba(51,209,193,.45);transform:translateY(-2px)}
+.f .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(51,209,193,.1);color:var(--astro);margin-bottom:18px}
+.f .ic svg{width:20px;height:20px}
+.f h3{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.f p{font-size:14.5px;color:#aab5bc;line-height:1.5}
+.f .n{display:block;margin-top:14px;font-family:var(--mono);font-size:12.5px;color:var(--astro)}
+
+/* split */
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+.split.rev{grid-template-columns:1fr 1.1fr}
+.split.rev .media{order:2}
+.media{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+.media img{display:block;width:100%;height:auto}
+.media figcaption{font-size:12.5px;color:var(--muted);padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
+ul.ticks{list-style:none;margin-top:22px;display:grid;gap:10px}
+ul.ticks li{position:relative;padding-left:26px;color:#c3ccd1;font-size:15px}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:7px;border-left:2px solid var(--astro);border-bottom:2px solid var(--astro);transform:rotate(-45deg) translateY(-3px)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:44px}
+.st{border-top:1px solid var(--line);padding-top:18px}
+.st b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.st b span{color:var(--astro)}
+.st p{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* test */
+.test{background:linear-gradient(180deg,rgba(51,209,193,.07),transparent 60%),var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(28px,5vw,56px)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+.steps li{min-width:0;list-style:none;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--astro);color:var(--astro);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+.steps h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.steps p{font-size:14.5px;color:#aab5bc}
+code{font-family:var(--mono);font-size:12.5px;background:#0e1113;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#cfe9e6;word-break:break-all}
+pre{margin-top:10px;font-family:var(--mono);font-size:12.5px;background:#0e1113;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#cfe9e6;overflow-x:auto;white-space:pre}
+.test .cta{margin-top:40px}
+.note{margin-top:22px;font-size:13.5px;color:var(--muted);max-width:72ch}
+
+footer{border-top:1px solid var(--line);margin-top:40px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:28px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--ink)}
+footer nav{display:flex;gap:18px}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow div{border-bottom:1px solid var(--line)}
+  .split,.split.rev{grid-template-columns:1fr;gap:28px}
+  .split.rev .media{order:0}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  nav.links{display:none}
+  .grid,.flow{grid-template-columns:1fr}
+  .flow div{border-right:0}
+  .hero{padding-top:64px}
+  section{padding:64px 0}
+  .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="crumb"><a class="home" href="/">alach.pl</a><span class="sep">/</span><b>Alach<span>Astro</span>Soft</b></div>
+    <nav class="links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#test">Test it</a>
+      <a href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="tag"><i></i>Free test builds · macOS on Apple Silicon</span>
+      <h1>Planetary imaging, <span>start to finish</span>, on your Mac.</h1>
+      <p class="lead">AlachAstroSoft is one native macOS app for the whole planetary workflow: capture, lucky-imaging
+        stacking, measurement, derotation and processing. It works on a single image or a whole night with one click.</p>
+      <div class="cta">
+        <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download the test build</a>
+        <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
+      </div>
+      <p class="req">Free and open source (MPL-2.0) · Apple Silicon (M1 or later) · macOS 26 or later</p>
+      <div class="replaces"><span>One app instead of</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s><span>· no Windows emulator needed</span></div>
+      <figure class="shot rv"><img src="img/derotate.jpg" width="1292" height="802" alt="AlachAstroSoft derotating a night of Saturn stacks: frame list with scores, the derotated result and a recommended preset"></figure>
+    </div>
+  </div>
+
+  <section id="flow">
+    <div class="wrap">
+      <p class="lbl rv">The workflow</p>
+      <h2 class="rv">From the camera to the finished image, without switching programs.</h2>
+      <div class="flow rv">
+        <div><b>01</b><h3>Capture</h3><p>Control ZWO cameras directly and record SER with UTC per frame.</p></div>
+        <div><b>02</b><h3>Stack</h3><p>Grade frames, align with multi-point alignment, stack raw and sharpened.</p></div>
+        <div><b>03</b><h3>Measure</h3><p>Fit the planet's outline automatically, with a manual fallback.</p></div>
+        <div><b>04</b><h3>Derotate</h3><p>Combine stacks from minutes apart, moons and rings included.</p></div>
+        <div><b>05</b><h3>Process</h3><p>Deconvolution, wavelets, colour and animations, manual or Auto.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="lbl rv">Key features</p>
+      <h2 class="rv">Built for imagers who want to spend more time at the telescope.</h2>
+      <div class="grid">
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>
+          <h3>Capture</h3>
+          <p>Direct ZWO camera control with live preview, histogram, ROI that follows the planet, per-target presets
+            and a live seeing trace. Records SER with a timestamp on every frame.</p>
+          <span class="n">ASI462MC: 142.8 fps, 0 dropped</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 4.5 9-4.5" opacity=".5"/></svg></div>
+          <h3>Lucky-imaging stacking</h3>
+          <p>Reads SER and AVI (including ASICap's files over 2 GB), centres and rejects bad frames, grades quality,
+            then stacks with global and multi-point alignment, drizzle and RGB alignment. Writes raw and sharpened twins.</p>
+          <span class="n">Saturn: 2–15 % sharper than AS!3</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="7.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+          <h3>Automatic measurement</h3>
+          <p>Finds the limb, fits the outline with flattening from the ephemeris and ignores the terminator side.
+            Orientation and mirroring are worked out from the moons. Manual frame when you want it.</p>
+          <span class="n">centre within 0.3 px on synthetic truth</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
+          <h3>Derotation</h3>
+          <p>Exact reprojection onto the planet's globe, limb-darkening correction and no seams. Moons are placed where they
+            were at the reference time; Saturn's rings are composited with correct occlusion. Rolling series and animations too.</p>
+          <span class="n">parity or better vs WinJUPOS</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
+          <h3>Processing</h3>
+          <p>Background and glow removal, RGB balance and alignment, deconvolution (with a PSF taken from a moon),
+            edge-aware wavelets, deringing, denoise, colour and local contrast. Every step manual or Auto.</p>
+          <span class="n">GIF · APNG · WebP animations</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg></div>
+          <h3>Ephemerides</h3>
+          <p>Mercury to Neptune: central meridians (Jupiter System I/II/III), pole angle, sub-Earth and sub-Sun latitude, phase,
+            Saturn's ring tilt and moon positions, from JPL ephemerides and IAU rotation models.</p>
+          <span class="n">checked against JPL Horizons, 1990–2040</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h12"/><path d="m17 15 2 2 3-4"/></svg></div>
+          <h3>A whole night at once</h3>
+          <p>Point it at a night's folder: it stacks every capture, measures, picks the best window and reference
+            time with a reason for each choice, derotates and writes the results. In the app or from the command line.</p>
+          <span class="n">21 AVIs, 67 GB → result in ~2.5 min</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="13.5" cy="11" r="3"/></svg></div>
+          <h3>Collimation helper</h3>
+          <p>Reads a defocused star from the camera or a capture program's window and tells you which screw to turn,
+            which way and how far. It learns your scope's response as you go. Night-vision mode included.</p>
+          <span class="n">40/40 simulated scopes collimated</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><circle cx="7" cy="7" r="2.5" stroke="#ff6b6b"/><circle cx="17" cy="17" r="2.5" stroke="#6ba8ff"/></svg></div>
+          <h3>ADC setup &amp; equipment</h3>
+          <p>A live red–blue dispersion meter guides your ADC lever and rotation, with a prediction from your site.
+            Your telescope, camera and barlow give the image scale and the expected planet size.</p>
+          <span class="n">ADC set to under 1 px in the self-test</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap split">
+      <figure class="media rv"><img src="img/process.jpg" width="1291" height="802" loading="lazy" alt="The Process tab with Saturn, a histogram and processing controls"></figure>
+      <div>
+        <p class="lbl rv">Modern and native</p>
+        <h2 class="rv">A real Mac app, not an emulator.</h2>
+        <p class="sub rv">SwiftUI on macOS 26 with a dark-first interface, zoom everywhere and a night-vision mode for the
+          observing field. Heavy work runs in the background and reports progress.</p>
+        <ul class="ticks rv">
+          <li>Everything works on one image, a folder or a whole night</li>
+          <li>Recommended settings with the reason behind each choice</li>
+          <li>Raw and sharpened stacks handled as pairs, as in your current workflow</li>
+          <li>Command-line tool <code>derot</code> for scripting and automation</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="accuracy">
+    <div class="wrap split rev">
+      <figure class="media rv"><img src="img/compare.jpg" width="1000" height="1000" loading="lazy" alt="Saturn derotated by WinJUPOS (left) and by AlachAstroSoft (right), with the same sharpening">
+        <figcaption>Saturn, 8 Nov 2026: WinJUPOS (left) vs AlachAstroSoft (right), same sharpening.</figcaption></figure>
+      <div>
+        <p class="lbl rv">Accuracy first</p>
+        <h2 class="rv">Built from published science, checked against the references.</h2>
+        <p class="sub rv">Every formula comes from public sources: IAU rotation models, JPL ephemerides and the
+          Explanatory Supplement to the Astronomical Almanac. Results are compared with JPL Horizons, WinJUPOS and AutoStakkert!3
+          on real nights.</p>
+        <div class="stats">
+          <div class="st rv"><b>&lt;0.1<span>°</span></b><p>central meridian vs JPL Horizons</p></div>
+          <div class="st rv"><b>&lt;0.1<span>″</span></b><p>moon positions vs Horizons</p></div>
+          <div class="st rv"><b>302</b><p>real frames measured over 9 nights</p></div>
+          <div class="st rv"><b>&lt;0.1<span> px</span></b><p>RGB alignment, stack to stack</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="wrap">
+      <div class="test">
+        <p class="lbl rv">Become a tester</p>
+        <h2 class="rv">Try it on your own captures.</h2>
+        <p class="sub rv">AlachAstroSoft is in testing. The more cameras, telescopes and nights it sees, the better it gets.
+          It is free; all I ask is that you tell me what works and what doesn't.</p>
+        <ol class="steps">
+          <li class="rv"><h3>Download and unzip</h3><p>Get <code>AlachAstroSoft-&lt;version&gt;-arm64.zip</code> from the
+            releases page and move <b>AlachAstroSoft.app</b> to Applications.</p></li>
+          <li class="rv"><h3>Allow it once</h3><p>The test build is not signed by Apple yet. Right-click the app → <b>Open</b>, or
+            System Settings → Privacy &amp; Security → <b>Open Anyway</b>. Or in Terminal:</p>
+            <pre>xattr -dr com.apple.quarantine /Applications/AlachAstroSoft.app</pre></li>
+          <li class="rv"><h3>Set up and go</h3><p>Getting Started asks for your telescope and camera, capture folder and
+            (optionally) your site. Then open a night of captures or stacks.</p></li>
+        </ol>
+        <div class="cta rv">
+          <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download the test build</a>
+          <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft/blob/main/docs/TESTERS.md" target="_blank" rel="noopener">Tester guide</a>
+          <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft/issues/new" target="_blank" rel="noopener">Report a problem</a>
+        </div>
+        <p class="note rv">ZWO cameras are controlled directly. With any other camera, record in its own software (SER or AVI)
+          and use AlachAstroSoft from stacking onwards. When reporting, include what you did, the app version (app menu →
+          About) and, for a wrong result, the capture or image if you can share it.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y">2026</span> Andrzej Lach · AlachAstroSoft is free software under the
+      <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener">MPL-2.0</a></span>
+    <nav aria-label="Site"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
+
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+(function(){
+  var els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, {rootMargin: '0px 0px -8% 0px'});
+  els.forEach(function(e){ io.observe(e); });
+})();
+</script>
+</body>
+</html>

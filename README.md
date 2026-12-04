@@ -7,6 +7,7 @@ Source of Andrzej Lach's site. One folder per page; each maps to a folder on the
 | `home/` | https://www.alach.pl/ | `.` (only the files in this folder; old projects there are left alone) |
 | `astro/` | https://www.alach.pl/astro/ | `astro/` |
 | `running/` | https://www.alach.pl/running/ | `running/` (`sat/` and `avatar.jpg` live only on the server) |
+| `astrosoft/` | https://www.alach.pl/astrosoft/ | `astrosoft/` |
 
 ## Publishing
 
@@ -23,4 +24,6 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
   from MapMyRun. The other `.js`/`.json` files are map, flag and star data.
 - **astro/** – astrophotography gallery with a live sky map. Photos in `astro/img/`; originals stay on Andrzej's Mac
   (`Documents/Astrophotgraphy`).
+- **astrosoft/** – AlachAstroSoft (macOS planetary imaging app): key features and an invitation to download and test.
+  Screenshots in `astrosoft/img/`; downloads link to the app's GitHub releases.
 - **home/** – the landing page linking to Astro, Running and Work.
