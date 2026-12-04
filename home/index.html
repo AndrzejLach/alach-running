@@ -88,16 +88,6 @@ main{position:relative;z-index:1;flex:1;width:100%;max-width:1040px;margin:0 aut
 .arrow svg{width:16px;height:16px}
 .card:hover .arrow,.card:focus-visible .arrow{transform:translateX(4px)}
 
-/* link to AlachAstroSoft below the cards */
-.also{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px;border-radius:999px;font-size:13.5px;color:#aab5bc;text-decoration:none;
-  background:rgba(18,21,24,.32);border:1px solid color-mix(in srgb,var(--astro) 35%,transparent);backdrop-filter:blur(22px) saturate(1.2) brightness(.8);-webkit-backdrop-filter:blur(22px) saturate(1.2) brightness(.8);
-  transition:color .3s,border-color .3s;animation:up .8s 1.2s ease both}
-.also b{font-weight:600;color:var(--ink)}.also b span{color:var(--astro)}
-.also .dot{width:6px;height:6px;border-radius:50%;background:var(--astro);flex:none}
-.also .arrow{display:inline-grid;place-items:center;transition:transform .35s,color .35s}.also .arrow svg{width:14px;height:14px}
-.also:hover{color:var(--ink);border-color:var(--astro)}.also:hover .arrow{transform:translateX(4px);color:var(--astro)}
-.also:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-@media (max-width:640px){.also{align-self:stretch;border-radius:14px}}
 footer{position:relative;z-index:1;width:100%;max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;
   font-size:12px;color:var(--muted);padding:24px max(28px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
 #cap{color:var(--muted);text-decoration:none;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .8s,color .2s}
@@ -186,7 +176,6 @@ header>div:has(#ct){min-width:0}
         <div class="path"><span>linkedin.com/in/lachandrzej</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div>
     </a>
   </nav>
-  <a class="also" href="/astrosoft/"><span class="dot"></span><span><b>Alach<span>AstroSoft</span></b> · planetary imaging app for macOS, free test builds</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
 </main>
 <footer><span>© <span id="y"></span> Andrzej Lach</span><a id="cap" href="/astro/"><span class="dot"></span><span><b></b> <span class="dt"></span></span></a></footer>
 <div id="prog"><i></i></div>
