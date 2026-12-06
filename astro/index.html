@@ -15,7 +15,7 @@
 /* continuous grid: month label on the first photo of each month, teal edge marks where a month starts */
 .flow .grid{border-top:1px solid #000;grid-auto-flow:row}   /* keep strict date order (no back-filling of gaps) */
 @media (max-width:600px){.mlab{font-size:11.5px;padding:8px 10px 16px}.mlab em{display:none}}
-html body .plate .badge.new{left:auto;right:10px;background:var(--accent);color:#062421}
+html body .plate .badge.new{left:auto;right:10px;background:var(--accent);color:#06283A}
 html body .plate .badge.more ~ .badge.new{top:70px}
 .mlab{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:baseline;gap:7px;padding:9px 12px 18px;background:linear-gradient(to bottom,rgba(0,0,0,.7),rgba(0,0,0,0));color:rgba(255,255,255,.95);font:600 13px var(--f-display);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;overflow:hidden;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .mlab b{font-weight:700}
@@ -136,7 +136,7 @@ html body .mlab em{font-size:10.5px}
 :root{
   --bg:#F2F2F2; --surface:#FAFAFA; --panel:#FAFAFA; --ink:#1d2226; --muted:#5f6a72; --line:#d9dcde;
   --chip:#e6e8ea; --chip-on:#1d2226; --chip-on-fg:#F2F2F2;
-  --accent:rgb(11,127,116); --acc:11,127,116; --sel:#008c8c;
+  --accent:rgb(11,110,158); --acc:11,110,158; --sel:#008c8c;
   --sky:#070A14; --sky-ink:#C9D1E6;
   --plate:#000; --lb-bg:rgba(242,242,242,.97);
   --f-display:"Geist",system-ui,-apple-system,sans-serif;
@@ -147,11 +147,11 @@ html body .mlab em{font-size:10.5px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121518; --surface:#171b1f; --panel:#171b1f; --ink:#e7eaec; --muted:#93a0a8; --line:#2a3036;
   --chip:#232a30; --chip-on:#e7eaec; --chip-on-fg:#121518;
-  --accent:rgb(51,209,193); --acc:51,209,193; --sel:#3ee0d0; --lb-bg:rgba(10,12,14,.97); color-scheme:dark}}
+  --accent:rgb(142,214,255); --acc:142,214,255; --sel:#3ee0d0; --lb-bg:rgba(10,12,14,.97); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121518; --surface:#171b1f; --panel:#171b1f; --ink:#e7eaec; --muted:#93a0a8; --line:#2a3036;
   --chip:#232a30; --chip-on:#e7eaec; --chip-on-fg:#121518;
-  --accent:rgb(51,209,193); --acc:51,209,193; --sel:#3ee0d0; --lb-bg:rgba(10,12,14,.97); color-scheme:dark}
+  --accent:rgb(142,214,255); --acc:142,214,255; --sel:#3ee0d0; --lb-bg:rgba(10,12,14,.97); color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
@@ -17056,7 +17056,7 @@ function skySnapshot(){
   x.fillStyle='rgba(5,7,15,.55)'; x.fillRect(0,H-40,W,40);
   x.font='500 13px Geist,sans-serif'; x.fillStyle='rgba(231,234,236,.85)'; if(cap) x.fillText(cap,14,H-15);
   x.font='700 22px Geist,sans-serif'; x.textAlign='right';
-  const aw=x.measureText('Astro').width; x.fillStyle='rgb(51,209,193)'; x.fillText('Astro',W-14,H-12);
+  const aw=x.measureText('Astro').width; x.fillStyle='rgb(142,214,255)'; x.fillText('Astro',W-14,H-12);
   x.fillStyle='#E7EAEC'; x.fillText('Alach',W-14-aw,H-12);
   return c;
 }
