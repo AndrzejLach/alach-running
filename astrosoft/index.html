@@ -205,7 +205,7 @@ footer nav{display:flex;gap:18px}
         <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
-      <p class="req">Version 0.12.0 · 198 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
+      <p class="req">Version 0.13.0 · 198 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
       <div class="replaces"><span>Covers what is usually done with</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s></div>
       <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="The Derotate tab: a night of Saturn stacks with quality scores, the derotated result, a score chart and the recommended preset with its reasons"></figure>
     </div>
@@ -245,7 +245,7 @@ footer nav{display:flex;gap:18px}
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 4.5 9-4.5" opacity=".5"/></svg></div>
           <h3>Lucky-imaging stacking</h3>
-          <p>Reads SER and AVI, including ASICap AVI files over 2 GB. Centres and crops, drops clouded and cut-off frames, grades frame quality, then aligns (global and multi-point) and stacks, with optional drizzle. Writes a raw stack and a sharpened <code>_conv</code> twin.</p>
+          <p>Reads SER and AVI, including ASICap AVI files over 2 GB. Centres and crops, drops clouded and cut-off frames, grades frame quality, then aligns (global and multi-point) and stacks, with optional drizzle. Writes a raw stack and a sharpened <code>_conv</code> twin made with the same filter as AS!3's.</p>
           <span class="n">vs AS!3 on the same files: Saturn +2 to +15 % (3 captures), Uranus −7 %, by the app's sharpness score</span>
         </article>
         <article class="f rv">
@@ -257,7 +257,7 @@ footer nav{display:flex;gap:18px}
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
           <h3>Derotation</h3>
-          <p>Maps each stack onto the planet's globe, rotates it to a reference time and projects it back, with limb-darkening correction. Moons are placed at their reference-time positions; on Saturn the globe is derotated and the rings come from the reference frame. Also rolling series and animations.</p>
+          <p>Maps each stack onto the planet's globe, rotates it to a reference time and projects it back, with limb-darkening correction. Moons are placed at their reference-time positions; on Saturn the globe is derotated and the rings come from the reference frame. Venus in UV and IR: the IR ghost is removed and the two are mixed into colour. Also rolling series and animations.</p>
           <span class="n">compared with WinJUPOS output on two test nights</span>
         </article>
         <article class="f rv">
@@ -381,7 +381,23 @@ footer nav{display:flex;gap:18px}
       <h2 class="rv">What's new</h2>
       <div class="rel">
         <article class="rv">
-          <header><h3>0.12.0</h3><time datetime="2026-12-06">6 December 2026</time><span class="tag">latest</span></header>
+          <header><h3>0.13.0</h3><time datetime="2026-12-08">8 December 2026</time><span class="tag">latest</span></header>
+          <ul>
+            <li><b>Venus in ultraviolet and infrared.</b> For nights shot alternately through UV and IR filters, the app
+              suggests which stacks are which, and you confirm them in a table. It removes the faint IR “ghost” that a cheap
+              UV filter lets through, and mixes UV and IR into one colour image, with the brightness taken from UV. It also
+              makes UV, IR and colour maps of the cloud tops, shown on the 3D globe too. One night preset does it all.</li>
+            <li><b>Sharpened stacks like AutoStakkert!3.</b> The sharpened <code>_conv</code> twin of each stack is now
+              made with the same fixed filter as AS!3's “Sharpened” output, found by comparing AS!3's raw and sharpened
+              stacks. A “blend raw in” setting tones it down, as in AS!3.</li>
+            <li><b>Faster stacking, any number of frames.</b> Stacking uses every core. You can keep any share of the frames
+              (such as 12.5 %) or a fixed number of frames.</li>
+            <li><b>New look for annotated maps:</b> an atlas-style grid, and belt and zone names beside Jupiter and Saturn
+              maps.</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.12.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
           <ul>
             <li><b>Combine nights into one map.</b> One night shows only about half of a planet. Derotate tab → Map →
               Combine nights… finds your nights in the folders you choose, shows the longitudes each one saw, and
