@@ -206,7 +206,7 @@ footer nav{display:flex;gap:18px}
         <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
-      <p class="req">Version 0.14.0 · 199 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
+      <p class="req">Version 0.16.0 · 186 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
       <div class="replaces"><span>Covers what is usually done with</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s></div>
       <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="The Derotate tab: a night of Saturn stacks with quality scores, the derotated result, a score chart and the recommended preset with its reasons"></figure>
     </div>
@@ -269,9 +269,9 @@ footer nav{display:flex;gap:18px}
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg></div>
-          <h3>Ephemerides</h3>
-          <p>Mercury to Neptune: central meridian (Jupiter System I/II/III), pole angle, sub-Earth and sub-Sun latitude, phase, Saturn's ring tilt and moon positions, from JPL ephemerides and IAU rotation models.</p>
-          <span class="n">compared with JPL Horizons, 1990–2040</span>
+          <h3>Ephemerides &amp; night planner</h3>
+          <p>Mercury to Neptune: central meridian, pole angle, sub-Earth and sub-Sun latitude, phase, ring tilt and moons, from JPL ephemerides and IAU rotation models. Plan a night: dark hours, when the planet is high enough, the disc at any moment, moon transits, shadows, eclipses, the Great Red Spot and Jupiter's mutual events, with notifications.</p>
+          <span class="n">compared with JPL Horizons 1990–2040; events within a minute of IMCCE</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h12"/><path d="m17 15 2 2 3-4"/></svg></div>
@@ -388,7 +388,60 @@ footer nav{display:flex;gap:18px}
       <h2 class="rv">What's new</h2>
       <div class="rel">
         <article class="rv">
-          <header><h3>0.14.0</h3><time datetime="2026-12-12">12 December 2026</time><span class="tag">latest</span></header>
+          <header><h3>0.16.0</h3><time datetime="2026-12-12">12 December 2026</time><span class="tag">latest</span></header>
+          <ul>
+            <li><b>Plan a night</b> (Explore → Ephemeris → Planner). Sunset, twilight and dark hours; when the planet rises,
+              peaks and sets; the hours it is high enough to image (your own limits; Venus and Mercury in twilight). A
+              timeline across the night with the central meridian under it: drag to any moment.</li>
+            <li><b>The planet at that moment:</b> a simulated disc with phase, rings, moons and their shadows, axis up, as on
+              the sky or as your camera sees it, and “Open in Simulation” to compare it with an image.</li>
+            <li><b>Events, night by night:</b> transits, shadow transits, occultations and eclipses of the moons of Jupiter
+              and Saturn, double shadow transits, the Great Red Spot on the central meridian, Saturn's moons behind the
+              rings and their shadows on the rings, and Jupiter's mutual events (one moon occulting or eclipsing another,
+              2026–27). Contacts you cannot see are marked; local time beside UT; a bell notifies you before an event.
+              Times agree with IMCCE's predictions to well under a minute.</li>
+            <li><b>Moons tonight</b> (every moon's position through the night) and <b>Season</b> (a year of diameter,
+              observable hours, transit altitude and Saturn's ring opening; click a date to open that night).</li>
+            <li><b>Fixed:</b> Stack loads the session's captures again, and a single SER or AVI opens as a session.</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.15.3</h3><time datetime="2026-12-12">12 December 2026</time></header>
+          <ul>
+            <li>Combine nights fits its window; the longitude coverage strip shows once; the globe zooms out to 0.5x.</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.15.1 and 0.15.2</h3><time datetime="2026-12-12">12 December 2026</time></header>
+          <ul>
+            <li><b>Observe → Develop → Explore.</b> “Night” is now Develop, and its first view is Session. Every view has
+              the same second row and the same panel widths.</li>
+            <li><b>Process panel in tabs:</b> Auto, Clean, Sharpen, Tone and Colour.</li>
+            <li><b>Hints on every button and control,</b> after about 0.3 s.</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.15.0</h3><time datetime="2026-12-12">12 December 2026</time></header>
+          <ul>
+            <li><b>Three areas instead of nine tabs,</b> with a step bar showing where the open night stands.</li>
+            <li><b>One guided path:</b> open a night (⌘O) and “Process night” stacks, derotates and processes what it
+              needs.</li>
+            <li><b>Maps have their own view;</b> Simple and Advanced side panels; zoom on the globe; a job centre in the
+              toolbar and the Dock.</li>
+            <li><b>Much less red:</b> the accent marks only the main button, the current step and the selection.</li>
+            <li><b>Stacking finds more detail</b> with overlapping alignment-point grids, like AutoStakkert!3's double grid
+              (+1–3 % fine detail).</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.14.1</h3><time datetime="2026-12-12">12 December 2026</time></header>
+          <ul>
+            <li>Capture uses about half the CPU while a camera runs; previews come back almost at once; Process sliders
+              drag smoothly on large images.</li>
+          </ul>
+        </article>
+        <article class="rv">
+          <header><h3>0.14.0</h3><time datetime="2026-12-12">12 December 2026</time></header>
           <ul>
             <li><b>New Simulation tab.</b> It shows how the planet should look at the moment of your image, beside the
               image: the same size, orientation and phase, with Saturn's rings, the moons and their shadows. The surface
