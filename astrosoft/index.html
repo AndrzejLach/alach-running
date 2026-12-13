@@ -186,6 +186,7 @@ footer nav{display:flex;gap:18px}
     </div>
     <nav class="links" aria-label="Sections">
       <a href="#features">Features</a>
+      <a href="#explore">Explore</a>
       <a href="#accuracy">Accuracy</a>
       <a href="#test">Test it</a>
       <a href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub</a>
@@ -199,16 +200,17 @@ footer nav{display:flex;gap:18px}
       <span class="tag"><i></i>Free test builds · macOS on Apple Silicon</span>
       <h1>Planetary imaging, <span>start to finish</span>, on your Mac.</h1>
       <p class="lead">AlachAstroSoft is a macOS app for planetary imaging: capture, lucky-imaging stacking, measurement,
-        derotation and processing, for a single image or a whole night.</p>
+        derotation and processing, then maps, a 3D globe and night planning. For a single image, a whole night or a
+        season.</p>
       <div class="cta">
         <a class="btn pri" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest/download/AlachAstroSoft-arm64.zip">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download for Mac</a>
         <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
-      <p class="req">Version 0.16.1 · 200 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
+      <p class="req">Version 0.16.2 · 200 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
       <div class="replaces"><span>Covers what is usually done with</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s></div>
-      <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="The Derotate tab: a night of Saturn stacks with quality scores, the derotated result, a score chart and the recommended preset with its reasons"></figure>
+      <figure class="shot rv"><img src="img/derotate.jpg" width="1600" height="1000" alt="Develop → Derotate: a night of Saturn stacks with quality scores, the derotated result and the recommended settings with their reasons"></figure>
     </div>
   </div>
 
@@ -216,17 +218,20 @@ footer nav{display:flex;gap:18px}
     <div class="wrap">
       <p class="lbl rv">The workflow</p>
       <h2 class="rv">The steps it covers</h2>
+      <p class="sub rv">Three areas: <b>Observe</b> (camera, collimation), <b>Develop</b> (a night from captures to the
+        finished picture, step by step, or all at once with “Process night”) and <b>Explore</b> (maps, simulation,
+        ephemeris and night planner).</p>
       <div class="flow rv">
         <div><b>01</b><h3>Capture</h3><p>Control ZWO, Player One, QHY, SVBONY and ToupTek-family cameras directly; record SER with UTC per frame.</p></div>
         <div><b>02</b><h3>Stack</h3><p>Grade frames, align with multi-point alignment, stack raw and sharpened.</p></div>
         <div><b>03</b><h3>Measure</h3><p>Fit the planet's outline automatically, with a manual fallback.</p></div>
         <div><b>04</b><h3>Derotate</h3><p>Combine stacks from minutes apart, moons and rings included.</p></div>
-        <div><b>05</b><h3>Process</h3><p>Deconvolution, wavelets, colour and animations, manual or Auto.</p></div>
+        <div><b>05</b><h3>Process &amp; explore</h3><p>Sharpen and colour, manual or Auto; then maps, a 3D globe and a simulated view.</p></div>
       </div>
       <div class="pair">
-        <figure class="media rv"><img src="img/capture.jpg" width="1600" height="1000" loading="lazy" alt="The Capture tab: live Jupiter preview with histogram, seeing trace, expected disc size and ADC advice">
-          <figcaption>Capture: live preview, histogram, seeing trace, expected disc and ADC advice.</figcaption></figure>
-        <figure class="media rv"><img src="img/stack.jpg" width="1600" height="1000" loading="lazy" alt="The Stack tab: six Saturn AVI captures with frames kept, the best frame and the quality curve">
+        <figure class="media rv"><img src="img/capture.jpg" width="1600" height="1000" loading="lazy" alt="Observe → Camera: live planet preview with histogram, seeing trace, expected disc size and recording controls">
+          <figcaption>Camera: live preview, histogram, seeing trace, expected disc and SER recording.</figcaption></figure>
+        <figure class="media rv"><img src="img/stack.jpg" width="1600" height="1000" loading="lazy" alt="Develop → Stack: a night of Saturn captures with frames kept, the best frame and the quality curve">
           <figcaption>Stack: every capture of a night graded, with the quality curve and how many frames to keep.</figcaption></figure>
       </div>
     </div>
@@ -258,7 +263,7 @@ footer nav{display:flex;gap:18px}
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
           <h3>Derotation</h3>
-          <p>Maps each stack onto the planet's globe, rotates it to a reference time and projects it back, with limb-darkening correction. Moons are placed at their reference-time positions; on Saturn the globe is derotated and the rings come from the reference frame. Venus in UV and IR: the IR ghost is removed and the two are mixed into colour. Also rolling series and animations.</p>
+          <p>Maps each stack onto the planet's globe, rotates it to a reference time and projects it back, with limb-darkening correction. Moons are placed at their reference-time positions; on Saturn the globe is derotated and the rings come from the reference frame. Also rolling series and animations.</p>
           <span class="n">compared with WinJUPOS output on two test nights</span>
         </article>
         <article class="f rv">
@@ -266,6 +271,18 @@ footer nav{display:flex;gap:18px}
           <h3>Processing</h3>
           <p>Background and glow removal, RGB balance and alignment, deconvolution (Richardson–Lucy, RL+TV or Wiener; PSF from a moon or a model), wavelets, deringing, noise reduction, colour and local contrast. Each step manual or Auto.</p>
           <span class="n">animations: GIF, APNG, WebP</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg></div>
+          <h3>Maps &amp; 3D globe</h3>
+          <p>Cylindrical and polar maps of every planet from a night's stacks, with limb correction and an annotated version for sharing. Saturn's rings get their own map. Combine several nights into one map, then turn it on a 3D globe and export the animation.</p>
+          <span class="n">synthetic maps: median error 0.25 %, longitudes exact</span>
+        </article>
+        <article class="f rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/></svg></div>
+          <h3>Venus in UV and IR</h3>
+          <p>Tags each stack as UV or IR, removes the IR ghost that leaks through UV filters, derotates both to shared moments and mixes them into colour, with UV, IR and colour maps of the cloud tops.</p>
+          <span class="n">IR placed on UV within 0.2 px on a test night</span>
         </article>
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg></div>
@@ -276,7 +293,7 @@ footer nav{display:flex;gap:18px}
         <article class="f rv">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h12"/><path d="m17 15 2 2 3-4"/></svg></div>
           <h3>A whole night at once</h3>
-          <p>For a night's folder it stacks the captures, measures them, suggests a time window and reference time (with the reason for each choice), derotates and saves the results. Also available from the command line.</p>
+          <p>Open a night and the Session view says what is there and what it will do. “Process night” stacks the captures, measures them, picks a time window and reference time (with the reason for each choice), derotates and processes. Also from the command line.</p>
           <span class="n">one night, 21 AVIs (67 GB): about 2.5 min</span>
         </article>
         <article class="f rv">
@@ -303,18 +320,34 @@ footer nav{display:flex;gap:18px}
 
   <section id="process">
     <div class="wrap split">
-      <figure class="media rv"><img src="img/process.jpg" width="1600" height="1000" loading="lazy" alt="The Process tab: the derotated Saturn, its histogram and the colour controls"></figure>
+      <figure class="media rv"><img src="img/process.jpg" width="1600" height="1000" loading="lazy" alt="Develop → Process: the derotated Saturn, its histogram and the Auto, Clean, Sharpen, Tone and Colour tools"></figure>
       <div>
         <p class="lbl rv">The app</p>
         <h2 class="rv">A native macOS app</h2>
         <p class="sub rv">SwiftUI on macOS 26, dark by default, with zoom in every image view and a night-vision mode. Long
-          jobs run in the background and show their progress.</p>
+          jobs run in the background, show their progress and notify you when they finish.</p>
         <ul class="ticks rv">
-          <li>Works on one image, a folder or a whole night</li>
+          <li>One night is the session: every step opens its part of it, and a step bar shows where it stands</li>
+          <li>Open a folder or a single file from each view's left panel, or drop it there</li>
           <li>Suggested settings, each with the reason for it</li>
           <li>Raw and sharpened (<code>_conv</code>) stacks kept together as pairs and derotated together</li>
           <li>Command-line tool <code>derot</code> for scripting and automation</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="explore">
+    <div class="wrap">
+      <p class="lbl rv">Explore</p>
+      <h2 class="rv">From one night to the whole planet</h2>
+      <p class="sub rv">Turn a night's stacks into a map and a globe you can spin, check an image against a simulation of
+        the same moment, and plan the next night around the events worth catching.</p>
+      <div class="pair">
+        <figure class="media rv"><img src="img/maps.jpg" width="1600" height="1000" loading="lazy" alt="Explore → Maps: a planet map from one night's stacks on a 3D globe">
+          <figcaption>Maps: a night's stacks as a map and a 3D globe, ready to export as an animation.</figcaption></figure>
+        <figure class="media rv"><img src="img/planner.jpg" width="1600" height="1000" loading="lazy" alt="Explore → Ephemeris: the night planner with dark hours, the planet's altitude, the disc at a moment and the night's events">
+          <figcaption>Night planner: dark hours, the planet's altitude, the disc at any moment and the night's events.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -372,239 +405,60 @@ footer nav{display:flex;gap:18px}
   </section>
   <section id="releases">
     <style>
-    .rel{display:grid;gap:18px;margin-top:36px;max-width:820px}
-    .rel article{background:rgba(23,27,31,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:24px 28px}
+    .rel{margin-top:36px;max-width:860px;display:grid;gap:18px}
+    .rel .now{background:rgba(23,27,31,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:24px 28px}
     .rel header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
     .rel h3{font-size:19px;font-weight:700}
     .rel time{font-family:var(--mono);font-size:13px;color:var(--muted)}
     .rel .tag{font-size:12px;color:var(--astro);border:1px solid var(--astro);border-radius:999px;padding:1px 9px}
     .rel ul{margin:0;padding-left:18px;color:#aab5bc;font-size:14.5px;display:grid;gap:6px}
     .rel li::marker{color:var(--astro)}
-    .rel .more{margin-top:4px;font-size:13.5px}
+    .log{display:grid;grid-template-columns:auto auto 1fr;font-size:14.5px;color:#aab5bc}
+    .log>*{padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+    .log span{padding-right:0}
+    .log b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+    .log time{font-size:12.5px;white-space:nowrap}
+    .rel details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0;list-style:none}
+    .rel details summary::before{content:"+ ";color:var(--astro)}
+    .rel details[open] summary::before{content:"− "}
+    .rel .more{font-size:13.5px}
     .rel .more a{color:var(--astro)}
+    @media (max-width:640px){.log{grid-template-columns:auto 1fr}.log time{display:none}}
     </style>
     <div class="wrap">
       <p class="lbl rv">Release notes</p>
       <h2 class="rv">What's new</h2>
       <div class="rel">
-        <article class="rv">
-          <header><h3>0.16.1</h3><time datetime="2026-12-13">13 December 2026</time><span class="tag">latest</span></header>
+        <article class="now rv">
+          <header><h3>0.16</h3><time datetime="2026-12-13">12–13 December 2026</time><span class="tag">latest: 0.16.2</span></header>
           <ul>
-            <li><b>Open from the left panel:</b> every view has its open control at the top of its left panel, for a folder or
-              a single file where the view can work on one, and you can drop a folder or file on the panel.</li>
-            <li><b>Single files:</b> a SER or AVI in Stack and Session, an image in Measure, Process, Simulation and Collimate,
-              a map in Maps. The file's folder opens with that file selected.</li>
-            <li><b>Mode switches at the top of the left panel</b> (Ephemeris Planner | Table, Simulation's compare mode,
-              Collimate's sources, Camera's Find cameras); Session gets a left panel with recent nights.</li>
+            <li><b>Plan a night</b> (Explore → Ephemeris): dark hours, when the planet is high enough, the disc at any moment,
+              and the night's events: moon transits, shadows, occultations and eclipses, the Great Red Spot, Saturn's moons
+              and the rings, Jupiter's mutual events, with a notification before each. Times within a minute of IMCCE.</li>
+            <li><b>Open from the left panel</b> of every view: a folder, or a single SER/AVI, image or map where the view can
+              work on one. The Session view starts with just the drop zone and your recent nights.</li>
+            <li><b>Fixed:</b> Stack loads the session's captures again; Recent no longer fills with the app's test folders.</li>
           </ul>
         </article>
-        <article class="rv">
-          <header><h3>0.16.0</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li><b>Plan a night</b> (Explore → Ephemeris → Planner). Sunset, twilight and dark hours; when the planet rises,
-              peaks and sets; the hours it is high enough to image (your own limits; Venus and Mercury in twilight). A
-              timeline across the night with the central meridian under it: drag to any moment.</li>
-            <li><b>The planet at that moment:</b> a simulated disc with phase, rings, moons and their shadows, axis up, as on
-              the sky or as your camera sees it, and “Open in Simulation” to compare it with an image.</li>
-            <li><b>Events, night by night:</b> transits, shadow transits, occultations and eclipses of the moons of Jupiter
-              and Saturn, double shadow transits, the Great Red Spot on the central meridian, Saturn's moons behind the
-              rings and their shadows on the rings, and Jupiter's mutual events (one moon occulting or eclipsing another,
-              2026–27). Contacts you cannot see are marked; local time beside UT; a bell notifies you before an event.
-              Times agree with IMCCE's predictions to well under a minute.</li>
-            <li><b>Moons tonight</b> (every moon's position through the night) and <b>Season</b> (a year of diameter,
-              observable hours, transit altitude and Saturn's ring opening; click a date to open that night).</li>
-            <li><b>Fixed:</b> Stack loads the session's captures again, and a single SER or AVI opens as a session.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.15.3</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li>Combine nights fits its window; the longitude coverage strip shows once; the globe zooms out to 0.5x.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.15.1 and 0.15.2</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li><b>Observe → Develop → Explore.</b> “Night” is now Develop, and its first view is Session. Every view has
-              the same second row and the same panel widths.</li>
-            <li><b>Process panel in tabs:</b> Auto, Clean, Sharpen, Tone and Colour.</li>
-            <li><b>Hints on every button and control,</b> after about 0.3 s.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.15.0</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li><b>Three areas instead of nine tabs,</b> with a step bar showing where the open night stands.</li>
-            <li><b>One guided path:</b> open a night (⌘O) and “Process night” stacks, derotates and processes what it
-              needs.</li>
-            <li><b>Maps have their own view;</b> Simple and Advanced side panels; zoom on the globe; a job centre in the
-              toolbar and the Dock.</li>
-            <li><b>Much less red:</b> the accent marks only the main button, the current step and the selection.</li>
-            <li><b>Stacking finds more detail</b> with overlapping alignment-point grids, like AutoStakkert!3's double grid
-              (+1–3 % fine detail).</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.14.1</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li>Capture uses about half the CPU while a camera runs; previews come back almost at once; Process sliders
-              drag smoothly on large images.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.14.0</h3><time datetime="2026-12-12">12 December 2026</time></header>
-          <ul>
-            <li><b>New Simulation tab.</b> It shows how the planet should look at the moment of your image, beside the
-              image: the same size, orientation and phase, with Saturn's rings, the moons and their shadows. The surface
-              comes from the night's own map or, on request, from a Hubble map (Jupiter, Saturn, Uranus, Neptune). Compare
-              side by side, by blinking, with a swipe or with outlines on the image, and save the pictures.</li>
-            <li><b>Grid and longitude 0.</b> Choose which picture gets the latitude–longitude grid, also for saved pictures.
-              A red line marks longitude 0.</li>
-            <li><b>Fit the map to your image.</b> “Fit to image” turns the map to the longitude that matches best (useful when
-              the map is from another date); “Reset” turns it back.</li>
-            <li>Fit planet is now <b>⇧⌘0</b>; Ephemeris and Collimate moved to ⌘8 and ⌘9.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.13.3</h3><time datetime="2026-12-09">9 December 2026</time></header>
-          <ul>
-            <li><b>Tabs no longer reload when you come back to them.</b> A tab you have already opened shows again as you
-              left it, without asking for its data again; it reloads only when something changed (another folder, a new
-              setup, a map processed in the Process tab).</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.13.2</h3><time datetime="2026-12-09">9 December 2026</time></header>
-          <ul>
-            <li><b>Venus IR ghost removed where it overlaps the planet.</b> On some nights a faint ghost lying mostly on
-              the disc left a dark crescent beside the planet's edge, also in the colour image. The ghost is now fitted
-              only from the light beside the planet, where UV and IR can be compared fairly.</li>
-            <li><b>Faster tab switches.</b> Each tab is built once and kept, instead of being rebuilt on every switch.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.13.1</h3><time datetime="2026-12-08">8 December 2026</time></header>
-          <ul>
-            <li><b>Venus colour image fixed.</b> On some nights, Make colour image stopped with “UV and IR discs are … px
-              apart”. The check that lines up the two filters was misled by the terminator. It now looks only at the
-              planet's lit edge, and the colour image is always made; a thin blue rim on the lit edge is normal.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.13.0</h3><time datetime="2026-12-08">8 December 2026</time></header>
-          <ul>
-            <li><b>Venus in ultraviolet and infrared.</b> For nights shot alternately through UV and IR filters, the app
-              suggests which stacks are which, and you confirm them in a table. It removes the faint IR “ghost” that a cheap
-              UV filter lets through, and mixes UV and IR into one colour image, with the brightness taken from UV. It also
-              makes UV, IR and colour maps of the cloud tops, shown on the 3D globe too. One night preset does it all.</li>
-            <li><b>Sharpened stacks like AutoStakkert!3.</b> The sharpened <code>_conv</code> twin of each stack is now
-              made with the same fixed filter as AS!3's “Sharpened” output, found by comparing AS!3's raw and sharpened
-              stacks. A “blend raw in” setting tones it down, as in AS!3.</li>
-            <li><b>Faster stacking, any number of frames.</b> Stacking uses every core. You can keep any share of the frames
-              (such as 12.5 %) or a fixed number of frames.</li>
-            <li><b>New look for annotated maps:</b> an atlas-style grid, and belt and zone names beside Jupiter and Saturn
-              maps.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.12.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Combine nights into one map.</b> One night shows only about half of a planet. Derotate tab → Map →
-              Combine nights… finds your nights in the folders you choose, shows the longitudes each one saw, and
-              suggests the shortest run of nights that covers the whole planet: fewer days means the spots drift less.
-              It then builds one session from links to those stacks, without changing your folders, and makes the map.</li>
-            <li><b>Sessions table.</b> Every map now lists the nights it was made from: date, number of stacks, UT and
-              longitudes seen. Copy sessions table puts it on the clipboard as a ready table for a forum post or a
-              document, and it is saved beside the map.</li>
-            <li><b>Links to your photos.</b> Set a link pattern in Settings → Site, and each night in the table links to
-              its photo on your website.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.11.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Annotated maps.</b> Every map and polar view is also saved as a finished picture: a title, the
-              night's time span and number of images, a coordinate grid with degree labels, and a caption naming the
-              longitude system and projection. Processed maps get them too.</li>
-            <li><b>Smaller globe animations.</b> Turn animations are saved as high-quality WebP, about ten times
-              smaller with no visible difference; lossless is still a choice.</li>
-            <li><b>Room around the planet.</b> Exported globes leave space around the planet or Saturn's rings:
-              Tight, Normal or Wide.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.10.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Venus cloud tops.</b> In ultraviolet, Venus' clouds circle the planet in about 4 days, far faster than
-              the planet itself turns. A new “Cloud tops (4 d)” longitude system follows them, so derotated images and
-              maps of Venus no longer smear.</li>
-            <li><b>Venus orientation from its lit side.</b> With no moons, belts or rings to go by, the bright limb now
-              shows how each image is turned.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.9.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Saturn's rings, mapped.</b> A Saturn map now comes with a ring map built from the same stacks: the parts
-              hidden by the globe, its shadow or the moons are left out and filled in from the rings' brightness profile,
-              without inventing detail. Shown flat, from above and as a profile.</li>
-            <li><b>Rings on the globe.</b> The 3D globe shows Saturn with its rings, and they turn with the planet when
-              you drag it or export an animation. A “Rings” switch hides them.</li>
-            <li><b>Process the rings.</b> Derotate tab → Map → Process rings… sharpens and adjusts the ring map like a
-              planet map; the globe uses the processed rings.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.8.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Process planet maps.</b> Sharpen, denoise and adjust colour and levels on a map just as on a stacked
-              image: Derotate tab → Map → Process map…. Longitude wraps with no seam at 0°/360°, and unseen parts stay unseen.</li>
-            <li><b>The globe uses the processed map.</b> The 3D globe, its turn animations and the polar views follow your
-              newest processed map; switch “Processed map” off to see the original.</li>
-            <li><b>New accent colour, “Mars rust”.</b> The zoom buttons are now neutral and show the zoom percentage in the
-              actual-size button.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.7.0</h3><time datetime="2026-12-06">6 December 2026</time></header>
-          <ul>
-            <li><b>Planet maps.</b> Turn a night's stacks into a cylindrical map and views of both poles, for any planet:
-              limb darkening removed, the night side and moons left out, Saturn's rings masked. Derotate tab → Map.</li>
-            <li><b>3D globe.</b> See the map on the planet's true shape, drag it round, and export a turn-around
-              animation as WebP, GIF, APNG or MP4.</li>
-            <li><b>Focus helper.</b> A live sharpness meter in the Capture tab (or star size for a star), with a short
-              focus run that tells you which way to turn. Tried on the simulated camera so far.</li>
-            <li><b>Orientation from the planet's own rotation.</b> When no moons are in view, the app now reads which way
-              is north from how the surface moves between stacks, so derotation no longer turns the planet the wrong way.</li>
-            <li><b>New accent colour</b> and fixes: changing the telescope during collimation always restarts the session
-              correctly.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.6.0</h3><time datetime="2026-12-05">5 December 2026</time></header>
-          <ul>
-            <li><b>More cameras.</b> Besides ZWO, the Capture tab now controls Player One, QHY, SVBONY and ToupTek-family
-              cameras (Altair, Omegon, Mallincam and others). Only ZWO has been tried on a real camera so far; the others
-              are checked against simulated drivers, so reports are welcome.</li>
-            <li><b>QHY and SVBONY drivers on demand.</b> Their makers publish no redistribution terms, so the app downloads
-              the vendor's own driver the first time such a camera is plugged in and checks it against a pinned checksum.</li>
-            <li><b>Camera catalog.</b> Add your camera from a list of 56 planetary cameras, take the exact values from the
-              connected camera, or enter a custom one. Capture settings and presets are kept per camera model.</li>
-            <li><b>Collimation for your telescope.</b> The helper follows the setup's telescope type: Newtonian,
-              Schmidt-Cassegrain, Maksutov, Classical Cassegrain or Ritchey-Chrétien, with the right mirror, screws,
-              turn sizes and checklist. It asks you to set up a telescope first; refractors are not supported.</li>
-            <li><b>Fixes.</b> Changing the setup while collimating restarts the session for the new telescope; a stopped
-              session goes back to the start screen.</li>
-          </ul>
-        </article>
-        <article class="rv">
-          <header><h3>0.5.0</h3><time datetime="2026-12-04">4 December 2026</time></header>
-          <ul>
-            <li>First public test build: capture from ZWO cameras, lucky-imaging stacking, measurement, derotation,
-              processing, ephemerides, and the collimation and ADC helpers.</li>
-          </ul>
-        </article>
-        <p class="more rv"><a href="https://github.com/AndrzejLach/AlachAstroSoft/releases" target="_blank" rel="noopener">All releases on GitHub</a></p>
+        <div class="log rv">
+          <b>0.15</b><time datetime="2026-12-12">12 Dec</time><span>Observe, Develop and Explore instead of nine tabs; one guided “Process night”; Maps get their own view; calmer colours; overlapping AP grids (+1–3 % detail); half the CPU while capturing.</span>
+          <b>0.14</b><time datetime="2026-12-12">12 Dec</time><span>Simulation: the planet as it should look at your image's moment, side by side, blink, swipe or outlines, with the night's own map or a Hubble map.</span>
+          <b>0.13</b><time datetime="2026-12-08">8–9 Dec</time><span>Venus in UV and IR (ghost removal, colour, maps); AS!3-style sharpened stacks; faster stacking with any number of frames; faster tab switching.</span>
+          <b>0.12</b><time datetime="2026-12-06">6 Dec</time><span>Combine nights into one map; sessions table for forums, with links to your photos.</span>
+        </div>
+        <details class="rv">
+          <summary>Earlier versions</summary>
+          <div class="log">
+            <b>0.11</b><time datetime="2026-12-06">6 Dec</time><span>Annotated maps; smaller globe animations.</span>
+            <b>0.10</b><time datetime="2026-12-06">6 Dec</time><span>Venus cloud-top maps; Venus orientation from its lit side.</span>
+            <b>0.9</b><time datetime="2026-12-06">6 Dec</time><span>Saturn's ring map; rings on the globe.</span>
+            <b>0.8</b><time datetime="2026-12-06">6 Dec</time><span>Processed maps; the globe uses them.</span>
+            <b>0.7</b><time datetime="2026-12-06">6 Dec</time><span>Planet maps, 3D globe, focus helper, orientation from the planet's rotation.</span>
+            <b>0.6</b><time datetime="2026-12-05">5 Dec</time><span>Player One, ToupTek-family, QHY and SVBONY cameras; camera catalog; collimation per telescope type.</span>
+            <b>0.5</b><time datetime="2026-12-04">4 Dec</time><span>First public test build.</span>
+          </div>
+        </details>
+        <p class="more rv"><a href="https://github.com/AndrzejLach/AlachAstroSoft/releases" target="_blank" rel="noopener">Full notes for every release on GitHub</a></p>
       </div>
     </div>
   </section>
