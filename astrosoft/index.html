@@ -208,7 +208,7 @@ footer nav{display:flex;gap:18px}
         <a class="btn sec" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Source on GitHub</a>
       </div>
-      <p class="req">Version 0.16.2 · 200 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
+      <p class="req">Version 0.17.0 · 190 MB zip · Apple Silicon (M1 or later) · macOS 26 or later · free and open source (MPL-2.0) · <a href="#releases">release notes</a></p>
       <div class="replaces"><span>Covers what is usually done with</span><s>ASICap</s><s>PIPP</s><s>AutoStakkert!3</s><s>WinJUPOS</s></div>
       <figure class="shot rv"><img src="img/derotate.jpg?v=0162" width="1600" height="1000" alt="Develop → Derotate: a night of Saturn stacks with quality scores, the derotated result and the recommended settings with their reasons"></figure>
     </div>
@@ -430,17 +430,19 @@ footer nav{display:flex;gap:18px}
       <h2 class="rv">What's new</h2>
       <div class="rel">
         <article class="now rv">
-          <header><h3>0.16</h3><time datetime="2026-12-13">12–13 December 2026</time><span class="tag">latest: 0.16.2</span></header>
+          <header><h3>0.17</h3><time datetime="2026-12-13">13 December 2026</time><span class="tag">latest: 0.17.0</span></header>
           <ul>
-            <li><b>Plan a night</b> (Explore → Ephemeris): dark hours, when the planet is high enough, the disc at any moment,
-              and the night's events: moon transits, shadows, occultations and eclipses, the Great Red Spot, Saturn's moons
-              and the rings, Jupiter's mutual events, with a notification before each. Times within a minute of IMCCE.</li>
-            <li><b>Open from the left panel</b> of every view: a folder, or a single SER/AVI, image or map where the view can
-              work on one. The Session view starts with just the drop zone and your recent nights.</li>
-            <li><b>Fixed:</b> Stack loads the session's captures again; Recent no longer fills with the app's test folders.</li>
+            <li><b>Names on the planet</b> in the night planner: belts and zones, the Great Red Spot, Saturn's hexagon,
+              Mars and Mercury landmarks, the poles. Zoom the disc from the moons' orbits to 4× with the mouse wheel.</li>
+            <li><b>Maps for every planet:</b> Mercury, Venus and Mars reference maps join Hubble's maps of the giants.</li>
+            <li><b>Faster:</b> processing a whole folder runs on every core (650 images in under a minute); analysing
+              captures before stacking runs several at once.</li>
+            <li><b>Fixed:</b> no second edge inside the sunlit limb after sharpening; animations of nights with mixed image
+              sizes; rolling batches never join two nights; a wider crop in a night keeps the night's orientation.</li>
           </ul>
         </article>
         <div class="log rv">
+          <b>0.16</b><time datetime="2026-12-13">12–13 Dec</time><span>Plan a night: dark hours, the disc at any moment, moon events, the Great Red Spot and Jupiter's mutual events, with notifications; open from each view's left panel.</span>
           <b>0.15</b><time datetime="2026-12-12">12 Dec</time><span>Observe, Develop and Explore instead of nine tabs; one guided “Process night”; Maps get their own view; calmer colours; overlapping AP grids (+1–3 % detail); half the CPU while capturing.</span>
           <b>0.14</b><time datetime="2026-12-12">12 Dec</time><span>Simulation: the planet as it should look at your image's moment, side by side, blink, swipe or outlines, with the night's own map or a Hubble map.</span>
           <b>0.13</b><time datetime="2026-12-08">8–9 Dec</time><span>Venus in UV and IR (ghost removal, colour, maps); AS!3-style sharpened stacks; faster stacking with any number of frames; faster tab switching.</span>
