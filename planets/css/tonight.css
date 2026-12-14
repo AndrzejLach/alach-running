@@ -1,7 +1,7 @@
-@font-face{font-family:Geist;src:url(../fonts/Geist-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:Geist;src:url(../fonts/Geist-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
-@font-face{font-family:Geist;src:url(../fonts/Geist-SemiBold.ttf) format("truetype");font-weight:600 700;font-display:swap}
-:root{color-scheme:dark;--bg:#121518;--panel:#171b1f;--panel2:#1d2227;--ink:#e7eaec;--muted:#93a0a8;--line:#2a3036;--acc:#8ED6FF;--onacc:#06283A;--warn:#E2B65C;--sel:#33d1c1;--sky:#8ED6FF;--glass:rgba(18,21,24,.66)}
+@font-face{font-family:Geist;src:url(../fonts/Geist-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(../fonts/Geist-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Geist;src:url(../fonts/Geist-SemiBold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{color-scheme:dark;--bg:#121518;--panel:#171b1f;--panel2:#1d2227;--ink:#e7eaec;--muted:#93a0a8;--line:#2a3036;--acc:#8ED6FF;--onacc:#06283A;--warn:#E2B65C;--sel:#8ED6FF;--sky:#8ED6FF;--glass:rgba(18,21,24,.66)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:#07090b}
@@ -380,3 +380,9 @@ button:not(.sw):not(.lbl){border-radius:4px}
 .row2{margin-top:18px}
 /* footer links: at least 24 px to tap */
 .foot .link{min-height:24px;padding:4px 0}
+/* whole-sky map under the night summary */
+.allsky{margin:12px 0 0;width:200px;text-align:center}
+.allsky figcaption{white-space:nowrap}
+.allsky canvas{width:200px;height:200px;display:block}
+.allsky figcaption{font-size:12.5px;color:var(--muted);margin-top:2px}
+@media (max-width:1023px){.allsky{width:min(250px,100%);margin:18px auto 0}.allsky canvas{width:min(250px,100%);height:auto;aspect-ratio:1}}
