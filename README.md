@@ -8,6 +8,7 @@ Source of Andrzej Lach's site. One folder per page; each maps to a folder on the
 | `astro/` | https://www.alach.pl/astro/ | `astro/` |
 | `running/` | https://www.alach.pl/running/ | `running/` (`sat/` and `avatar.jpg` live only on the server) |
 | `astrosoft/` | https://www.alach.pl/astrosoft/ | `astrosoft/` |
+| `planets/` | https://www.alach.pl/planets/ | `planets/` |
 
 ## Publishing
 
@@ -26,4 +27,7 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
   (`Documents/Astrophotgraphy`).
 - **astrosoft/** – AlachAstroSoft (macOS planetary imaging app): key features and an invitation to download and test.
   Screenshots in `astrosoft/img/`; downloads link to the app's GitHub releases.
+- **planets/** – AlachPlanets: when each planet can be imaged tonight from the visitor's site, moon events, the disc
+  at any moment. Built by `uv run derot web build` in the AlachAstroSoft repo (`out/web/`, copied here as is); data
+  2020–2032 in `planets/data/`.
 - **home/** – the landing page linking to Astro, Running and Work.

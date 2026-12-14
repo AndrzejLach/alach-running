@@ -1,0 +1,915 @@
+// AlachPlanets (was "AlachAstro Planets", "Planet tonight"): the page. Layout and look from the approved concept (docs/design/ephemeris-web.md §4);
+// numbers from ephem.js over the packs that `derot web build` writes into data/.
+import {
+  D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, nightPlan, altaz, airmass, parallactic,
+  geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON,
+} from './ephem.js';
+
+const $ = id => document.getElementById(id);
+const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
+const MOON_COLOURS = { Io: '#E8B54D', Europa: '#e7eaec', Ganymede: '#8ED6FF', Callisto: '#93a0a8' };
+const PALETTE = ['#E8B54D', '#e7eaec', '#8ED6FF', '#93a0a8', '#c9a7ff', '#E2B65C', '#7fd1a6', '#d98c6a'];
+const KIND = {
+  transit: 'transit', shadow: 'shadow transit', occultation: 'occultation', eclipse: 'eclipse',
+  'double-shadow': 'double shadow transit', grs: 'GRS on the central meridian',
+  'ring-occultation': 'behind the rings', 'ring-shadow': 'shadow on the rings',
+};
+// Natural colours of the moons on the disc (approximate true colour; the label colours stay the chart's)
+const MOON_NATURAL = {
+  Io: [236, 214, 120], Europa: [236, 228, 212], Ganymede: [184, 170, 150], Callisto: [132, 120, 104],
+  Mimas: [200, 198, 194], Enceladus: [246, 248, 250], Tethys: [236, 235, 230], Dione: [222, 220, 214],
+  Rhea: [210, 204, 194], Titan: [222, 166, 84], Hyperion: [182, 158, 128], Iapetus: [168, 154, 134],
+  Phobos: [128, 116, 104], Deimos: [156, 142, 124],
+  Miranda: [196, 196, 196], Ariel: [214, 214, 216], Umbriel: [138, 138, 142], Titania: [192, 186, 180], Oberon: [172, 160, 148],
+  Triton: [226, 212, 206],
+};
+const rgb = (c, k) => `rgb(${c.map(v => Math.round(Math.min(255, v * k))).join(',')})`;
+const PLAIN = { mercury: [168, 160, 150], venus: [232, 220, 190], mars: [200, 120, 80], jupiter: [225, 205, 175], saturn: [220, 200, 160], uranus: [170, 215, 220], neptune: [110, 150, 220] };
+const BELTS = [['NTB', 24], ['NEB', 12], ['EZ', 0], ['SEB', -14], ['STB', -27]];
+const GRS_LAT = -22.5;
+// Mars: the classical albedo features and big landforms an imager sees, [name, lat N, lon E] (planetocentric,
+// approximate centres from the IAU Gazetteer of Planetary Nomenclature); the CM is west longitude, so W = 360 - E
+const MARS_FEATURES = [
+  ['Syrtis Major', 8.4, 69.5], ['Hellas', -42.4, 70.5], ['Isidis', 13.9, 87.6], ['Utopia', 46.7, 117.5],
+  ['Mare Tyrrhenum', -20, 105], ['Elysium', 24.8, 146.9], ['Mare Cimmerium', -22, 145], ['Amazonis', 25.6, 196],
+  ['Mare Sirenum', -30, 205], ['Olympus Mons', 18.7, 226.2], ['Tharsis', 0, 247], ['Solis Lacus', -26, 270],
+  ['Valles Marineris', -13.9, 300.8], ['Mare Erythraeum', -25, 320], ['Argyre', -49.7, 316], ['Chryse', 28.4, 320],
+  ['Mare Acidalium', 46.7, 330], ['Sinus Meridiani', -5, 0], ['Sinus Sabaeus', -8, 20], ['Arabia', 22.8, 5],
+];
+// the page's accent, from the CSS (--acc), so the chart follows a colour change
+const ACC = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#8ED6FF';
+const ZOOM = [0.05, 1.8]; // the disc's zoom range (1 = default size); 5 % fits Callisto's orbit between the panels
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pt.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+
+let manifest = null, eph = null, plan = null, events = [], strip = null;
+const ephs = {}, textures = {};
+const params = new URLSearchParams(location.search);
+const st = {
+  planet: params.get('p') || store.get('planet', 'jupiter'),
+  site: store.get('site', { lat: 52.0, lon: 20.0 }),
+  ymd: null, cur: null, sky: store.get('sky', false), names: store.get('names', true), orbits: store.get('orbits', false),
+  grs: null, alim: (v => (Number.isFinite(v) ? v : null))(store.get('alim', null)), tz: store.get('tz', 'local') === 'ut' ? 'ut' : 'local', zoom: Math.min(ZOOM[1], Math.max(ZOOM[0], store.get('zoom', 1))), skyMode: store.get('skyMode', 'a'), tab: store.get('tab', 'e'), mt: store.get('mt', 'night'),
+};
+
+// --- formatting ---------------------------------------------------------------------------------------
+const pad = n => String(n).padStart(2, '0');
+// One time everywhere: UT or the browser's local time (the time setting in the top bar).
+const offMs = ms => (st.tz === 'local' ? -new Date(ms).getTimezoneOffset() * 6e4 : 0);
+const hm = jd => { const ms = msFromJd(jd) + 30e3, d = new Date(ms + offMs(ms)); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+const tzName = () => (st.tz === 'local' ? 'local time' : 'UT');
+const day = jd => { const ms = msFromJd(jd); return new Date(ms + offMs(ms)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+const span = days => { const m = Math.round(days * 1440); return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' m'; };
+const dateLabel = ymd => new Date(Date.UTC(ymd[0], ymd[1] - 1, ymd[2])).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const iso = ymd => `${ymd[0]}-${pad(ymd[1])}-${pad(ymd[2])}`;
+const addDays = (ymd, n) => { const d = new Date(Date.UTC(ymd[0], ymd[1] - 1, ymd[2] + n)); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; };
+const twi = sa => sa > SUN_HORIZON ? 'day' : sa > -6 ? 'civil twilight' : sa > -12 ? 'nautical twilight' : sa > -18 ? 'astronomical twilight' : 'dark';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const label = e => e.kind === 'grs' ? KIND.grs : `${e.moons.join(' + ')} ${KIND[e.kind] || e.kind}`;
+const cmSys = () => (eph.systems().includes('II') ? 'II' : eph.systems().includes('III') ? 'III' : eph.systems().includes('Clouds') ? 'Clouds' : eph.systems()[0]);
+const limits = () => {
+  const o = manifest.observing;
+  return { sun: o.twilight_planets.includes(st.planet) ? 0 : o.sun_limit_deg, alt: st.alim ?? o.min_altitude_deg };
+};
+const moonColour = (name, i) => MOON_COLOURS[name] || PALETTE[i % PALETTE.length];
+
+// moons' orbital periods (days), as in packs.py: one period is sampled for the orbit lines
+const MOON_PERIOD = { Io: 1.769, Europa: 3.551, Ganymede: 7.155, Callisto: 16.689, Mimas: 0.942, Enceladus: 1.370,
+  Tethys: 1.888, Dione: 2.737, Rhea: 4.518, Titan: 15.945, Hyperion: 21.28, Iapetus: 79.32, Phobos: 0.319, Deimos: 1.262,
+  Miranda: 1.413, Ariel: 2.520, Umbriel: 4.144, Titania: 8.706, Oberon: 13.463, Triton: 5.877 };
+// each moon's path over one period centred on the moment, in planet radii (x, y on the sky, z > 0 behind the planet);
+// kept per planet and quarter day (the shape barely changes within a night). Parts outside the loaded packs are left out.
+let orbitCache = { key: '', paths: [] };
+function orbitPaths(j) {
+  const key = st.planet + Math.round(j * 4);
+  if (orbitCache.key === key) return orbitCache.paths;
+  const paths = eph.moons().map(m => {
+    const P = MOON_PERIOD[m.name] || 10, n = 180, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = j - P / 2 + P * i / n;
+      if (!eph.covers(t)) continue;
+      pts.push([eph.v(`moon_${m.name}_x`, t), eph.v(`moon_${m.name}_y`, t), eph.v(`moon_${m.name}_z`, t)]);
+    }
+    return { name: m.name, pts };
+  });
+  orbitCache = { key, paths };
+  return paths;
+}
+
+// --- data ---------------------------------------------------------------------------------------------
+// loading indicator: a thin bar at the top and a spinner where the disc is, shown only if a load takes > 150 ms
+let pending = 0, busyT = 0;
+function busy(p) {
+  pending++; loadState();
+  return p.finally(() => { pending--; loadState(); });
+}
+function loadState() {
+  clearTimeout(busyT);
+  if (pending > 0) busyT = setTimeout(() => document.body.classList.add('loading'), 150);
+  else document.body.classList.remove('loading');
+}
+function fetchPack(stem) { return busy(fetchPack1(stem)); }
+async function fetchPack1(stem) {
+  const [h, b] = await Promise.all([
+    fetch(`data/${stem}.json`).then(r => { if (!r.ok) throw new Error(stem); return r.json(); }),
+    fetch(`data/${stem}.bin`).then(r => r.arrayBuffer()),
+  ]);
+  return new Pack(h, b);
+}
+
+async function ephemerisFor(planet, a, b) {
+  const years = new Set();
+  for (const j of [a - 1, a, b, b + 1]) years.add(new Date(msFromJd(j)).getUTCFullYear());
+  const want = [...years].map(y => `${planet}-${y}`).filter(s => manifest.packs.includes(s));
+  const cache = ephs[planet] || (ephs[planet] = {});
+  await Promise.all(want.filter(s => !cache[s]).map(async s => { cache[s] = await fetchPack(s); }));
+  const packs = want.map(s => cache[s]);
+  return packs.length ? new Ephemeris(packs) : null;
+}
+
+function yearsOf(planet) {
+  const ys = manifest.packs.filter(s => s.startsWith(planet + '-')).map(s => +s.split('-')[1]);
+  return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+}
+
+async function texture(planet) {
+  if (planet in textures) return textures[planet];
+  const meta = manifest.textures[planet];
+  textures[planet] = null;
+  if (!meta) return null;
+  const img = new Image();
+  img.src = meta.file;
+  try { await busy(img.decode()); } catch { return null; }
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  textures[planet] = { meta, w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
+  schedule();
+  return textures[planet];
+}
+
+// --- computing a night -------------------------------------------------------------------------------
+async function full(keepCur = false) {
+  const site = st.site, lim = limits();
+  $('vh').textContent = 'Loading…';
+  const nb = [jdFromMs(Date.UTC(st.ymd[0], st.ymd[1] - 1, st.ymd[2], 12)) - site.lon / 360];
+  nb.push(nb[0] + 1);
+  eph = await ephemerisFor(st.planet, nb[0], nb[1]);
+  texture(st.planet);
+  const yr = yearsOf(st.planet);
+  if (!eph || !eph.covers(nb[0]) || !eph.covers(nb[1])) {
+    plan = null;
+    $('vh').textContent = 'No data for this night'; $('vh').className = 'no';
+    $('vw').textContent = yr ? `This page covers ${yr[0]}–${yr[1]}.` : ''; $('vb').textContent = '';
+    $('facts').innerHTML = ''; $('ev').innerHTML = ''; $('sky').innerHTML = '';
+    nightLabel();
+    return;
+  }
+  plan = nightPlan(eph, st.ymd, site, lim.sun, lim.alt);
+  events = eph.moons().length || st.planet === 'jupiter'
+    ? nightEvents(eph, plan.start, plan.end, site, lim.sun, lim.alt, st.planet === 'jupiter' ? st.grs : null) : [];
+  strip = moonStrip();
+  const now = jdFromMs(Date.now());
+  if (!keepCur || st.cur === null || st.cur < plan.start || st.cur > plan.end)
+    st.cur = now >= plan.start && now <= plan.end ? now : best();
+  header(); evlist(); schedule();
+  // a new planet or night fades in (CSS .swap); dragging the moment or retyping the site does not
+  const key = st.planet + st.ymd.join('-');
+  if (key !== lastKey) { if (lastKey) swapIn(['disc', 'vbox', 'ev', 'sky']); lastKey = key; }
+}
+let lastKey = '';
+function swapIn(ids) {
+  for (const id of ids) { const el = $(id); if (!el) continue; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+}
+
+function best() {
+  if (plan.observable.length) {
+    const w = plan.observable.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] ? q : p));
+    const s = plan.samples.filter(s => s.jd >= w[0] && s.jd <= w[1]);
+    if (plan.transit && plan.transit >= w[0] && plan.transit <= w[1]) return plan.transit;
+    return s.length ? s.reduce((p, q) => (q.alt > p.alt ? q : p)).jd : (w[0] + w[1]) / 2;
+  }
+  const dark = plan.samples.filter(s => s.sun < plan.sunLimit);
+  return (dark.length ? dark : plan.samples).reduce((p, q) => (q.alt > p.alt ? q : p)).jd;
+}
+
+function moonStrip() {
+  if (!eph.moons().length) return null;
+  const n = 480, out = { jd: [], moons: {} };
+  for (const m of eph.moons()) out.moons[m.name] = [];
+  for (let i = 0; i <= n; i++) {
+    const j = plan.start + (plan.end - plan.start) * i / n;
+    out.jd.push(j);
+    for (const m of moonsAt(eph, j)) out.moons[m.name].push(m);
+  }
+  return out;
+}
+
+// --- panels ----------------------------------------------------------------------------------------------
+function nightLabel() {
+  $('nightlbl').textContent = 'Night of ' + dateLabel(st.ymd);
+  const yr = yearsOf(st.planet);
+  // the last night with data is 30 Dec of the last year (the night of 31 Dec ends in the next year)
+  const n = st.ymd[0] * 10000 + st.ymd[1] * 100 + st.ymd[2];
+  $('prev').disabled = !!yr && n <= yr[0] * 10000 + 101;
+  $('next').disabled = !!yr && n >= yr[1] * 10000 + 1230;
+}
+
+// small line icons for the night's facts (sun on the horizon, moon, planet rising / at the top, dawn)
+const FICON = {
+  sunset: '<path d="M2 12.5h12" /><path d="M4.5 12.5a3.5 3.5 0 0 1 7 0" /><path d="M8 3.5v3M5.8 7.3 6.6 8M10.2 7.3 9.4 8" /><path d="M6.6 4.9 8 6.3l1.4-1.4" />',
+  dark: '<path d="M10.8 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.8 2.6z" /><path d="M13 3.2v1.6M12.2 4h1.6" />',
+  rise: '<path d="M2 12.5h12" /><circle cx="8" cy="7.5" r="2.4" /><path d="M8 1.8v1.4" /><path d="M6.6 2.9 8 1.5l1.4 1.4" />',
+  transit: '<path d="M2 13.5c2-6 10-6 12 0" stroke-dasharray="1.6 1.6" /><circle cx="8" cy="5" r="2.2" /><path d="M8 8.5v4" />',
+  dawn: '<path d="M2 12.5h12" /><path d="M4.5 12.5a3.5 3.5 0 0 1 7 0" /><path d="M8 6.3v-3M5.8 7.3 6.6 8M10.2 7.3 9.4 8" /><path d="M6.6 4.9 8 3.5l1.4 1.4" />',
+};
+
+function header() {
+  nightLabel();
+  const vh = $('vh'), lim = limits(), name = NAMES[st.planet];
+  if (plan.observable.length) {
+    const w = plan.observable.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] ? q : p)), b = best();
+    vh.textContent = span(plan.observableMinutes / 1440) + ' observable'; vh.className = 'yes';
+    $('vw').innerHTML = `<strong>${hm(w[0])} – ${hm(w[1])}</strong> ${tzName()}` +
+      (plan.observable.length > 1 ? ` · ${plan.observable.length} stretches` : '');
+    const ab = altaz(eph, 'planet', b, st.site)[0], am = airmass(ab);
+    $('vb').textContent = `Best ${hm(b)} · ${ab.toFixed(0)}° high` + (am ? ` · airmass ${am.toFixed(2)}` : '');
+  } else {
+    vh.textContent = `${name} is not observable this night`; vh.className = 'no';
+    const b = best(), ab = altaz(eph, 'planet', b, st.site)[0];
+    $('vw').textContent = `In darkness it reaches ${ab.toFixed(0)}° at ${hm(b)} ${tzName()} · limit ${lim.alt}°, Sun below ${lim.sun}°`;
+    $('vb').textContent = '';
+  }
+  const dark = plan.dark;
+  const rows = [['Sunset', plan.sunset], [lim.sun === 0 ? 'Sun down' : 'Dark', dark && dark[0] > plan.start ? dark[0] : null],
+    ['Rises', plan.rise], ['Transit', plan.transit], [lim.sun === 0 ? 'Sunrise' : 'Dawn', lim.sun === 0 ? plan.sunrise : dark && dark[1] < plan.end ? dark[1] : null]];
+  const ic = [FICON.sunset, FICON.dark, FICON.rise, FICON.transit, FICON.dawn];
+  // the Sun's events warm, darkness cool, the planet's own events in the accent
+  const tint = ['#F2A15F', '#7C93E8', 'var(--acc)', 'var(--acc)', '#EFC77A'];
+  $('facts').innerHTML = rows.map(([k, v], i) => `<div><dt><svg viewBox="0 0 16 16" aria-hidden="true" style="color:${tint[i]}">${ic[i]}</svg>${k}</dt><dd>${v ? hm(v) : '–'}</dd></div>`).join('');
+}
+
+function moment() {
+  if (!plan) return;
+  const j = st.cur, g = geometry(eph, j), [a, z] = altaz(eph, 'planet', j, st.site), sa = altaz(eph, 'sun', j, st.site)[0], lim = limits();
+  $('mh').textContent = 'At ' + hm(j);
+  $('ms').textContent = tzName() + ' · ' + day(j);
+  const am = airmass(a), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const rows = [
+    ['Altitude', a.toFixed(1) + '°', a < lim.alt], ['Airmass', am ? am.toFixed(2) : '–', a < lim.alt],
+    ['Azimuth', z.toFixed(0) + '° ' + dirs[Math.round(z / 45) % 8]],
+    ['Sun', sa.toFixed(0) + '° · ' + twi(sa), sa > lim.sun],
+    ...Object.entries(g.cm).map(([s, v]) => [`CM ${s}`, v.toFixed(1) + '°']),
+    ['Diameter · P', `${g.eqd.toFixed(2)}″ · ${g.P.toFixed(2)}°`],
+    ['De · phase', `${g.De.toFixed(2)}° · ${g.phase.toFixed(1)}°`],
+  ];
+  if (g.ringB !== undefined) rows.push(['Ring tilt B', g.ringB.toFixed(2) + '°']);
+  if (g.illum < 0.995) rows.push(['Illuminated', (g.illum * 100).toFixed(1) + ' %']);
+  if (a > 0) rows.push(['Parallactic angle', parallactic(eph, j, st.site).toFixed(1) + '°']);
+  $('mkv').innerHTML = rows.map(([k, v, w]) => `<dt>${k}</dt><dd class="${w ? 'warn' : ''}">${v}</dd>`).join('');
+  const nx = events.filter(e => e.a > j).slice(0, 2);
+  $('mnext').innerHTML = nx.length ? nx.map(e => `<dt>${esc(label(e))}</dt><dd>in ${span(e.a - j)}</dd>`).join('') : '<dt>Nothing more tonight</dt><dd></dd>';
+  const b = $('badge');
+  const show = t => { b.textContent = t; b.style.display = 'block'; };
+  if (a < 0) show('Below the horizon at this moment');
+  else if (sa > lim.sun) show(`${twi(sa)[0].toUpperCase() + twi(sa).slice(1)} · Sun ${sa.toFixed(0)}° at this moment`);
+  else if (a < lim.alt) show(`Low · ${a.toFixed(0)}° (limit ${lim.alt}°)`);
+  else b.style.display = 'none';
+  $('sky').setAttribute('aria-valuetext', hm(j) + ' ' + tzName());
+  for (const li of document.querySelectorAll('#ev li[data-i]')) {
+    const e = events[+li.dataset.i];
+    li.classList.toggle('on', j >= e.a - 1 / 1440 && j <= e.b + 1 / 1440);
+  }
+}
+
+// Event symbols drawn like the app's (SF Symbols there): one small glyph per kind, in the moon's colour
+const ICON = {
+  transit: '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  shadow: '<circle cx="8" cy="8" r="6.5" fill="currentColor"/>',
+  occultation: '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>',
+  eclipse: '<path d="M10.6 1.9A6.3 6.3 0 1 0 14.1 10 5 5 0 0 1 10.6 1.9z" fill="currentColor"/>',
+  'double-shadow': '<circle cx="4.6" cy="8" r="3.6" fill="currentColor"/><circle cx="11.4" cy="8" r="3.6" fill="currentColor"/>',
+  'mutual-occultation': '<circle cx="8" cy="6.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 14h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  'mutual-eclipse': '<circle cx="5.6" cy="8" r="4.4" fill="currentColor" opacity=".55"/><circle cx="10.4" cy="8" r="4.4" fill="currentColor"/>',
+  'ring-occultation': '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 1.9"/>',
+  'ring-shadow': '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.8 8a6.2 6.2 0 0 0 12.4 0z" fill="currentColor"/>',
+  grs: '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/>',
+};
+const evTint = e => {
+  if (e.kind === 'grs') return '#C98B6B';
+  if (e.kind === 'double-shadow') return '#e7eaec';
+  const who = e.kind.startsWith('mutual') ? e.moons[e.moons.length - 1] : e.moons[0];
+  return moonColour(who, Math.max(0, eph.moons().findIndex(m => m.name === who)));
+};
+const evIcon = e => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="color:${evTint(e)}">${ICON[e.kind] || ICON.grs}</svg>`;
+
+function evlist() {
+  const hasMoons = eph.moons().length > 0;
+  $('grsrow').hidden = st.planet !== 'jupiter';
+  $('evnote').textContent = hasMoons ? 'Tonight · click one to go there' : `${NAMES[st.planet]} has no moons.`;
+  $('evnote').title = hasMoons ? 'Times are the centre of the moon or shadow on the limb, as IMCCE gives them' : '';
+  const obs = e => e.observable === 'all' ? '<span class="ok">observable</span>' : e.observable === 'part' ? '<span class="part">partly observable</span>' : '<span class="ko">not observable</span>';
+  const hid = (e, end) => (end ? e.hiddenB : e.hiddenA) ? ' title="this contact is hidden behind the planet"' : '';
+  $('ev').innerHTML = events.map((e, i) => `<li data-i="${i}" class="s-${e.observable === 'all' ? 'ok' : e.observable === 'part' ? 'part' : 'ko'}">${evIcon(e)}<span class="t"><span${hid(e, 0)}>${hm(e.a)}</span>${e.b > e.a + 1e-6 ? `–<span${hid(e, 1)}>${hm(e.b)}</span>` : ''}</span>${obs(e)}<span class="what">${esc(label(e))}${e.note && e.kind !== 'grs' ? `<small>${esc(e.note)}</small>` : ''}</span></li>`).join('') ||
+    (hasMoons ? (st.planet === 'uranus' || st.planet === 'neptune'
+      ? `<li class="none">No moon events this night: ${NAMES[st.planet]}'s moons pass in front of it only around its equinoxes, years apart.</li>`
+      : '<li class="none">No events this night.</li>') : '');
+}
+
+// --- tonight's sky ---------------------------------------------------------------------------------------
+const skyEl = $('sky');
+// below 1024 px: one column (top bar, disc, then one panel); the night, events, moment and the two charts are tabs of it
+const MQ = matchMedia('(max-width:1023px)');
+function setMt(t) {
+  st.mt = t; store.set('mt', t); document.body.dataset.mt = t;
+  for (const b of document.querySelectorAll('#mtabs button')) b.setAttribute('aria-selected', b.dataset.mt === t);
+  if (t === 'events' || t === 'moment') showTab(t === 'moment');
+  if (t === 'alt' || t === 'moons') setSky(t === 'moons' ? 'o' : 'a');
+  schedule();
+}
+function placePanels() {
+  const v = $('vbox'), m = document.querySelector('.moment'), sky = document.querySelector('.stage>.sky');
+  if (MQ.matches) { sky.insertBefore(v, skyEl); sky.insertBefore(m, skyEl); setMt(st.mt || 'night'); }
+  else { document.querySelector('.row2').append(v, m); delete document.body.dataset.mt; showTab(st.tab === 'm'); setSky(st.skyMode); }
+}
+const mix = (a, b, k) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - k) + parseInt(b.substr(i + 1, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+
+function drawSky() {
+  if (!plan) return;
+  const hasMoons = !!strip, alt = st.skyMode === 'a' || !hasMoons;
+  // phone layout: the chart runs edge to edge and its axis labels sit inside the plot, on the left
+  const nar = MQ.matches, W = skyEl.clientWidth, H = skyEl.clientHeight, L = nar ? 14 : 52, R = nar ? 14 : 16, t0 = plan.start, t1 = plan.end;
+  const AX = nar ? `x="${L + 5}" text-anchor="start" paint-order="stroke" stroke="#121518" stroke-width="3"` : `x="${L - 8}" text-anchor="end"`;
+  if (!W || !H) return; // the chart's tab is not shown (phone layout)
+  const lim = limits(), RG = st.planet === 'saturn' ? 22 : 28;
+  // event lanes above the chart, as in the app: GRS, one per moon, double shadows last (only lanes with events)
+  const laneOf = e => e.kind === 'grs' ? -1 : e.kind === 'double-shadow' ? 999
+    : Math.max(0, eph.moons().findIndex(m => m.name === (e.kind.startsWith('mutual') ? e.moons[e.moons.length - 1] : e.moons[0])));
+  // the lanes' room is kept in both views, so switching Altitude / Moons does not move the plot
+  const inNight = events.filter(e => e.b >= t0 && e.a <= t1);
+  const lanes = [...new Set(inNight.map(laneOf))].sort((p, q) => p - q), LH = 13;
+  const top = lanes.length ? 14 + lanes.length * LH : 26, bot = H - 44;
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = a => bot - Math.max(0, Math.min(90, a)) / 90 * (bot - top);
+  const MY = x => top + (RG - x) / (2 * RG) * (bot - top);
+  const S = plan.samples, dx = (W - L - R) / (S.length - 1);
+  let o = '<defs><linearGradient id="obs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7eaec" stop-opacity=".22"/><stop offset="1" stop-color="#e7eaec" stop-opacity=".03"/></linearGradient></defs>';
+  o += S.map(s => `<rect x="${(X(s.jd) - dx / 2).toFixed(1)}" y="${top}" width="${(dx + .6).toFixed(1)}" height="${bot - top}" fill="${mix('#3b4652', '#1c1f23', Math.min(1, Math.max(0, (-s.sun - .833) / 17.2)))}"/>`).join('');
+  if (alt) {
+    for (const a of [30, 60, 90]) o += `<line x1="${L}" x2="${W - R}" y1="${Y(a)}" y2="${Y(a)}" stroke="rgba(255,255,255,.05)"/>`;
+    for (const a of [0, 30, 60, 90]) o += `<text ${AX} y="${Y(a) + 4}" fill="#93a0a8" font-size="12">${a}°</text>`;
+    for (const w of plan.observable) {
+      const ws = S.filter(s => s.jd >= w[0] && s.jd <= w[1]);
+      o += `<path d="M${X(w[0])} ${Y(0)}${ws.map(s => 'L' + X(s.jd).toFixed(1) + ' ' + Y(s.alt).toFixed(1)).join('')}L${X(w[1])} ${Y(0)}Z" fill="url(#obs)"/>`;
+    }
+    o += `<line x1="${L}" x2="${W - R}" y1="${Y(lim.alt)}" y2="${Y(lim.alt)}" stroke="#E2B65C" stroke-dasharray="5 4" opacity=".8"/><text x="${L + 2}" y="${Y(lim.alt) - 6}" fill="#E2B65C" font-size="12">limit ${lim.alt}°</text>`;
+    let d = '', prev = false;
+    for (const s of S) { const up = s.alt > -1; d += up ? (prev ? 'L' : 'M') + X(s.jd).toFixed(1) + ' ' + Y(s.alt).toFixed(1) : ''; prev = up; }
+    o += `<path d="${d}" fill="none" stroke="#7d878e" stroke-width="1.2"/>`;
+    for (const w of plan.observable) {
+      const ws = S.filter(s => s.jd >= w[0] && s.jd <= w[1]);
+      o += `<path d="${ws.map((s, i) => (i ? 'L' : 'M') + X(s.jd).toFixed(1) + ' ' + Y(s.alt).toFixed(1)).join('')}" fill="none" stroke="#f3f5f6" stroke-width="2.4"/>`;
+    }
+    if (plan.maxAlt > 0) o += `<circle cx="${X(plan.maxJd)}" cy="${Y(plan.maxAlt)}" r="3" fill="#e7eaec"/>`;
+    const short = n => n.slice(0, 2), clip = t => Math.max(t0, Math.min(t1, t));
+    const labelled = new Set();
+    for (const e of inNight.sort((p, q) => p.a - q.a)) {
+      const li = lanes.indexOf(laneOf(e)), y = 6 + li * LH, c = evTint(e), tt = `<title>${hm(e.a)}${e.b > e.a + 1e-6 ? '–' + hm(e.b) : ''} ${esc(label(e))}</title>`;
+      const xa = X(clip(e.a)), xb = X(clip(e.b));
+      if (e.kind === 'grs') o += `<circle cx="${xa}" cy="${y + 3.5}" r="3.5" fill="${c}">${tt}</circle>`;
+      else if (e.kind.startsWith('mutual')) o += `<path d="M${X(clip((e.a + e.b) / 2))} ${y - 1}l4 4.5-4 4.5-4-4.5z" fill="${c}">${tt}</path>`;
+      else o += `<rect x="${xa}" y="${y}" width="${Math.max(2, xb - xa)}" height="7" rx="2" fill="${c}" opacity="${e.kind === 'shadow' || e.kind === 'double-shadow' || e.kind === 'ring-shadow' ? 1 : 0.5}">${tt}</rect>`;
+      if (!labelled.has(li)) { // the lane's name, just before its first event
+        labelled.add(li);
+        const n = e.kind === 'grs' ? 'GRS' : e.kind === 'double-shadow' ? e.moons.map(short).join('+') : short(e.kind.startsWith('mutual') ? e.moons[e.moons.length - 1] : e.moons[0]);
+        const lx = Math.max(L, xa - 4);
+        o += `<text x="${lx}" y="${y + 7}" fill="${c}" font-size="11.5" font-weight="500" text-anchor="${lx > L ? 'end' : 'start'}">${n}</text>`;
+      }
+    }
+  } else {
+    const k = eph.info.polar_radius_km / eph.info.eq_radius_km;
+    o += `<rect x="${L}" y="${MY(1)}" width="${W - L - R}" height="${MY(-1) - MY(1)}" fill="rgba(231,234,236,.16)"/>`;
+    if (st.planet === 'saturn') o += `<rect x="${L}" y="${MY(2.27)}" width="${W - L - R}" height="${MY(-2.27) - MY(2.27)}" fill="rgba(231,234,236,.06)"/>`;
+    for (const e of events) if (e.kind === 'shadow') o += `<rect x="${X(e.a)}" y="${MY(1)}" width="${Math.max(1, X(e.b) - X(e.a))}" height="${MY(-1) - MY(1)}" fill="#0b0d0f"><title>${esc(label(e))} ${hm(e.a)}–${hm(e.b)}</title></rect>`;
+    for (const e of events) if (e.kind === 'grs') o += `<path d="M${X(e.a)} ${MY(1) - 10}l4 4-4 4-4-4z" fill="#c46a4a"><title>${hm(e.a)} GRS on the CM</title></path>`;
+    eph.moons().forEach((m, mi) => {
+      const c = moonColour(m.name, mi), arr = strip.moons[m.name];
+      let vis = '', hid = '', pv = null;
+      arr.forEach((p, i) => {
+        if (Math.abs(p.x) > RG) { pv = null; return; }
+        const behind = p.z > 0 && p.x * p.x + (p.y / k) ** 2 < 1, pt = X(strip.jd[i]).toFixed(1) + ' ' + MY(p.x).toFixed(1);
+        if (pv && pv.b === behind) { if (behind) hid += ' L' + pt; else vis += ' L' + pt; }
+        else if (pv) { if (behind) hid += ' M' + pv.pt + ' L' + pt; else vis += ' M' + pv.pt + ' L' + pt; }
+        else if (behind) hid += ' M' + pt; else vis += ' M' + pt;
+        pv = { b: behind, pt };
+      });
+      o += `<path d="${vis}" fill="none" stroke="${c}" stroke-width="1.6"/><path d="${hid}" fill="none" stroke="${c}" stroke-width="1.3" stroke-dasharray="2 3"/>`;
+    });
+    o += `<text ${AX} y="${top + 11}" fill="#e7eaec" font-size="12" font-weight="600">E</text><text ${AX} y="${MY(0) + 4}" fill="#93a0a8" font-size="11">±${RG} R</text><text ${AX} y="${bot - (nar ? 4 : 0)}" fill="#e7eaec" font-size="12" font-weight="600">W</text>`;
+  }
+  const sys = cmSys(), every = W < 600 ? 4 : 2;
+  for (let t = Math.ceil(msFromJd(t0) / 36e5) * 36e5 - 36e5; t <= msFromJd(t1) + 36e5; t += 18e5) {
+    const tl = t + offMs(t); // a whole hour of the chosen time
+    if (tl % 36e5) continue;
+    const h = new Date(tl).getUTCHours(), j = jdFromMs(t);
+    if (h % every || j < t0 || j > t1) continue;
+    const x = X(j);
+    o += `<line x1="${x}" x2="${x}" y1="${bot}" y2="${bot + 4}" stroke="#3a434b"/>`;
+    o += `<text x="${x}" y="${bot + 17}" fill="#e7eaec" font-size="12" text-anchor="middle">${pad(h)}:00</text><text x="${x}" y="${bot + 32}" fill="#7c8890" font-size="11" text-anchor="middle">${sys} ${eph.v('cm_' + sys, j).toFixed(0)}°</text>`;
+  }
+  const j = st.cur, cx = X(j), ca = altaz(eph, 'planet', j, st.site)[0];
+  o += `<line x1="${cx}" x2="${cx}" y1="${top}" y2="${bot}" stroke="${ACC}" stroke-width="1.5"/>`;
+  if (alt) o += `<circle cx="${cx}" cy="${Y(ca)}" r="5.5" fill="${ACC}" stroke="#121518" stroke-width="1.5"/>`;
+  else for (const [mi, m] of moonsAt(eph, j).entries()) if (Math.abs(m.x) < RG) o += `<circle cx="${cx}" cy="${MY(m.x)}" r="3.5" fill="${moonColour(m.name, mi)}" stroke="#121518"/>`;
+  const lbl = `${hm(j)} · ${ca.toFixed(0)}°`, lw = lbl.length * 6.8 + 18, lx = Math.min(Math.max(cx + 10, L), W - R - lw), ly = alt ? Math.max(top + 4, Y(ca) - 30) : top + 4;
+  o += `<rect x="${lx}" y="${ly}" width="${lw}" height="22" rx="5" fill="#121518" stroke="${ACC}"/><text x="${lx + lw / 2}" y="${ly + 15}" fill="#e7eaec" font-size="12" text-anchor="middle">${lbl}</text>`;
+  skyEl.innerHTML = o;
+  skyEl._inv = px => t0 + (px - L) / (W - L - R) * (t1 - t0);
+}
+
+function setSky(m) {
+  if (m === 'o' && !(eph && eph.moons().length)) m = 'a';
+  st.skyMode = m; store.set('skyMode', m);
+  $('tabA').setAttribute('aria-selected', m === 'a'); $('tabO').setAttribute('aria-selected', m === 'o');
+  $('legA').hidden = m !== 'a'; $('legO').hidden = m !== 'o';
+  schedule();
+}
+function moonTabs() {
+  const has = eph && eph.moons().length > 0;
+  $('tabO').disabled = !has;
+  $('orbits').parentElement.hidden = !has; // no orbits to draw for Mercury and Venus
+  document.querySelector('#mtabs [data-mt=moons]').disabled = !has;
+  if (!has && MQ.matches && st.mt === 'moons') { setMt('alt'); return; }
+  $('tabO').title = has ? '' : `No moons charted for ${NAMES[st.planet]}`;
+  if (has) {
+    $('mleg').innerHTML = eph.moons().map((m, i) => `<span><i style="background:${moonColour(m.name, i)}"></i>${m.name.slice(0, 3)}</span>`).join('');
+    $('behindlbl').textContent = `dashed = behind ${NAMES[st.planet]}`;
+    $('grslbl').hidden = st.planet !== 'jupiter';
+  }
+  setSky(st.skyMode);
+}
+
+// --- the planet -----------------------------------------------------------------------------------------
+const cv = $('disc'), off = document.createElement('canvas');
+const RINGS = [[1.239, 1.526, .22, .30], [1.526, 1.95, .95, .95], [1.95, 2.025, .10, .15], [2.025, 2.214, .70, .75], [2.214, 2.218, .15, .2], [2.218, 2.27, .66, .7]];
+const ringAt = r => { for (const g of RINGS) if (r >= g[0] && r < g[1]) return g; return null; };
+
+function layout(ringB) {
+  const stg = cv.parentElement.getBoundingClientRect(), narrow = MQ.matches, sp = document.querySelector('.space').getBoundingClientRect();
+  cv.style.height = narrow ? (sp.bottom - stg.top + 20) + 'px' : '';
+  const ex = st.planet === 'saturn' ? 2.35 : 1, ey = ringB === undefined ? 1 : Math.max(1, 2.35 * Math.abs(Math.sin(ringB * D)));
+  if (narrow) { const W = stg.width; return { W, cx: W / 2, cy: (sp.top + sp.bottom) / 2 - stg.top, R: Math.min(W * .3 / ex, sp.height * .36 / ey) * st.zoom }; }
+  const W = stg.width, topY = document.querySelector('.top').getBoundingClientRect().bottom - stg.top;
+  const botY = document.querySelector('.sky').getBoundingClientRect().top - stg.top;
+  const R = Math.min(W * .15 * (ex > 1 ? 1.42 : 1) / ex, Math.max(90, (botY - topY) * .33) / ey) * st.zoom;
+  return { W, cx: W / 2, cy: (topY + botY) / 2 + 10, R };
+}
+
+// --- the real sky behind the page --------------------------------------------------------------------------
+// The 5,000 brightest stars (Yale Bright Star Catalogue via d3-celestial, as on the AlachAstroSoft page), centred
+// on the planet's true position at the moment, north up and east left (turned with the disc in "Axis up").
+// A wide field (~100 deg across the window), so the stars around the planet are the real ones, not to its scale.
+const starCv = $('stars'), starCat = [];
+{
+  const S = window.STAR_CAT_DATA || [];
+  const T = [[-0.3,155,176,255],[0,202,215,255],[0.5,248,247,255],[1,255,214,165],[1.5,255,183,110],[2.2,255,150,80]];
+  for (let i = 0; i < S.length; i += 4) {
+    const m = S[i + 2] / 10, bv = S[i + 3] / 100;
+    let k = 0; while (k < T.length - 2 && bv > T[k + 1][0]) k++;
+    const t = Math.max(0, Math.min(1, (bv - T[k][0]) / (T[k + 1][0] - T[k][0])));
+    const col = [1, 2, 3].map(n => Math.round(T[k][n] + (T[k + 1][n] - T[k][n]) * t));
+    starCat.push({ ra: S[i] / 10 * D, de: S[i + 1] / 10 * D, m, col: `rgb(${col})`, dp: m < 2.6 ? 1 : m < 4.4 ? 0.4 : 0.08,
+      r: Math.max(0.5, (6.3 - m) * 0.38), a: Math.min(1, 0.22 + (6.5 - m) * 0.11) });
+  }
+}
+let starKey = '', starArgs = null;
+addEventListener('scroll', () => { if (starArgs) drawStars(...starArgs); }, { passive: true });
+// parallax: brighter stars sit "nearer" and drift further with the mouse (as on the AlachAstroSoft page)
+let pmx = 0, pmy = 0, ptx = 0, pty = 0, pq = false;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pstep() {
+  pq = false;
+  pmx += (ptx - pmx) * 0.08; pmy += (pty - pmy) * 0.08;
+  if (starArgs) drawStars(...starArgs);
+  if (Math.abs(ptx - pmx) > 0.002 || Math.abs(pty - pmy) > 0.002) { pq = true; requestAnimationFrame(pstep); }
+}
+if (!RM) addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  ptx = e.clientX / innerWidth * 2 - 1; pty = e.clientY / innerHeight * 2 - 1;
+  if (!pq) { pq = true; requestAnimationFrame(pstep); }
+}, { passive: true });
+function drawStars(lay, g, j) {
+  if (!starCv || !starCat.length) return;
+  starArgs = [lay, g, j];
+  const stg = cv.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const ra0 = eph.v('ra', j) * D, de0 = eph.v('dec', j) * D, rot = st.sky ? 0 : -g.P * D;
+  const cx = stg.left + lay.cx, cy = stg.top + lay.cy;
+  const key = [W, H, dpr, ra0.toFixed(4), de0.toFixed(4), rot.toFixed(3), Math.round(cx), Math.round(cy), pmx.toFixed(3), pmy.toFixed(3)].join();
+  if (key === starKey) return;
+  starKey = key;
+  starCv.width = Math.round(W * dpr); starCv.height = Math.round(H * dpr);
+  const c = starCv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const f = Math.max(W, H * 1.1) / (100 * D), cr = Math.cos(rot), sr = Math.sin(rot);
+  const sd0 = Math.sin(de0), cd0 = Math.cos(de0);
+  for (const s of starCat) {
+    const cosc = sd0 * Math.sin(s.de) + cd0 * Math.cos(s.de) * Math.cos(s.ra - ra0);
+    const cc = Math.acos(Math.max(-1, Math.min(1, cosc)));
+    if (cc > 120 * D) continue;
+    const k = cc < 1e-6 ? 1 : cc / Math.sin(cc);           // azimuthal equidistant around the planet
+    const x = -k * Math.cos(s.de) * Math.sin(s.ra - ra0);  // east left
+    const y = -k * (cd0 * Math.sin(s.de) - sd0 * Math.cos(s.de) * Math.cos(s.ra - ra0)); // north up
+    const X = cx + (x * cr - y * sr) * f - pmx * 110 * s.dp, Y = cy + (x * sr + y * cr) * f - pmy * 80 * s.dp;
+    if (X < -6 || X > W + 6 || Y < -6 || Y > H + 6) continue;
+    c.globalAlpha = s.a; c.fillStyle = s.col;
+    c.beginPath(); c.arc(X, Y, s.r, 0, 7); c.fill();
+    if (s.m < 1) { c.globalAlpha = s.a * 0.12; c.beginPath(); c.arc(X, Y, s.r * 2.2, 0, 7); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+
+function drawDisc() {
+  if (!plan) return;
+  const lay = layout(eph.has('ringB') ? eph.v('ringB', st.cur) : undefined), dpr0 = Math.min(1.5, window.devicePixelRatio || 1);
+  $('spin').style.left = lay.cx + 'px'; $('spin').style.top = lay.cy + 'px';
+  const NW = Math.round(lay.W * dpr0), NH = Math.round(cv.clientHeight * dpr0);
+  if (cv.width !== NW || cv.height !== NH) { cv.width = NW; cv.height = NH; }
+  const j = st.cur, g = geometry(eph, j), k = eph.info.polar_radius_km / eph.info.eq_radius_km;
+  const kd = g.pold / g.eqd, sun = sunDir(g), saturn = st.planet === 'saturn';
+  const ext = saturn ? 2.3 : 1;
+  let R = lay.R * dpr0, scale = 1;
+  const maxPx = 900;
+  if (R * ext > maxPx / 2) { scale = (R * ext) / (maxPx / 2); }
+  const Rr = R / scale, B = Math.ceil(Rr * ext) + 2, N = 2 * B;
+  off.width = off.height = N;
+  const ctx = off.getContext('2d'), img = ctx.createImageData(N, N), d = img.data;
+  const de = g.De * D, pole = [0, Math.cos(de), -Math.sin(de)], obs = [0, -Math.sin(de), -Math.cos(de)];
+  const tex = textures[st.planet], sys = tex ? tex.meta.system : null;
+  let cmTex = 0;
+  if (tex) {
+    cmTex = g.cm[sys] ?? g.cm[Object.keys(g.cm)[0]];
+    if (st.planet === 'jupiter' && st.grs && tex.meta.grs_lon_ii !== undefined && g.cm.II !== undefined) {
+      // put the map's GRS where the GRS setting says it is: shift the map in System II
+      const shift = grsLon(st.grs, j) - tex.meta.grs_lon_ii;
+      cmTex = g.cm.II - shift - tex.meta.to_ii_offset;
+    }
+  }
+  const base = PLAIN[st.planet], moons = moonsAt(eph, j, g);
+  const shadowMoons = moons.filter(m => m.shadow);
+  const B_ring = g.ringB !== undefined ? g.ringB * D : de, np = [0, Math.cos(B_ring), -Math.sin(B_ring)];
+  const ringLit = g.ringB === undefined || Math.sign(g.De) === Math.sign(g.Ds) ? 1 : 0.3;
+  const ringCol = [214, 196, 160];
+  const mk = 0.75; // Minnaert
+  for (let jj = 0; jj < N; jj++) for (let ii = 0; ii < N; ii++) {
+    const x = -(ii - B + 0.5) / Rr, y = (B - jj - 0.5) / Rr;
+    const q = x * x + (y / kd) ** 2;
+    let r = 0, gg = 0, b = 0, a = 0, zg = Infinity;
+    if (q < 1) {
+      const uz = -Math.sqrt(1 - q), u = [x, y / kd, uz];
+      zg = uz;
+      const sl = u[0] * pole[0] + u[1] * pole[1] + u[2] * pole[2];
+      const lc = Math.asin(Math.max(-1, Math.min(1, sl)));
+      const lg = Math.atan(Math.tan(lc) / (k * k)) / D;
+      const dl = Math.atan2(u[0], u[0] * obs[0] + u[1] * obs[1] + u[2] * obs[2]) / D;
+      let c = base;
+      if (tex) {
+        const lon = (((cmTex + dl) % 360) + 360) % 360;
+        const col = Math.min(tex.w - 1, Math.floor((tex.meta.lon_increasing === 'left' ? 360 - lon : lon) / 360 * tex.w) % tex.w);
+        const row = Math.min(tex.h - 1, Math.max(0, Math.floor((90 - lg) / 180 * tex.h)));
+        const o = (row * tex.w + col) * 4;
+        c = [tex.d[o], tex.d[o + 1], tex.d[o + 2]];
+      }
+      const mu = Math.max(0.03, -uz), mu0 = u[0] * sun[0] + u[1] * sun[1] + u[2] * sun[2];
+      let I = mu0 > 0 ? Math.pow(mu0, mk) * Math.pow(mu, mk - 1) : 0;
+      I = Math.min(1.4, I) * (tex ? 1.05 : 0.95);
+      const P3 = [x, y, uz];
+      for (const m of shadowMoons) {
+        const v = [m.x - P3[0], m.y - P3[1], m.z - P3[2]], t = v[0] * sun[0] + v[1] * sun[1] + v[2] * sun[2];
+        if (t > 0 && v[0] * v[0] + v[1] * v[1] + v[2] * v[2] - t * t < (m.r * 1.05) ** 2) I *= 0.06;
+      }
+      if (saturn) { // the rings' shadow on the globe
+        const t = -(np[0] * P3[0] + np[1] * P3[1] + np[2] * P3[2]) / (np[0] * sun[0] + np[1] * sun[1] + np[2] * sun[2]);
+        if (t > 0) { const Q = [P3[0] + t * sun[0], P3[1] + t * sun[1], P3[2] + t * sun[2]], rg = ringAt(Math.hypot(...Q)); if (rg) I *= 1 - rg[3] * 0.85; }
+      }
+      const edge = Math.min(1, (1 - Math.sqrt(q)) * Rr / 1.2);
+      r = c[0] * I; gg = c[1] * I; b = c[2] * I; a = edge;
+    }
+    if (saturn && Math.abs(np[2]) > 1e-4) {
+      const zr = (np[0] * x + np[1] * y) / -np[2];
+      const rr = Math.hypot(x, y, zr), rg = ringAt(rr);
+      if (rg && (q >= 1 || zr < zg)) {
+        let I = rg[2] * ringLit;
+        const sh = (() => { // the globe's shadow on the rings
+          const p = [x, y, zr], A = sun[0] ** 2 + (sun[1] / k) ** 2 + sun[2] ** 2, Bq = 2 * (p[0] * sun[0] + p[1] * sun[1] / (k * k) + p[2] * sun[2]), C = p[0] ** 2 + (p[1] / k) ** 2 + p[2] ** 2 - 1, disc = Bq * Bq - 4 * A * C;
+          return disc > 0 && (-Bq - Math.sqrt(disc)) / (2 * A) > 0;
+        })();
+        if (sh) I *= 0.05;
+        const al = rg[3];
+        r = ringCol[0] * I * al + r * (1 - al); gg = ringCol[1] * I * al + gg * (1 - al); b = ringCol[2] * I * al + b * (1 - al); a = Math.max(a, al);
+      }
+    }
+    const o = (jj * N + ii) * 4;
+    d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255 * a;
+  }
+  ctx.putImageData(img, 0, 0);
+  const m = cv.getContext('2d'), cx = lay.cx * dpr0, cy = lay.cy * dpr0;
+  const bg = m.createRadialGradient(cx, cy, R * .9, cx, cy, Math.max(NW, NH) * .8);
+  bg.addColorStop(0, 'rgba(26,32,38,.55)'); bg.addColorStop(1, 'rgba(7,9,11,0)');
+  m.clearRect(0, 0, NW, NH); m.fillStyle = bg; m.fillRect(0, 0, NW, NH);
+  drawStars(lay, g, j);
+  m.save(); m.translate(cx, cy);
+  if (st.sky) m.rotate(-g.P * D);
+  const glow = m.createRadialGradient(0, 0, R * .98, 0, 0, R * 1.35);
+  glow.addColorStop(0, 'rgba(233,220,196,.08)'); glow.addColorStop(1, 'rgba(233,220,196,0)');
+  m.fillStyle = glow; m.beginPath(); m.arc(0, 0, R * 1.35, 0, 7); m.fill();
+  // orbits (option): the half behind the planet first, so the disc hides it; the front half after the disc
+  const orbits = st.orbits ? orbitPaths(j) : [];
+  const orbit = front => orbits.forEach((o, i) => {
+    m.strokeStyle = moonColour(o.name, i); m.globalAlpha = front ? .22 : .2; m.lineWidth = (front ? 0.8 : 1) * dpr0;
+    m.setLineDash(front ? [] : [3 * dpr0, 4 * dpr0]);
+    m.beginPath(); let on = false;
+    for (const p of o.pts) {
+      if ((p[2] < 0) !== front) { on = false; continue; }
+      const x = -p[0] * R, y = -p[1] * R;
+      if (on) m.lineTo(x, y); else { m.moveTo(x, y); on = true; }
+    }
+    m.stroke();
+  });
+  orbit(false); m.globalAlpha = 1; m.setLineDash([]);
+  m.imageSmoothingEnabled = true;
+  m.drawImage(off, -B * scale, -B * scale, N * scale, N * scale);
+  orbit(true); m.globalAlpha = 1; m.setLineDash([]);
+  m.font = `600 ${Math.round(13.5 * dpr0)}px Geist,system-ui,sans-serif`; m.textBaseline = 'middle'; m.lineJoin = 'round';
+  // labels and moons stay readable on a bright disc: a dark halo under every name, a dark rim round every moon
+  const halo = (t, x, y) => { m.strokeStyle = 'rgba(7,9,11,.85)'; m.lineWidth = 4 * dpr0; m.strokeText(t, x, y); m.fillText(t, x, y); };
+  const sd = sunDir(g), sl = Math.hypot(sd[0], sd[1]) || 1;
+  const lx = -sd[0] / sl, ly = -sd[1] / sl; // screen direction of the Sun (east is left)
+  moons.forEach((mo, i) => {
+    if (mo.occulted) return;
+    const x = -mo.x * R, y = -mo.y * R;
+    if (Math.abs(x) > NW || Math.abs(y) > NH) return;
+    const mr = Math.max(3.5 * dpr0, mo.r * R);
+    // a lit sphere: highlight toward the Sun (as projected on the sky), darker towards the limb
+    const hx = x + lx * mr * 0.4, hy = y + ly * mr * 0.4;
+    const gr = m.createRadialGradient(hx, hy, mr * 0.05, x, y, mr);
+    if (mo.eclipsed) { gr.addColorStop(0, '#5a636a'); gr.addColorStop(1, '#2a3036'); }
+    else {
+      const c = MOON_NATURAL[mo.name] || [214, 218, 221];
+      gr.addColorStop(0, rgb(c, 1.15)); gr.addColorStop(0.55, rgb(c, 0.95)); gr.addColorStop(1, rgb(c, 0.45));
+    }
+    m.beginPath(); m.arc(x, y, mr, 0, 7); m.fillStyle = gr; m.fill();
+    if (st.names) {
+      m.save(); m.translate(x, y); if (st.sky) m.rotate(g.P * D);
+      m.fillStyle = moonColour(mo.name, i); m.textAlign = 'center';
+      halo(mo.name + (mo.eclipsed ? ' (eclipsed)' : ''), 0, -(mr + 12 * dpr0));
+      m.restore();
+    }
+  });
+  if (st.names && st.planet === 'jupiter' && R > 70 * dpr0) { // belt and GRS labels only when the disc is big enough
+    m.fillStyle = 'rgba(142,214,255,.95)';
+    const lab = (t, x, y, al) => { m.save(); m.translate(x, y); if (st.sky) m.rotate(g.P * D); m.textAlign = al; halo(t, 0, 0); m.restore(); };
+    for (const [n, la] of BELTS) {
+      const lc = Math.atan(k * k * Math.tan(la * D)), yy = Math.sin(lc) * Math.cos(de) * k;
+      lab(n, R + 14 * dpr0, -yy * R, 'left');
+    }
+    if (st.grs) { // the GRS label where it is, when on the visible side
+      const dl = (grsLon(st.grs, j) - g.cm.II) * D, lc = Math.atan(k * k * Math.tan(GRS_LAT * D));
+      const u = [Math.cos(lc) * Math.sin(dl), 0, 0], sl = Math.sin(lc), cl = Math.cos(lc) * Math.cos(dl);
+      const P = [u[0], pole[1] * sl + obs[1] * cl, pole[2] * sl + obs[2] * cl];
+      if (P[2] < -0.15) lab('GRS', -P[0] * R, -P[1] * k * R + 18 * dpr0, 'center');
+    }
+  }
+  if (st.names && st.planet === 'mars' && R > 70 * dpr0) { // surface feature names on the visible, lit side
+    m.fillStyle = 'rgba(142,214,255,.95)';
+    m.font = `500 ${Math.round(11.5 * dpr0)}px Geist,system-ui,sans-serif`;
+    const cm = g.cm.IAU ?? g.cm[Object.keys(g.cm)[0]];
+    for (const [n, la, lonE] of MARS_FEATURES) {
+      const dl = ((360 - lonE) - cm) * D, lc = la * D;
+      const sl = Math.sin(lc), cl = Math.cos(lc) * Math.cos(dl);
+      const P = [Math.cos(lc) * Math.sin(dl), pole[1] * sl + obs[1] * cl, pole[2] * sl + obs[2] * cl];
+      if (P[2] > -0.35) continue; // keep off the limb
+      const pt = [-P[0], -P[1] * k];
+      m.save(); m.translate(pt[0] * R, pt[1] * R); if (st.sky) m.rotate(g.P * D);
+      m.beginPath(); m.arc(0, 0, 1.6 * dpr0, 0, 7); m.fill();
+      m.textAlign = 'center'; halo(n, 0, -9 * dpr0); m.restore();
+    }
+  }
+  m.restore();
+  credits();
+}
+
+// --- wiring ----------------------------------------------------------------------------------------------
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawSky(); moment(); drawDisc(); }); }
+
+function planets() {
+  $('planets').innerHTML = manifest.planets.map(p => `<button data-p="${p}" aria-pressed="${p === st.planet}">${NAMES[p]}</button>`).join('');
+}
+$('planets').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-p]');
+  if (!b || b.dataset.p === st.planet) return;
+  st.planet = b.dataset.p; store.set('planet', st.planet);
+  planets(); credits(); urlState();
+  await full(true); moonTabs();
+});
+
+function urlState() {
+  const u = new URL(location.href);
+  u.searchParams.set('p', st.planet); u.searchParams.set('n', iso(st.ymd));
+  history.replaceState(null, '', u);
+}
+
+function credits() {
+  const t = manifest.textures[st.planet];
+  const o = st.sky ? 'North up · east left' : `${NAMES[st.planet]}'s north up · east left`;
+  $('credit').innerHTML = `<span class="ori">${o}</span>` + (t ? `<br>Map: ${esc(t.title)} · ${esc(t.credit.split(';')[0])} · ${esc(t.licence.split(' (')[0])}` : '');
+  $('mapcredit').innerHTML = t ? `<p>${esc(t.title)}. ${esc(t.credit)}.</p><p>Licence: ${esc(t.licence)}; ${esc(t.changes)}.</p><p>It shows the surface as it was then: features move, so the disc is a guide, not a forecast.</p>` : `<p>No map for ${NAMES[st.planet]}: the disc is a plain shaded globe.</p>`;
+}
+
+$('ev').addEventListener('click', ev => {
+  const li = ev.target.closest('li[data-i]'); if (!li) return;
+  const e = events[+li.dataset.i]; st.cur = (e.a + e.b) / 2; schedule();
+});
+let drag = false;
+const setFrom = ev => { const r = skyEl.getBoundingClientRect(); st.cur = Math.min(plan.end, Math.max(plan.start, skyEl._inv(ev.clientX - r.left))); schedule(); };
+skyEl.addEventListener('pointerdown', ev => { if (!plan) return; drag = true; skyEl.setPointerCapture(ev.pointerId); setFrom(ev); });
+skyEl.addEventListener('pointermove', ev => { if (drag) setFrom(ev); });
+skyEl.addEventListener('pointerup', () => { drag = false; });
+skyEl.addEventListener('keydown', ev => {
+  const step = { ArrowLeft: -5, ArrowRight: 5 }[ev.key];
+  if (step && plan) { st.cur = Math.min(plan.end, Math.max(plan.start, st.cur + step * (ev.shiftKey ? 6 : 1) / 1440)); ev.preventDefault(); schedule(); }
+});
+$('tabA').onclick = () => setSky('a'); $('tabO').onclick = () => setSky('o');
+const showTab = mom => {
+  st.tab = mom ? 'm' : 'e'; store.set('tab', st.tab);
+  $('tabE').setAttribute('aria-selected', !mom); $('tabM').setAttribute('aria-selected', mom);
+  $('paneE').hidden = mom; $('paneM').hidden = !mom; schedule();
+};
+$('tabE').onclick = () => showTab(false); $('tabM').onclick = () => showTab(true);
+// calendar: the night label opens a small month view (Monday first), limited to the years the data covers
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const cal = { y: 0, m: 0, min: [2025, 1, 1], max: [2027, 12, 31] };
+const ymdNum = y => y[0] * 10000 + y[1] * 100 + y[2];
+function calDraw() {
+  const today = nightOf(jdFromMs(Date.now()), st.site), first = new Date(Date.UTC(cal.y, cal.m - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate();
+  const canPrev = ymdNum([cal.y, cal.m, 1]) > ymdNum(cal.min), canNext = ymdNum([cal.y, cal.m, days]) < ymdNum(cal.max);
+  let o = `<div class="calh"><button data-c="-1" aria-label="Previous month"${canPrev ? '' : ' disabled'}>‹</button>` +
+    `<strong>${MONTHS[cal.m - 1]} ${cal.y}</strong><button data-c="1" aria-label="Next month"${canNext ? '' : ' disabled'}>›</button></div>` +
+    '<div class="calg">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => `<span class="wd">${d}</span>`).join('');
+  for (let i = 0; i < lead; i++) o += '<span></span>';
+  for (let d = 1; d <= days; d++) {
+    const y = [cal.y, cal.m, d], n = ymdNum(y), off = n < ymdNum(cal.min) || n > ymdNum(cal.max);
+    const cls = [n === ymdNum(st.ymd) ? 'sel' : '', n === ymdNum(today) ? 'today' : ''].join(' ').trim();
+    o += `<button data-d="${d}" class="${cls}"${off ? ' disabled' : ''}${cls.includes('sel') ? ' aria-current="date"' : ''}>${d}</button>`;
+  }
+  o += `</div><div class="calf"><button data-t="1">Tonight</button></div>`;
+  $('cal').innerHTML = o;
+}
+function calOpen(open) {
+  $('cal').hidden = !open; $('nightlbl').setAttribute('aria-expanded', open);
+  if (open) { [cal.y, cal.m] = st.ymd; calDraw(); $('cal').querySelector('.sel,button[data-d]:not([disabled])')?.focus(); }
+}
+$('nightlbl').onclick = e => { e.stopPropagation(); calOpen($('cal').hidden); };
+$('cal').onclick = e => {
+  e.stopPropagation();
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.c) { cal.m += +b.dataset.c; if (cal.m < 1) { cal.m = 12; cal.y--; } if (cal.m > 12) { cal.m = 1; cal.y++; } calDraw(); return; }
+  st.ymd = b.dataset.t ? nightOf(jdFromMs(Date.now()), st.site) : [cal.y, cal.m, +b.dataset.d];
+  calOpen(false); urlState(); full();
+};
+document.addEventListener('click', () => { if (!$('cal').hidden) calOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cal').hidden) { calOpen(false); $('nightlbl').focus(); } });
+$('prev').onclick = () => { st.ymd = addDays(st.ymd, -1); urlState(); full(); };
+$('next').onclick = () => { st.ymd = addDays(st.ymd, 1); urlState(); full(); };
+$('tonight').onclick = () => { st.ymd = nightOf(jdFromMs(Date.now()), st.site); urlState(); full(); };
+function siteChanged() {
+  st.site = { lat: Math.round(st.site.lat * 10) / 10, lon: Math.round(st.site.lon * 10) / 10 };
+  $('lat').value = st.site.lat.toFixed(1); $('lon').value = st.site.lon.toFixed(1);
+  $('alim').value = limits().alt;
+  store.set('site', st.site); full(true);
+}
+for (const id of ['lat', 'lon']) $(id).addEventListener('change', () => {
+  const v = parseFloat($(id).value.replace(',', '.'));
+  if (isFinite(v)) { if (id === 'lat') st.site.lat = Math.max(-89.9, Math.min(89.9, v)); else st.site.lon = ((v + 540) % 360) - 180; }
+  siteChanged();
+});
+// altitude limit (default from the build's [observing], 20 deg); empty = back to the default
+$('alim').addEventListener('change', () => {
+  const t = $('alim').value.trim(), v = parseFloat(t.replace(',', '.'));
+  st.alim = t === '' || !isFinite(v) ? null : Math.round(Math.max(0, Math.min(80, v)));
+  store.set('alim', st.alim); $('alim').value = limits().alt; full(true);
+});
+$('geo').onclick = () => {
+  if (!navigator.geolocation) { $('geonote').textContent = 'This browser cannot give a location: type it.'; return; }
+  $('geonote').textContent = 'Asking your browser…';
+  navigator.geolocation.getCurrentPosition(p => {
+    st.site = { lat: p.coords.latitude, lon: p.coords.longitude };
+    $('geonote').textContent = 'Rounded to 0.1° and kept in this browser only.';
+    siteChanged();
+  }, () => { $('geonote').textContent = 'No location given: type it instead.'; }, { maximumAge: 36e5, timeout: 15e3 });
+};
+$('grs').addEventListener('change', () => {
+  const v = parseFloat($('grs').value.replace(',', '.'));
+  if (!isFinite(v)) return;
+  // the visitor's value holds from today, with the default drift
+  const drift = manifest.grs ? manifest.grs.drift_deg_per_month : 0;
+  st.grs = { lon_ii: ((v % 360) + 360) % 360, epoch_jd: jdFromMs(Date.now()), drift_deg_per_month: drift, source: 'yours' };
+  store.set('grs', st.grs); grsNote(); full(true);
+});
+function grsNote() {
+  if (!st.grs) { $('grs').value = ''; $('grssrc').textContent = 'type one for GRS times'; $('grssrc').title = ''; return; }
+  $('grs').value = grsLon(st.grs, st.cur ?? jdFromMs(Date.now())).toFixed(0);
+  const src = st.grs.source || 'the author\'s maps';
+  // short in the row; the whole source on hover
+  $('grssrc').textContent = st.grs.source === 'yours' ? 'your value' : /Sky ?& ?Telescope/i.test(src) ? 'from S&T' : 'from author';
+  $('grssrc').title = st.grs.source === 'yours' ? 'Your value' : `From ${src}`;
+}
+for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => $(b.dataset.open).showModal();
+function setTz(tz) {
+  st.tz = tz; store.set('tz', tz);
+  $('tzUT').setAttribute('aria-pressed', tz === 'ut'); $('tzLocal').setAttribute('aria-pressed', tz === 'local');
+  $('axisA').textContent = 'Times in ' + tzName();
+  $('axisO').textContent = $('axisO').dataset.base + ' · times in ' + tzName();
+  if (plan) { header(); evlist(); }
+  schedule();
+}
+$('tzUT').onclick = () => setTz('ut'); $('tzLocal').onclick = () => setTz('local');
+
+function setZoom(z) {
+  st.zoom = Math.round(Math.min(ZOOM[1], Math.max(ZOOM[0], z)) * 1e5) / 1e5; // fine enough for small trackpad steps store.set('zoom', st.zoom);
+  $('zout').disabled = st.zoom <= ZOOM[0]; $('zin').disabled = st.zoom >= ZOOM[1];
+  $('zpct').textContent = Math.round(st.zoom * 100) + ' %';
+  $('zin').title = `Zoom in (${Math.round(st.zoom * 100)} %)`; $('zout').title = `Zoom out (${Math.round(st.zoom * 100)} %)`;
+  schedule();
+}
+// finer steps near the default size, bigger ones when zoomed far out
+const zstep = z => (z < 0.5 ? 1.5 : 1.2);
+$('zin').onclick = () => setZoom(st.zoom * zstep(st.zoom)); $('zout').onclick = () => setZoom(st.zoom / zstep(st.zoom / 1.2));
+$('zout').ondblclick = $('zin').ondblclick = ev => { ev.preventDefault(); };
+// wheel / trackpad pinch over the disc zooms; a plain wheel only while the page itself does not scroll (desktop fit)
+document.addEventListener('wheel', ev => {
+  // anywhere over the disc's stage, but not over a panel, the chart, the header or a popup (they scroll or have their own use)
+  if (ev.target.closest('.glass, .sky, .top, .cal, dialog, .foot') || !ev.target.closest('.stage')) return;
+  const pageScrolls = document.documentElement.scrollHeight > innerHeight + 1;
+  if (!ev.ctrlKey && pageScrolls) return;
+  ev.preventDefault();
+  const d = ev.deltaY * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? innerHeight : 1);
+  setZoom(st.zoom * Math.exp(-d * (ev.ctrlKey ? 0.01 : 0.0015)));
+}, { passive: false });
+addEventListener('keydown', ev => {
+  if (ev.target.closest('input')) return;
+  if (ev.key === '+' || ev.key === '=') setZoom(st.zoom * 1.2);
+  else if (ev.key === '-') setZoom(st.zoom / 1.2);
+  else if (ev.key === '0') setZoom(1);
+});
+$('nvbtn').onclick = () => { const on = document.documentElement.classList.toggle('nv'); $('nvbtn').setAttribute('aria-pressed', on); };
+const ori = v => { st.sky = v; store.set('sky', v); $('oAxis').setAttribute('aria-pressed', !v); $('oSky').setAttribute('aria-pressed', v); schedule(); };
+$('oAxis').onclick = () => ori(false); $('oSky').onclick = () => ori(true);
+$('orbits').onclick = () => { st.orbits = !st.orbits; store.set('orbits', st.orbits); $('orbits').setAttribute('aria-pressed', st.orbits); schedule(); };
+$('names').onclick = () => { st.names = !st.names; store.set('names', st.names); $('names').setAttribute('aria-pressed', st.names); schedule(); };
+
+async function start() {
+  manifest = await busy(fetch('data/manifest.json').then(r => r.json()));
+  if (!manifest.planets.includes(st.planet)) st.planet = manifest.planets.includes('jupiter') ? 'jupiter' : manifest.planets[0];
+  const n = params.get('n');
+  st.ymd = n && /^\d{4}-\d\d-\d\d$/.test(n) ? n.split('-').map(Number) : nightOf(jdFromMs(Date.now()), st.site);
+  st.grs = store.get('grs', null) || manifest.grs;
+  $('lat').value = st.site.lat.toFixed(1); $('lon').value = st.site.lon.toFixed(1); $('alim').value = limits().alt;
+  $('axisO').dataset.base = $('axisO').textContent; setTz(st.tz); setZoom(st.zoom); ori(st.sky); $('names').setAttribute('aria-pressed', st.names); $('orbits').setAttribute('aria-pressed', st.orbits);
+  planets(); credits(); grsNote();
+  if (st.tab === 'm') showTab(true);
+  const ys = manifest.packs.map(s => +s.split('-').pop());
+  $('span').textContent = `Data ${Math.min(...ys)}–${Math.max(...ys)}`;
+  cal.min = [Math.min(...ys), 1, 1]; cal.max = [Math.max(...ys), 12, 30];
+  $('built').textContent = `built ${manifest.built.slice(0, 10)}`;
+  await full(); moonTabs(); urlState();
+  const ro = new ResizeObserver(() => schedule()); ro.observe(skyEl); ro.observe(cv.parentElement);
+}
+start().catch(e => { $('vh').textContent = 'Could not load the ephemerides'; $('vw').textContent = String(e); });
+
+// two-way toggles: a thumb slides under the chosen side (CSS .seg::before reads --x / --w)
+for (const seg of document.querySelectorAll('.seg')) {
+  const place = () => {
+    const b = seg.querySelector('button[aria-pressed=true]');
+    if (!b) return;
+    seg.style.setProperty('--x', b.offsetLeft + 'px'); seg.style.setProperty('--w', b.offsetWidth + 'px');
+    seg.classList.add('ready');
+  };
+  new MutationObserver(place).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
+  new ResizeObserver(place).observe(seg);
+  place();
+}
+
+// settings menu (times, disc orientation, zoom, names, orbits, night vision)
+function setOpen(open) { $('setmenu').hidden = !open; $('setbtn').setAttribute('aria-expanded', open); }
+$('setbtn').onclick = e => { e.stopPropagation(); setOpen($('setmenu').hidden); };
+$('setmenu').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => { if (!$('setmenu').hidden) setOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setmenu').hidden) { setOpen(false); $('setbtn').focus(); } });
+for (const b of document.querySelectorAll('#mtabs button')) b.onclick = () => setMt(b.dataset.mt);
+MQ.addEventListener('change', placePanels);
+placePanels();
