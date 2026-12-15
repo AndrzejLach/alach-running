@@ -3,7 +3,7 @@
 import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
-} from './ephem.js';
+} from './ephem.js?v=d117e86358';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -592,7 +592,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=d117e86358';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
