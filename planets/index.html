@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AlachPlanets</title>
-<meta name="description" content="When can you image Jupiter, Saturn and the other planets tonight from where you are: observable window, best moment, moon transits and shadows, Great Red Spot times, central meridians. Free, runs in your browser.">
+<title>AlachPlanets: when to image Jupiter, Saturn and Mars tonight</title>
+<meta name="description" content="When to image Jupiter, Saturn, Mars and every planet from your site: observable window, best moment, moon and shadow transits, GRS times. Free, offline.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%238ED6FF%22/%3E%3C/svg%3E">
 <link rel="canonical" href="https://www.alach.pl/planets/">
 <meta name="theme-color" content="#121518">
@@ -17,6 +17,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AlachPlanets: can you image the planets tonight?">
+<meta name="twitter:description" content="Observable window, best moment, moon transits and shadows and Great Red Spot times for every planet, from where you are.">
+<meta name="twitter:image" content="https://www.alach.pl/planets/og.jpg">
+<meta name="author" content="Andrzej Lach">
+<meta property="og:locale" content="en_GB">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="css/tonight.css">
 </head>
@@ -25,7 +30,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nvred" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.16 0.54 0.05 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></svg>
 <div class="loadbar" aria-hidden="true"></div>
 <section class="stage" aria-label="Night planner">
-  <canvas id="disc" aria-label="The planet at the chosen moment"></canvas>
+  <canvas id="disc" role="img" aria-label="The planet at the chosen moment"></canvas>
   <div class="spin" id="spin" role="status" aria-label="Loading"></div>
 
   <div class="top">
@@ -35,29 +40,37 @@
     <div class="discctl">
       <button id="setbtn" class="gear" aria-haspopup="true" aria-expanded="false" aria-controls="setmenu" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Settings</span></button>
       <div class="setmenu glass" id="setmenu" role="group" aria-label="Settings" hidden>
-        <div class="setrow"><span>Times</span><span class="seg" role="group" aria-label="Times in"><button id="tzUT" aria-pressed="false" title="Times in Universal Time">UT</button><button id="tzLocal" aria-pressed="true" title="Times in this device's time zone">Local</button></span></div>
+        <div class="setgrp">View</div>
+        <div class="setrow"><span>Times</span><span class="seg" role="group" aria-label="Times in"><button id="tzUT" aria-pressed="false" title="Times in Universal Time">UT</button><button id="tzLocal" aria-pressed="true" title="Times in the site's time zone">Local</button></span></div>
         <div class="setrow"><span>Disc</span><span class="seg" role="group" aria-label="Disc orientation"><button id="oAxis" aria-pressed="false" title="The planet's north pole up">Axis up</button><button id="oSky" aria-pressed="true" title="Celestial north up, east left">Sky</button></span></div>
         <div class="setrow"><span>Zoom <small id="zpct"></small></span><span class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></div>
-        <div class="setsep"></div>
-        <div class="setrow"><span>Names</span><button id="names" class="sw" role="switch" aria-pressed="true" aria-label="Names"></button></div>
-        <div class="setrow"><span>Moon orbits</span><button id="orbits" class="sw" role="switch" aria-pressed="true" aria-label="Moon orbits"></button></div>
         <div class="setrow"><span>Night vision</span><button id="nvbtn" class="sw" role="switch" aria-pressed="false" aria-label="Night vision"></button></div>
+        <div class="setsep"></div>
+        <div class="setgrp">On the disc</div>
+        <div class="setrow"><span>Names</span><button id="names" class="sw" role="switch" aria-pressed="true" aria-label="Names"></button></div>
+        <div class="setrow"><span>Axis</span><button id="axis" class="sw" role="switch" aria-pressed="true" aria-label="Rotation axis"></button></div>
+        <div class="setrow"><span>Grid</span><button id="grid" class="sw" role="switch" aria-pressed="true" aria-label="Latitude and longitude grid"></button></div>
+        <div class="setrow"><span>Moon orbits</span><button id="orbits" class="sw" role="switch" aria-pressed="true" aria-label="Moon orbits"></button></div>
       </div>
     </div>
   </div>
 
   <div class="row2">
     <section class="verdict glass" id="vbox">
-      <div class="night"><button id="prev" aria-label="Previous night">‹</button><span class="pick"><button id="nightlbl" class="lbl" title="Pick a night" aria-haspopup="dialog" aria-expanded="false"></button><div class="cal" id="cal" role="dialog" aria-label="Pick a night" hidden></div></span><button id="next" aria-label="Next night">›</button><button id="tonight" class="small">Tonight</button></div>
+      <div class="night"><button id="prev" aria-label="Previous night">‹</button><span class="pick"><button id="nightlbl" class="lbl" title="Pick a night" aria-haspopup="dialog" aria-expanded="false"></button><div class="cal" id="cal" role="dialog" aria-label="Pick a night" hidden></div></span><button id="next" aria-label="Next night">›</button><button id="tonight" class="small">Tonight</button><button id="planbtn" class="small" aria-haspopup="dialog" title="The coming nights of this planet, and every planet on this night">Plan</button></div>
       <h1 id="vh">Loading…</h1>
+      <p id="vc" class="ctx"></p>
       <p id="vw"></p>
       <p id="vb"></p>
       <dl class="facts" id="facts"></dl>
-      <div class="site">
+      <div class="siteline"><span id="sitetxt"></span><button id="siteedit" class="linkbtn" aria-expanded="false" aria-controls="siteform">Edit</button></div>
+      <div class="site" id="siteform">
         <label for="lat">Site</label>
         <span class="unit" data-u="°N"><input id="lat" inputmode="decimal" aria-label="Latitude, degrees north"></span>
         <span class="unit" data-u="°E"><input id="lon" inputmode="decimal" aria-label="Longitude, degrees east"></span>
         <button id="geo">Use my location</button>
+        <label for="zone" class="zonel">Time zone <select id="zone" aria-label="The site's time zone"></select></label>
+        <span class="note zonehint" id="zonehint" hidden>This zone looks far from the site's longitude: check it.</span>
         <label for="alim" class="alim" title="The lowest altitude you image at: hours below it are not counted as observable">Limit <span class="unit" data-u="°"><input id="alim" inputmode="numeric" aria-label="Altitude limit, degrees"></span></label>
       </div>
       <div class="note" id="geonote">Your location stays in this browser: the page has no server.</div>
@@ -71,11 +84,12 @@
       <div id="paneE" role="tabpanel" aria-labelledby="tabE">
         <div class="note" id="evnote">Tonight · centre on the limb, like IMCCE · click one to go there</div>
         <ul class="events" id="ev"></ul>
-        <div class="grs" id="grsrow"><label for="grs">GRS longitude</label><span class="unit" data-u="° II"><input id="grs" inputmode="decimal" aria-label="GRS longitude, System II degrees"></span><span id="grssrc"></span></div>
+        <div class="grs" id="grsrow"><span id="grstxt"></span><button id="grsedit" class="linkbtn" aria-expanded="false" aria-controls="grsform">Edit</button><span class="grsform" id="grsform"><label for="grs">GRS longitude</label><span class="unit" data-u="° II"><input id="grs" inputmode="decimal" aria-label="GRS longitude, System II degrees"></span></span></div>
       </div>
       <div id="paneM" role="tabpanel" aria-labelledby="tabM" hidden>
         <h3 id="mh"></h3>
         <div class="sub" id="ms"></div>
+        <button class="linkbtn mshare" id="share" title="A link that opens this planet at this moment">Copy link</button>
         <dl class="kv" id="mkv"></dl>
         <div class="grp">Next</div>
         <dl class="kv" id="mnext"></dl>
@@ -89,12 +103,14 @@
   <div class="mscrim" id="mscrim" hidden></div>
   <section class="glass sky">
     <div class="tabs mtabs" role="tablist" id="mtabs" aria-label="Tonight"><button role="tab" data-mt="night">Night</button><button role="tab" data-mt="events">Events<span class="cnt" data-evcnt hidden></span></button><button role="tab" data-mt="alt">Altitude</button><button role="tab" data-mt="moons">Moons</button><button role="tab" data-mt="moment">Moment</button><button class="mclose" id="mclose" aria-label="Close" title="Close">✕</button></div>
+    <div class="skybody" id="skybody">
     <div class="skyh"><h2>Tonight's sky</h2>
       <div class="tabs stabs" role="tablist"><button role="tab" id="tabA" aria-selected="true">Altitude</button><button role="tab" id="tabO" aria-selected="false">Moons</button></div>
       <span class="note" id="skynote">drag anywhere to set the moment · ← → keys</span></div>
     <svg id="sky" tabindex="0" role="slider" aria-label="Moment in the night" aria-valuetext=""></svg>
     <div class="legend" id="legA"><span><i style="background:#e7eaec"></i>observable</span><span><i style="background:#E2B65C;height:3px"></i>altitude limit</span><span><i style="background:var(--acc)"></i>moment (drag)</span><span><i style="background:linear-gradient(90deg,#3b4652,#1c1f23)"></i>day → twilights → night</span><span class="grow"></span><span id="axisA"></span></div>
-    <div class="legend" id="legO" hidden><span class="mleg" id="mleg"></span><span id="behindlbl">dashed = behind the planet</span><span id="shlbl"><i style="background:#0b0d0f;border:1px solid #3a434b"></i>shadow transit</span><span id="grslbl"><b style="color:#c46a4a">◆</b> GRS on the CM</span><span class="grow"></span><span id="axisO">East up, west down, as on the sky</span></div>
+    <div class="legend" id="legO" hidden><span class="mhelp" title="Each line is a moon's distance east or west of the planet's centre, in planet radii, through the night. The grey band is the planet (Saturn: and its rings, fainter); where a line crosses it the moon transits or hides.">lines = east–west distance in planet radii</span><span class="mleg" id="mleg"></span><span id="behindlbl">dashed = behind the planet</span><span id="shlbl"><i style="background:#0b0d0f;border:1px solid #3a434b"></i>shadow transit</span><span id="grslbl"><b style="color:#c46a4a">◆</b> GRS on the CM</span><span class="grow"></span><span id="axisO">East up, west down, as on the sky</span></div>
+    </div>
   </section>
 </section>
 
@@ -110,10 +126,22 @@
   <a href="https://alach.pl/astrosoft">AlachAstroSoft</a> (checked against JPL Horizons: central meridians within 0.1°,
   P, De, Ds within 0.01°, moon offsets within 0.1″) and stored as compact tables; your browser adds your site.</p>
   <p>Altitudes are without refraction; times are the centre of a moon or shadow on the limb, as IMCCE gives them.
-  Your location never leaves this browser: the page has no server.</p>
+  Your location never leaves this browser: the page has no server. After one visit the page and the nights you
+  opened work offline, at the telescope.</p>
+  <p>The Moon uses the low-precision formulae of the Astronomical Almanac (within 0.3°).</p>
+  <p>The constellation follows the IAU boundaries (Roman 1987, as in <a href="https://rhodesmill.org/skyfield/" target="_blank" rel="noopener">Skyfield</a>);
+  brightness is the visual magnitude from Mallama &amp; Hilton (2018), Mars without its rotation and season terms.</p>
   <p>The stars behind the planet are the real sky around it at the moment (the 5,000 brightest stars of the
   Yale Bright Star Catalogue via <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a>,
   <a href="licenses/d3-celestial-BSD-3-Clause.txt">BSD-3-Clause</a>), at the planet's own scale: north up and east left, turned with the planet in "Axis up". Zoom out (up to 90° across) to see the planet among them; the brightest stars are named.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="dlgPlan" class="plan" aria-labelledby="hPlan">
+  <h2 id="hPlan" tabindex="-1" autofocus>Plan ahead</h2>
+  <form method="dialog" class="dlgx"><button aria-label="Close" title="Close">✕</button></form>
+  <div class="tabs" role="tablist"><button role="tab" id="plS" aria-selected="true">Coming nights</button><button role="tab" id="plP" aria-selected="false">All planets</button></div>
+  <p class="note" id="plnote"></p>
+  <div class="pltable" id="pltable"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="dlgMap" aria-labelledby="hMap">
@@ -121,7 +149,7 @@
   <div id="mapcredit"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
-<script src="js/stars.js"></script>
+<script src="js/constellations.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

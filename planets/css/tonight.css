@@ -356,10 +356,10 @@ button:not(.sw):not(.lbl){border-radius:4px}
   .mtabs{display:flex;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
   .mtabs button{flex:1 0 auto}
   .skyh h2,.skyh .stabs{display:none}
-  .sky>.verdict,.sky>.moment{display:none;background:none;border:0;padding:4px 0 0;width:auto;max-width:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+  .skybody>.verdict,.skybody>.moment{display:none;background:none;border:0;padding:4px 0 0;width:auto;max-width:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
   .sky .moment .tabs{display:none}
-  body[data-mt=night] .sky>.verdict{display:block}
-  body[data-mt=events] .sky>.moment,body[data-mt=moment] .sky>.moment{display:block}
+  body[data-mt=night] .skybody>.verdict{display:block}
+  body[data-mt=events] .skybody>.moment,body[data-mt=moment] .skybody>.moment{display:block}
   body[data-mt=events] .events{max-height:none}
   body:not([data-mt=alt]):not([data-mt=moons]) #sky,
   body:not([data-mt=alt]):not([data-mt=moons]) .sky .legend,
@@ -429,3 +429,155 @@ div.brand b{color:var(--acc);font-weight:700}
 /* observable events tonight, as a small badge on the Events tab */
 .tabs .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-left:6px;padding:0 5px;border-radius:999px;background:rgba(111,211,154,.18);color:var(--good);font-size:11px;font-weight:600;line-height:1;vertical-align:1px}
 .tabs .cnt[hidden]{display:none}
+/* --- polish (owner, 2026-12-15) --- */
+/* planet buttons: square like Settings, a dot in the planet's colour; the chosen one lit in that colour */
+.top .chips button{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 10px}
+.top .chips .pdot{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none;opacity:.8}
+.top .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--pc) 22%,#171b1f);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 60%,transparent)}
+.top .chips button[aria-pressed=true] .pdot{opacity:1;box-shadow:0 0 8px var(--pc)}
+.top .chips button[aria-pressed=true]:hover{background:color-mix(in srgb,var(--pc) 28%,#171b1f)}
+/* map credit behind a small (i): only the orientation shows under the planet */
+.credit .ori{display:inline-block}
+.credit .cinfo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;min-height:0;margin-left:8px;padding:0;border-radius:50%;border:1px solid rgba(147,160,168,.45);background:none;color:rgba(147,160,168,.9);font:italic 600 10.5px/1 Geist,system-ui,sans-serif;vertical-align:1px;cursor:pointer}
+.credit .cinfo:hover,.credit .cinfo[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+.credit .cmap{display:none}
+.credit.open .cmap{display:block;margin-top:4px}
+/* fixed-width digits wherever times and numbers line up */
+.events,.facts,.verdict,.moment,#sky,.night .lbl{font-variant-numeric:tabular-nums}
+/* event status: a coloured dot after the time; the words stay for screen readers */
+.events .ok,.events .ko,.events .part{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.events li{position:relative}
+.events li .t::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:9px;vertical-align:1px;background:#4a545c}
+.events li.s-ok .t::after{background:var(--good);box-shadow:0 0 6px rgba(111,211,154,.6)}
+.events li.s-part .t::after{background:var(--warn)}
+/* night summary: more air between the headline, the facts and the site */
+.verdict .night{margin-bottom:10px}
+.verdict p{margin-top:6px}
+.facts{margin-top:18px;row-gap:10px}
+.site{margin-top:16px}
+/* --- polish, round 2 (owner, 2026-12-15) --- */
+/* context line under the headline: constellation, magnitude, size */
+.verdict .ctx{margin:6px 0 0;font-size:14px;color:#c7cdd1}
+/* the site as one quiet line; Edit opens the inputs */
+.siteline{display:flex;gap:10px;align-items:baseline;margin-top:16px;font-size:13px;color:var(--muted)}
+.linkbtn{background:none!important;border:0!important;padding:0!important;min-height:0!important;color:var(--acc)!important;font-size:13px!important;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#vbox:not(.editsite) #siteform,#vbox:not(.editsite) #geonote{display:none}
+#vbox.editsite .site{margin-top:8px}
+/* events outside the window: one folded line */
+.events li.outhdr{display:block;cursor:default;background:none!important;padding:8px 0 4px;margin:4px 0 0;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0}
+.events li.outhdr button{all:unset;cursor:pointer;font-size:12.5px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.events li.outhdr button:hover{color:var(--ink)}
+.events li.outhdr button:focus-visible{outline:2px solid var(--sel);outline-offset:2px;border-radius:3px}
+/* one sliding accent bar under the selected tab */
+.tabs.slide{position:relative}
+.tabs.slide button::after{display:none}
+.tabs .tabbar{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1),opacity .2s ease}
+@media (prefers-reduced-motion:reduce){.tabs .tabbar{transition:none}}
+/* phones: a sheet takes at most 60 % of the screen and scrolls inside, so the planet stays a disc above it */
+@media (max-width:1023px){.stage>.sky{max-height:60vh;max-height:60dvh}}
+/* planet switch: the old disc fades out over the new one */
+canvas.discghost{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;animation:discOut .45s ease forwards}
+@keyframes discOut{from{opacity:1}to{opacity:0}}
+/* GRS longitude as one quiet line; Edit opens the input */
+.grs{gap:10px;align-items:baseline}
+#grsrow:not(.editing) .grsform{display:none}
+.grsform{display:flex;gap:6px;align-items:center;flex-basis:100%}
+/* pinch over the planet zooms the disc, not the page */
+.stage>.space,#disc{touch-action:pan-y}
+/* the bottom panel as visible glass: the planet shows through, blurred, with a light top edge */
+.stage>.sky{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 40px),rgba(16,19,22,.58);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border-top:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+@media (max-width:1023px){
+  .stage>.sky{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 48px),rgba(16,19,22,.7);box-shadow:0 -8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+  .mtabs{background:none}
+}
+/* the "no events" line: plain text aligned with the note above, not an event row */
+.events li.none{padding:2px 0 0;margin:0;background:none!important;border:0}
+.events li.none::after{content:none}
+/* an event opened to its start, middle and end */
+.events li.exp .what::after{content:"▾";margin-left:6px;font-size:10px;color:var(--muted);opacity:.7}
+.events li.exp.open .what::after{content:"▴"}
+.evx{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 2px}
+.evx button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.22);font-variant-numeric:tabular-nums}
+.evx button:hover{background:rgba(0,0,0,.34)}
+.evx button:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.evx b{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.evx span{font-size:14px;color:var(--ink)}
+.evx small{font-size:11.5px;color:var(--muted)}
+.evx button.pt-no span{color:#9aa5ad}
+/* the open/close chevron at the row's right edge, level with the times */
+.events li.exp{padding-right:28px}
+.events li.exp .what::after{content:"";position:absolute;right:11px;top:13px;margin:0;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);opacity:.8;transition:transform .2s ease}
+.events li.exp.open .what::after{content:"";transform:translateY(4px) rotate(-135deg)}
+.events li.exp:hover .what::after{border-color:var(--ink)}
+/* the tile of the moment shown: accent outline (not the focus ring, which only keyboard use shows) */
+.evx button.cur{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.evx button:focus:not(:focus-visible){outline:none}
+/* phone tabs: all five fit the width, nothing scrolls sideways; a tap leaves no focus box (keyboard still shows it) */
+@media (max-width:1023px){
+  .mtabs{overflow:visible;gap:0;justify-content:space-between}
+  .mtabs button:not(.mclose){flex:0 1 auto;min-width:0;padding-left:0;padding-right:0;white-space:nowrap}
+  /* the close button centred on the tab words (they carry 7 px of underline room below) and at the sheet's edge */
+  .mtabs .mclose{width:30px;min-height:30px;margin:0 -4px 7px 6px}
+  .mtabs button:focus:not(:focus-visible){outline:none;box-shadow:none}
+}
+@media (max-width:360px){.mtabs button:not(.mclose){font-size:13px}}
+/* the sky panel's content in one box: on desktop it is not a box at all; on phones the sheet keeps its tab bar
+   fixed and only this part scrolls (one scrollbar, below the tabs); the page under an open sheet does not scroll */
+.skybody{display:contents}
+@media (max-width:1023px){
+  .stage>.sky{display:flex;flex-direction:column;overflow:hidden}
+  .stage>.sky>.mtabs{flex:none;position:relative}
+  .skybody{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 calc(-1 * max(16px, 2.4vw));padding:0 max(16px, 2.4vw);scrollbar-width:thin}
+  body[data-mt]:not([data-mt=""]){overflow:hidden}
+}
+/* the site's time zone */
+.zonel{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.zonel select{max-width:190px;min-height:32px;font:inherit;font-size:13px;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.zonehint{flex-basis:100%;color:var(--warn)!important;margin:0}
+#vb .linkbtn{font-size:inherit!important;color:var(--ink)!important;text-decoration-color:rgba(231,234,236,.35)}
+.mshare{display:inline-block;margin:2px 0 10px}
+#grstxt.old{color:var(--warn)}
+/* Settings in two groups */
+.setgrp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.legend .mhelp{color:var(--muted);cursor:help;text-decoration:underline dotted rgba(147,160,168,.5);text-underline-offset:3px}
+/* Plan ahead: coming nights of the planet, or every planet on the night */
+dialog.plan{max-width:min(760px,calc(100vw - 24px));width:760px}
+dialog.plan .tabs{margin:0 0 8px}
+.pltable{max-height:min(60vh,520px);overflow-y:auto;margin:0 -8px;scrollbar-width:thin}
+.plrow{display:grid;grid-template-columns:118px 1fr 98px 96px 112px auto;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 8px;color:var(--ink);font:inherit;font-size:13.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.plrow:hover{background:rgba(255,255,255,.05)}
+.plrow.none{color:var(--muted)}
+.plh{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.plbar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.plbar i{display:block;height:100%;background:var(--good);border-radius:3px}
+.plw,.plb,.ple{color:var(--muted);white-space:nowrap}
+.ple b{color:var(--ink);font-weight:500}
+.plrow .pdot{width:8px;height:8px;border-radius:50%;background:var(--pc);display:inline-block}
+@media (max-width:640px){
+  .plrow{grid-template-columns:96px 1fr 76px;row-gap:2px}
+  .plw{grid-column:1}.plb{grid-column:2 / 4}.ple{grid-column:1 / 4;font-size:12px}
+}
+.plv{white-space:nowrap}
+dialog h2:focus{outline:none}
+/* add to calendar */
+.evics{display:block;margin:8px 0 2px}
+/* Plan ahead columns: fixed widths so every row lines up, numbers right-aligned, one header row */
+.pltable .plrow{grid-template-columns:118px minmax(60px,1fr) 92px 104px 92px 56px}
+.pltable.evc .plrow{grid-template-columns:118px minmax(60px,1fr) 92px 104px 92px 56px 56px}
+.plv,.ple,.plx{text-align:right}
+.plw,.plb{white-space:nowrap}
+.plx{color:var(--muted);white-space:nowrap}
+.plx b{color:var(--ink);font-weight:500}
+.plrow.plhead{cursor:default;padding-top:2px;padding-bottom:4px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--panel);z-index:1}
+.plrow.plhead:hover{background:var(--panel)}
+@media (max-width:640px){
+  .pltable .plrow,.pltable.evc .plrow{grid-template-columns:96px 1fr 76px}
+  .plw{grid-column:1}.plb{grid-column:2}.ple{grid-column:3}.plx{grid-column:1 / 4;text-align:left;font-size:12px}
+  .plrow.plhead{display:none}
+}
+/* close ✕ in a dialog's top-right corner */
+dialog form.dlgx{position:absolute;top:12px;right:12px;margin:0}
+dialog form.dlgx button{width:32px;height:32px;min-height:0;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+dialog form.dlgx button:hover{background:rgba(255,255,255,.12)}
