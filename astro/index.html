@@ -16459,6 +16459,7 @@ function openLB(i,keepMode){
   if(altTxt) rows.push(['Altitude',altTxt]);
   if(it.ra!=null) tech.push(['RA',fmtRA(it.ra)],['Dec',fmtDec(it.dec)]);
   if(it.moonIllum!=null&&it.cat!=='moon'&&it.cat!=='sun') rows.push(['Moon',`${it.moonIllum}% lit`]);
+  { const pl=planetsLink(it); if(pl) rows.push(['AlachPlanets',`<a href="${pl}" target="_blank" rel="noopener">See ${it.target} at this moment ↗</a>`]); }
   const d=it.det||{};
   if(d.camera) tech.push(['Camera',d.camera]);
   if(d.focal) tech.push(['Focal length',`${d.focal} mm`]);
@@ -16601,6 +16602,14 @@ function projLL(lon,lat,cut){
 function proj(ra,dec){ const [lo,la]=toFrame(ra,dec); return projLL(lo,la,-0.35); }
 function projRaw(ra,dec){ const [lo,la]=toFrame(ra,dec); return projLL(lo,la,-0.995); }
 let SITE={lat:54.5614,lon:18.5448,name:'Gdynia'};
+/* AlachPlanets (/planets/) at the photo's moment: planet, night (local noon to noon at the photo's site) and the UT time */
+const PLANETS_IN=['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'];
+function planetsLink(it){
+  if(it.cat!=='planets'||!PLANETS_IN.includes(it.target)) return null;
+  const o=obsTime(it), ms=Date.parse(o.iso.slice(0,16)+':00Z'); if(isNaN(ms)) return null;
+  const lon=it.site?it.site[1]:SITE.lon, n=new Date(ms+lon/15*3600000-12*3600000).toISOString().slice(0,10);
+  return `/planets/?p=${it.target.toLowerCase()}&n=${n}`+(it.ts?`&t=${o.iso.slice(0,16)}Z`:'');
+}
 function useSite(it){ if(it.site) SITE={lat:it.site[0],lon:it.site[1],name:it.site[2]}; }
 function obsTime(it){ if(it.ts) return {iso:it.ts,approx:!!it.tsApprox};
   const hh=it.cat==='sun'?'11:00':it.cat==='deep'?'21:00':'20:00'; return {iso:it.date+'T'+hh,approx:true}; }
