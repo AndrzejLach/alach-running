@@ -92,6 +92,7 @@ footer{position:relative;z-index:1;width:100%;max-width:1040px;margin:0 auto;dis
   font-size:12px;color:var(--muted);padding:24px max(28px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
 #cap{color:var(--muted);text-decoration:none;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .8s,color .2s}
 .soft{color:var(--muted);text-decoration:none;margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.14);transition:color .2s}.soft:hover{color:var(--ink)}
+.soft b{font-weight:600}.acc-soft{color:#FF7A59}.acc-planets{color:#8ED6FF}
 #cap.on{opacity:1}#cap:hover{color:var(--ink)}
 #cap b{font-weight:600;color:var(--ink)}
 #cap .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
@@ -178,7 +179,7 @@ header>div:has(#ct){min-width:0}
     </a>
   </nav>
 </main>
-<footer><span>© <span id="y"></span> Andrzej Lach<a class="soft" href="/astrosoft/">AlachAstroSoft · planetary imaging app for Mac</a><a class="soft" href="/planets/">AlachPlanets · when to image the planets tonight</a></span><a id="cap" href="/astro/"><span class="dot"></span><span><b></b> <span class="dt"></span></span></a></footer>
+<footer><span>© <span id="y"></span> Andrzej Lach<a class="soft" href="/astrosoft/">Alach<b class="acc-soft">AstroSoft</b> · planetary imaging app for Mac</a><a class="soft" href="/planets/">Alach<b class="acc-planets">Planets</b> · planets tonight</a></span><a id="cap" href="/astro/"><span class="dot"></span><span><b></b> <span class="dt"></span></span></a></footer>
 <div id="prog"><i></i></div>
 <script>
 document.getElementById('y').textContent=new Date().getFullYear();
