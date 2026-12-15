@@ -286,6 +286,16 @@ body.sky-mode #viewChips,body.sky-mode .gsep{display:none}
 .lb .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 24px 24px max(24px,env(safe-area-inset-left,0px));min-width:0;min-height:0;overflow:hidden}
 .lb aside{background:var(--panel);border-left:1px solid var(--line);padding:22px 20px;padding-right:max(20px,env(safe-area-inset-right,0px));overflow:auto;display:flex;flex-direction:column;gap:14px}
 .lb h3{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1;letter-spacing:.01em;margin:0;text-wrap:balance}
+.plk{display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent);transition:background .15s,border-color .15s}
+.plk:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
+.plk:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.plk[hidden]{display:none}
+.plk i{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8 0,var(--pc) 45%,#0008 100%);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 22%,transparent)}
+.plk span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.plk b{font-size:14px;font-weight:600}
+.plk small{font-size:12px;color:var(--muted)}
+.plk em{font-style:normal;color:var(--accent);font-size:16px}
 .lb dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0;font-size:14px}
 .lb dt,.lb dd{border-top:1px solid var(--line);padding:6px 0}
 .lb dt{font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding-right:14px;padding-top:8px}
@@ -663,6 +673,7 @@ body.sky-mode .skybrand{display:flex;align-items:center;gap:10px;order:0;flex:no
     <div class="row" id="lbTools"></div>
     <p class="exlab" id="lbExLab" hidden></p><div class="exs" id="lbEx" hidden></div>
     <dl id="lbMeta"></dl>
+    <a id="lbPl" class="plk" target="_blank" rel="noopener" hidden></a>
       <details class="tech" id="lbTech"><summary>Technical details</summary><dl id="lbTechDl"></dl></details>
     <div class="mini"><div class="minibox"><canvas id="lbMini" width="260" height="260" aria-label="Where the object stood in the sky"></canvas><button type="button" class="minisave" id="lbMiniSave" title="Save or copy" aria-label="Save the map or copy the details" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button><div class="minimenu" id="lbMiniMenu" role="menu" hidden><button type="button" role="menuitem" data-act="png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4.5"/></svg>Save map<small>PNG 260×260</small></button><button type="button" role="menuitem" data-act="txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12h5M9.5 15.5h5"/></svg>Save details<small>.txt</small></button><button type="button" role="menuitem" data-act="html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg>Copy HTML<small>formatted</small></button><button type="button" role="menuitem" data-act="bb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v14h3M16 5h3v14h-3"/></svg>Copy BBCode<small>forums</small></button></div></div><p id="lbMiniCap"></p></div>
     <div class="row skyrow"><button class="btn" id="lbSky">Show on sky map</button></div>
@@ -16433,9 +16444,14 @@ let cur=-1, mode='still';
 let cmpI=-1, zoom=false, exI=-1, lbInfo=null;
 function loadInto(img,src,onDone){ const tok=(img._tok=(img._tok||0)+1); img.classList.add('loading'); img.removeAttribute('src');
   const done=()=>{ if(tok!==img._tok) return; img.classList.remove('loading'); onDone&&onDone(); }; img.onload=done; img.onerror=done; img.src=src; if(img.complete&&img.naturalWidth) done(); }
+let lbPrev=null;   /* the address before the viewer opened, restored when it closes */
+function lbAddr(it){ const h=location.hash.slice(1); if(!/^photo\//.test(decodeURIComponent(h))&&lbPrev===null) lbPrev=h;
+  setHash('photo/'+encodeURIComponent(it.id)); }
+function lbAddrBack(){ if(lbPrev===null) return; const h=lbPrev; lbPrev=null;
+  try{ history.replaceState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){} }
 function openLB(i,keepMode){
   if(cur!==i){cmpI=-1;zoom=false;exI=-1;}
-  cur=i; const it=ITEMS[i]; if(!keepMode) mode='still';
+  cur=i; const it=ITEMS[i]; if(!keepMode) mode='still'; lbAddr(it);
   const md=exI>=0&&it.ex&&it.ex[exI]?it.ex[exI]:it;
   const img=$('#lbImg'), src=mode==='anim'&&md.anim?md.anim:mode==='lab'&&md.lab?md.lab:md.img;
   $('#lbSpin').hidden=false; let pending=1+(cmpI>=0?1:0); const fin=()=>{ if(--pending<=0) $('#lbSpin').hidden=true; };
@@ -16459,7 +16475,6 @@ function openLB(i,keepMode){
   if(altTxt) rows.push(['Altitude',altTxt]);
   if(it.ra!=null) tech.push(['RA',fmtRA(it.ra)],['Dec',fmtDec(it.dec)]);
   if(it.moonIllum!=null&&it.cat!=='moon'&&it.cat!=='sun') rows.push(['Moon',`${it.moonIllum}% lit`]);
-  { const pl=planetsLink(it); if(pl) rows.push(['AlachPlanets',`<a href="${pl}" target="_blank" rel="noopener">See ${it.target} at this moment ↗</a>`]); }
   const d=it.det||{};
   if(d.camera) tech.push(['Camera',d.camera]);
   if(d.focal) tech.push(['Focal length',`${d.focal} mm`]);
@@ -16476,6 +16491,8 @@ function openLB(i,keepMode){
   if(exl.length){ $('#lbExLab').textContent=`${exl.length+1} photos from this night`; $('#lbEx').innerHTML=[it,...exl].map((m,k)=>`<button type="button" data-x="${k-1}" aria-pressed="${k-1===exI}" aria-label="Photo ${k+1} of ${exl.length+1}"><img src="${m.th}" alt="" loading="lazy">${m.anim?'<i>Anim</i>':''}</button>`).join(''); }
   lbInfo={i:cur,rows,tech};
   $('#lbMeta').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  { const pl=planetsLink(it), a=$('#lbPl'); a.hidden=!pl;
+    if(pl){ a.href=pl; a.innerHTML=`<i aria-hidden="true" style="--pc:${colorOf(it)}"></i><span><b>${it.target} at this moment</b><small>Disc, moons and shadows · ${it.ts?locT(it.ts):'that night'} · AlachPlanets</small></span><em aria-hidden="true">↗</em>`; } }
   $('#lbTechDl').innerHTML=tech.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join(''); $('#lbTech').hidden=!tech.length;
   $('#lbSky').hidden=it.ra==null;
   drawMini(it);
@@ -16512,13 +16529,13 @@ function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that
   if(out) return;
   $('#lbMiniCap').textContent=`${it.target} at ${al.toFixed(0)}° altitude, ${azName(az)} · ${SITE.name}, ${it.tsApprox?'~':''}${locT(it.ts)}`;
 }
-function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cur; cmpI=-1;zoom=false;exI=-1;
+function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cur; cmpI=-1;zoom=false;exI=-1; lbAddrBack();
   if(was&&zOnMap(i)){ lbZoomOut(i); return; }   /* closing over the sky map: the map pulls out from the object */
   lb.hidden=true;document.body.style.overflow=''; }
 function stepLB(d){const v=visible();if(!v.length)return;let k=v.findIndex(x=>x.i===cur);k=(k+d+v.length)%v.length;openLB(v[k].i);}
 $('#lbClose').onclick=closeLB; $('#lbPrev').onclick=()=>stepLB(-1); $('#lbNext').onclick=()=>stepLB(1);
 $('#lbModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=mode===b.dataset.m?'still':b.dataset.m;openLB(cur,true);}});
-$('#lbSky').onclick=()=>{ const i=cur; cmpI=-1;zoom=false;exI=-1; $('#lb').style.pointerEvents='none';
+$('#lbSky').onclick=()=>{ const i=cur; cmpI=-1;zoom=false;exI=-1; $('#lb').style.pointerEvents='none'; lbPrev=null;
   location.hash='sky'; setView('sky');   /* the map is set on the object under the viewer, then pulls out from it */
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ selectItem(i,HOME.scale*1.1,0); requestAnimationFrame(()=>requestAnimationFrame(()=>lbZoomOut(i))); })); };
 
@@ -16965,7 +16982,9 @@ function setView(v){
   if(v==='sky') requestAnimationFrame(resize);
 }
 function route(){ const raw=location.hash.slice(1), qi=raw.indexOf('?');
-  const h=decodeURIComponent(qi<0?raw:raw.slice(0,qi)), qs=qi<0?'':raw.slice(qi+1); const m=h.match(/^sky\/(.+)$/);
+  const h=decodeURIComponent(qi<0?raw:raw.slice(0,qi)), qs=qi<0?'':raw.slice(qi+1); const m=h.match(/^sky\/(.+)$/), ph=h.match(/^photo\/(.+)$/);
+  if(ph){ const i=ITEMS.findIndex(x=>x.id===ph[1]); if(qs) applyQS(qs);
+    if(i>=0){ if(!route.ready) setView('gallery'); if($('#lb').hidden||cur!==i){ if(lbPrev===null){ const q=filterQS(); lbPrev=q?'gallery?'+q:''; } openLB(i); } return; } }
   setView(h==='sky'||m?'sky':'gallery');
   if(qs){ applyQS(qs); if(route.ready) refresh(); } else if(route.ready) syncHash();
   if(m){ const i=ITEMS.findIndex(x=>x.id===m[1]&&x.ra!=null); if(i>=0&&view.hl!==i) requestAnimationFrame(()=>requestAnimationFrame(()=>selectItem(i,HOME.scale*1.1))); } }
@@ -16979,7 +16998,8 @@ function filterQS(){ const q=new URLSearchParams();
 function hashPath(){ const raw=location.hash.slice(1), p=decodeURIComponent(raw.split('?')[0]);
   return state.view==='sky'?(p.startsWith('sky')?p:'sky'):''; }
 function viewHash(){ const p=hashPath(), q=filterQS(); return q?(p||'gallery')+'?'+q:p; }
-function syncHash(){ const h=viewHash(); if(location.hash.slice(1)===h) return;
+function syncHash(){ if(lbPrev!==null) return;   /* the open viewer keeps its #photo/ address */
+  const h=viewHash(); if(location.hash.slice(1)===h) return;
   try{ history.replaceState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){} }
 function applyQS(qs){ const q=new URLSearchParams(qs);
   state.group=q.get('group')==='target'?'target':'month';
