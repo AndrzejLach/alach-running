@@ -4,7 +4,7 @@ import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, tonightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
   dispersionArcsec, refractionDeg, marsLs, marsSeason, elongation, dichotomy,
-} from './ephem.js?v=1985e789ed';
+} from './ephem.js?v=5b5b56a9b1';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -42,18 +42,23 @@ const ACC = getComputedStyle(document.documentElement).getPropertyValue('--acc')
 const ZOOM = [1e-7, 1.8]; // the disc's zoom range (1 = default size); the real floor is zoomMin(): ~90 deg of sky across the window
 const FIELD_MAX = 90; // deg across the window at the furthest zoom-out
 
+const params = new URLSearchParams(location.search);
+// embed=1: shown inside another page (the Astro gallery's overlay). It reads the visitor's settings but never
+// writes them (changes live for this view only), takes the site from lat/lon, asks for no location
+const EMBED = params.get('embed') === '1';
+const mem = {};
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('pt.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
+  get(k, d) { if (k in mem) return mem[k]; try { const v = localStorage.getItem('pt.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { if (EMBED) { mem[k] = v; return; } try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
+const siteParam = (() => { const la = parseFloat(params.get('lat')), lo = parseFloat(params.get('lon')); return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lon: lo } : null; })();
 
 let manifest = null, eph = null, plan = null, events = [], strip = null;
 const ephs = {}, textures = {};
-const params = new URLSearchParams(location.search);
 const DEV_ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
 const st = {
   planet: params.get('p') || store.get('planet', 'jupiter'),
-  site: store.get('site', { lat: 52.0, lon: 20.0 }),
+  site: siteParam || store.get('site', { lat: 52.0, lon: 20.0 }),
   ymd: null, cur: null, sky: store.get('sky', true), names: store.get('names', true), orbits: store.get('orbits', true), grid: store.get('grid', true), axis: store.get('axis', true),
   showOut: false, openEv: null, grs: null, alim: (v => (Number.isFinite(v) ? v : null))(store.get('alim', null)), tz: store.get('tz', 'local') === 'ut' ? 'ut' : 'local', zone: store.get('zone', null) || DEV_ZONE, zoom: Math.min(ZOOM[1], Math.max(ZOOM[0], store.get('zoom', 1))), skyMode: store.get('skyMode', 'a'), tab: store.get('tab', 'e'), mt: '',
 };
@@ -299,37 +304,42 @@ function moment() {
       + (m.eclipsed ? ', in the shadow' : '')).concat(moonsAt(eph, j, g).filter(m => m.shadow).map(m => `${m.name}'s shadow on the planet`)) : [];
   $('disc').setAttribute('aria-label', `${NAMES[st.planet]} at ${hm(j)} ${tzName()}, ${a.toFixed(0)}° high` + (ms.length ? '. ' + ms.join('; ') + '.' : '.'));
   $('ms').textContent = tzName() + ' · ' + day(j);
-  const am = airmass(a), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  const rows = [
-    ['Altitude', a.toFixed(1) + '°', a < lim.alt], ['Airmass', am ? am.toFixed(2) : '–', a < lim.alt],
-    ['Azimuth', z.toFixed(0) + '° ' + dirs[Math.round(z / 45) % 8]],
-    ['Sun', sa.toFixed(0) + '° · ' + twi(sa), sa > lim.sun],
-    ...Object.entries(g.cm).map(([s, v]) => [`CM ${s}`, v.toFixed(1) + '°']),
-    ['Diameter · P', `${g.eqd.toFixed(2)}″ · ${g.P.toFixed(2)}°`],
-    ['De · phase', `${g.De.toFixed(2)}° · ${g.phase.toFixed(1)}°`],
-  ];
-  if (g.ringB !== undefined) rows.push(['Ring tilt B', g.ringB.toFixed(2) + '°']);
-  if (g.illum < 0.995) rows.push(['Illuminated', (g.illum * 100).toFixed(1) + ' %']);
-  if (a > 0) rows.push(['Parallactic angle', parallactic(eph, j, st.site).toFixed(1) + '°']);
-  // for imagers: refraction lifts the planet; the air spreads its colours (an ADC takes that out)
-  if (a > -1) {
-    const rf = refractionDeg(a);
-    rows.push(['Refraction', `+${(rf * 60).toFixed(1)}′ · seen at ${(a + rf).toFixed(1)}°`]);
+  // three groups (where the planet is, what the air does to the picture, the disc), one short value per line and
+  // any detail after it, muted; the explanation of each row on hover
+  const am = airmass(a), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], up = a > -1, rf = up ? refractionDeg(a) : 0;
+  const rows = [['#', 'Sky'],
+    ['Altitude', a.toFixed(1) + '°', a < lim.alt, up ? `+${(rf * 60).toFixed(1)}′ refraction` : '', 'Airless altitude; the air lifts what you see by the refraction'],
+    ['Airmass', am ? am.toFixed(2) : '–', a < lim.alt],
+    ['Azimuth', z.toFixed(0) + '°', false, dirs[Math.round(z / 45) % 8]],
+    ['Sun', sa.toFixed(0) + '°', sa > lim.sun, twi(sa)]];
+  // the Moon: a bright one near the planet brightens the sky around it
+  const mo = moonInfo(eph, j, st.site);
+  rows.push(['Moon', (mo.lit * 100).toFixed(0) + ' % lit', mo.alt > 0 && mo.lit > 0.5 && mo.away < 15,
+    `${mo.alt > 0 ? mo.alt.toFixed(0) + '° high' : 'down'} · ${mo.away.toFixed(0)}° away`, 'Moon phase, altitude and distance from the planet']);
+  // for imagers: the air spreads the colours (an ADC takes that out) and turns the picture against the sky
+  if (up) {
     const dsp = dispersionArcsec(a, st.site.elev || 0);
-    rows.push(['Dispersion R–B', `${dsp.toFixed(2)}″ · ${(dsp / g.eqd * 100).toFixed(0)} % of the disc${dsp > 0.5 ? ' · ADC helps' : ''}`, dsp > 1.5]);
+    rows.push(['#', 'Imaging'],
+      ['Dispersion', dsp.toFixed(2) + '″', dsp > 1.5, `${(dsp / g.eqd * 100).toFixed(0)} % of disc${dsp > 0.5 ? ' · use ADC' : ''}`, 'Red to blue (0.62 to 0.47 µm) spread from the atmosphere; above ~0.5″ an ADC helps'],
+      ['Parallactic', parallactic(eph, j, st.site).toFixed(1) + '°', false, '', 'Angle between celestial north and the zenith direction: the axis of dispersion']);
   }
-  if (st.planet === 'mars') { const ls = marsLs(j); rows.push(['Season (Ls)', `${ls.toFixed(1)}° · ${marsSeason(ls)}`]); }
+  rows.push(['#', 'Disc'],
+    ...Object.entries(g.cm).map(([s, v]) => [`CM ${s}`, v.toFixed(1) + '°', false, '', `Central meridian longitude, System ${s}`]),
+    ['Diameter', g.eqd.toFixed(2) + '″', false, '', 'Equatorial diameter'],
+    ['Pole angle P', g.P.toFixed(2) + '°', false, '', 'Position angle of the north pole, from celestial north through east'],
+    ['De · Ds', `${g.De.toFixed(2)}°`, false, `${g.Ds.toFixed(2)}°`, 'Sub-Earth and sub-Solar latitudes']);
+  if (g.ringB !== undefined) rows.push(['Ring tilt B', g.ringB.toFixed(2) + '°']);
+  if (g.illum < 0.995) rows.push(['Phase', (g.illum * 100).toFixed(1) + ' % lit', false, `angle ${g.phase.toFixed(1)}°`, 'Illuminated fraction and phase angle']);
+  if (st.planet === 'mars') { const ls = marsLs(j); rows.push(['Season Ls', ls.toFixed(1) + '°', false, marsSeason(ls).replace('northern ', 'N ').replace(' · dust storm season', ' · dust storms'), 'Areocentric longitude of the Sun; dust storms mostly at Ls 180–330°']); }
   if (st.planet === 'venus' || st.planet === 'mercury') {
-    const el = elongation(eph, j); rows.push(['Elongation', `${el.deg.toFixed(1)}° ${el.side} · ${el.side === 'east' ? 'evening' : 'morning'} sky`]);
+    const el = elongation(eph, j); rows.push(['Elongation', el.deg.toFixed(1) + '°', false, `${el.side === 'east' ? 'E · evening' : 'W · morning'} sky`, 'Angle from the Sun']);
     // the next dichotomy can be in next year's data: loaded once, then the panel is drawn again
     const key = st.planet + Math.floor(j / 10), dc = dicho[key];
     if (dc === undefined) { dicho[key] = null; ephemerisFor(st.planet, j, j + 250).then(e => { dicho[key] = e ? dichotomy(e, j) : null; if (dicho[key] !== null) moment(); }); }
-    else if (dc !== null) rows.push(['Half lit (dichotomy)', day(dc)]);
+    else if (dc !== null) { const d = day(dc).split(' '); rows.push(['Dichotomy', d.slice(1, 3).join(' '), false, d[3], 'The next half-lit phase (theory; observed a few days off)']); }
   }
-  // the Moon: a bright one near the planet brightens the sky around it
-  const mo = moonInfo(eph, j, st.site);
-  rows.push(['Moon', `${(mo.lit * 100).toFixed(0)} % · ${mo.alt > 0 ? mo.alt.toFixed(0) + '° high' : 'down'} · ${mo.away.toFixed(0)}° away`, mo.alt > 0 && mo.lit > 0.5 && mo.away < 15]);
-  $('mkv').innerHTML = rows.map(([k, v, w]) => `<dt>${k}</dt><dd class="${w ? 'warn' : ''}">${v}</dd>`).join('');
+  $('mkv').innerHTML = rows.map(([k, v, w, n, t]) => k === '#' ? `<dt class="kvg">${v}</dt><dd class="kvg" aria-hidden="true"></dd>`
+    : `<dt${t ? ` title="${t}"` : ''}>${k}</dt><dd class="${w ? 'warn' : ''}">${v}${n ? `<small>${n}</small>` : ''}</dd>`).join('');
   const nx = events.filter(e => e.a > j).slice(0, 2);
   $('mnext').innerHTML = nx.length ? nx.map(e => `<dt>${esc(label(e))}</dt><dd>in ${span(e.a - j)}</dd>`).join('') : '<dt>Nothing more tonight</dt><dd></dd>';
   const b = $('badge');
@@ -617,7 +627,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js?v=1985e789ed';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=5b5b56a9b1';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
@@ -1377,7 +1387,7 @@ function locate(auto) {
 }
 $('geo').onclick = () => locate(false);
 async function autoLocate() {
-  if (!navigator.geolocation) return;
+  if (!navigator.geolocation || EMBED) return;
   let state = 'prompt';
   try { state = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch { /* no Permissions API: treat as not asked */ }
   if (state === 'granted' || (state === 'prompt' && !store.get('geoAsked', false) && store.get('site', null) === null)) locate(true);
@@ -1523,6 +1533,13 @@ async function start() {
   urlState();
   requestAnimationFrame(() => setTimeout(loadStars, 0));
   // offline at the telescope: the page and the nights already opened are kept (sw.js)
+  if (EMBED) {
+    // the brand opens the full page in a new tab (same planet, night and moment, the visitor's own settings)
+    document.documentElement.classList.add('embed');
+    const a = document.querySelector('.brand a'), u = () => { const q = new URL(location.href); for (const k of ['embed', 'lat', 'lon']) q.searchParams.delete(k); return q.pathname + q.search; };
+    a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open AlachPlanets in a new tab'; a.href = u();
+    a.addEventListener('pointerenter', () => { a.href = u(); }); a.addEventListener('focus', () => { a.href = u(); });
+  }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   autoLocate();
   const ro = new ResizeObserver(() => schedule()); ro.observe(skyEl); ro.observe(cv.parentElement); ro.observe(document.querySelector('.stage>.sky'));
