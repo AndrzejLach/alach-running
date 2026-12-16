@@ -291,6 +291,26 @@ body.sky-mode #viewChips,body.sky-mode .gsep{display:none}
 .plk:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
 .plk:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
 .plk[hidden]{display:none}
+/* AlachPlanets over the gallery: the photo's moment without leaving the page */
+.plov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:plovIn .2s ease}
+.plov[hidden]{display:none}
+@keyframes plovIn{from{opacity:0}}
+.plovbox{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);width:min(1440px,calc(100vw - 48px));height:calc(100dvh - 48px);border-radius:14px;overflow:hidden;
+  background:#121518;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:plovUp .25s cubic-bezier(.2,.7,.2,1)}
+@keyframes plovUp{from{transform:translateY(14px) scale(.985)}}
+.plovbar{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;background:#171b1f;border-bottom:1px solid rgba(255,255,255,.08);color:#e7eaec;font-size:14px}
+.plovbar b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plovbar b small{font-weight:400;color:#93a0a8;margin-left:8px}
+.plovbar a{color:#8ED6FF;font-size:13px;white-space:nowrap;text-decoration:none}
+.plovbar a:hover{text-decoration:underline}
+.plovbar button{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:#e7eaec;font-size:16px;cursor:pointer}
+.plovbar button:hover{background:rgba(255,255,255,.1)}
+.plovbar :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.plovbox iframe{width:100%;height:100%;border:0;display:block;background:#121518 center/36px no-repeat}
+.plovbox.loading iframe{opacity:0}
+.plovbox .plovwait{position:absolute;inset:49px 0 0;display:grid;place-items:center;color:#93a0a8;font-size:13px;pointer-events:none}
+.plovbox:not(.loading) .plovwait{display:none}
+@media (max-width:700px){.plovbox{width:100vw;height:100dvh;border-radius:0;border:0}.plovbar a span{display:none}.plovbar b small{display:block;margin:0;font-size:11.5px}}
 .plk i{flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8 0,var(--pc) 45%,#0008 100%);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 22%,transparent)}
 .plk span{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;line-height:1.3}
 .plk b{font-size:14px;font-weight:600}
@@ -17280,6 +17300,48 @@ img.addEventListener('load',()=>requestAnimationFrame(place));
 new ResizeObserver(place).observe(img); new ResizeObserver(place).observe(st);
 st.addEventListener('transitionend',place); addEventListener('resize',place);
 document.addEventListener('keydown',e=>{ if(lb.hidden||e.target.closest('input,select,textarea')) return; if(e.key==='z'||e.key==='Z'){ set(!zoomed()); syncCur(); } if(e.key==='Escape'&&zoomed()){ e.stopImmediatePropagation(); set(false); } },true);
+})();
+</script>
+<div class="plov" id="plov" hidden role="dialog" aria-modal="true" aria-labelledby="plovT">
+  <div class="plovbox loading" id="plovBox">
+    <div class="plovbar"><b id="plovT"></b><a id="plovNew" target="_blank" rel="noopener" title="Open AlachPlanets in a new tab">Open<span> in a new tab</span> ↗</a><button type="button" id="plovX" aria-label="Close" title="Close (Esc)">✕</button></div>
+    <div class="plovwait">Loading AlachPlanets…</div>
+  </div>
+</div>
+<script>
+/* AlachPlanets in an overlay: the planets page (embed mode: the photo's site, the visitor's settings left alone) over
+   the gallery; ✕, Esc (also inside it), a click beside it or Back return to the photo. Cmd/Ctrl/middle click: new tab */
+(()=>{
+  /* a new frame for every opening, made with its address before it joins the page: reusing one adds entries to the
+     browser's history, and Back would walk through those instead of closing */
+  const ov=document.getElementById('plov'), box=document.getElementById('plovBox'), card=document.getElementById('lbPl');
+  let f=null;
+  let back=null, pushed=false;
+  const isOpen=()=>!ov.hidden;
+  function close(fromHistory){ if(!isOpen()) return; ov.hidden=true; if(f){ f.remove(); f=null; } document.body.style.overflow=back??''; back=null;
+    if(pushed&&!fromHistory){ pushed=false; history.back(); } pushed=false; card.focus({preventScroll:true}); }
+  function open(href,title){
+    const u=new URL(href,location.href), it=ITEMS[cur], s=it&&it.site?it.site:[SITE.lat,SITE.lon];
+    u.searchParams.set('embed','1'); u.searchParams.set('lat',(+s[0]).toFixed(4)); u.searchParams.set('lon',(+s[1]).toFixed(4));
+    document.getElementById('plovT').innerHTML=title; document.getElementById('plovNew').href=href;
+    box.classList.add('loading'); if(f) f.remove();
+    f=document.createElement('iframe'); f.id='plovF'; f.title='AlachPlanets at the moment of the photo'; f.src=u.pathname+u.search; f.addEventListener('load',loaded);
+    box.querySelector('.plovbar').after(f); ov.hidden=false; back=document.body.style.overflow; document.body.style.overflow='hidden';
+    history.pushState({plov:1},'',location.href); pushed=true; document.getElementById('plovX').focus({preventScroll:true});
+  }
+  function loaded(){ if(!f) return; box.classList.remove('loading');
+    try{ const w=f.contentWindow, d=f.contentDocument;   /* Esc inside the planets page closes the overlay when nothing of its own is open */
+      w.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented) return; const m=d.getElementById('setmenu');
+        const sc=d.getElementById('mscrim');
+        if(d.querySelector('dialog[open]')||(m&&!m.hidden)||d.querySelector('.cal:not([hidden])')||(sc&&!sc.hidden)) return; close(); },true);   /* capture: the page's own state before it reacts */
+    }catch(_){} }
+  card.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button) return; e.preventDefault();
+    const t=card.querySelector('b'), sm=card.querySelector('small'); open(card.href,`${t?t.textContent:'AlachPlanets'}${sm?`<small>${sm.textContent}</small>`:''}`); });
+  document.getElementById('plovX').onclick=()=>close();
+  ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
+  addEventListener('popstate',()=>{ if(isOpen()) close(true); });
+  /* first in line: while it is open the gallery and the viewer get no keys */
+  document.addEventListener('keydown',e=>{ if(!isOpen()) return; e.stopImmediatePropagation(); if(e.key==='Escape'){ e.preventDefault(); close(); } },true);
 })();
 </script>
 </body></html>
