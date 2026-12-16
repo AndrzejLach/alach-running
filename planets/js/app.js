@@ -4,7 +4,7 @@ import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, tonightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
   dispersionArcsec, refractionDeg, marsLs, marsSeason, elongation, dichotomy,
-} from './ephem.js?v=8e130e9037';
+} from './ephem.js?v=d934a000a3';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -627,7 +627,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js?v=8e130e9037';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=d934a000a3';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
@@ -1648,7 +1648,8 @@ function drawAllSky() {
   } else if (fig) { cv2.style.width = cv2.style.height = fig.style.width = fig.style.display = ''; }
   if (!cv2 || !eph || !plan || !cv2.clientWidth) { if (cv2) $('allskycap').textContent = ''; return; }
   const j = st.cur, S = cv2.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
-  if (cv2.width !== Math.round(S * dpr)) { cv2.width = cv2.height = Math.round(S * dpr); }
+  // both sides: a fresh canvas is 300 x 150, so at 150 px on a 2x screen the width alone already looked right
+  if (cv2.width !== Math.round(S * dpr) || cv2.height !== Math.round(S * dpr)) { cv2.width = cv2.height = Math.round(S * dpr); }
   const c = cv2.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, S, S);
   const cx = S / 2, cy = S / 2, R = S / 2 - 22;
   const P = (alt, az) => { const r = (90 - alt) / 90 * R, a = az * D; return [cx - r * Math.sin(a), cy - r * Math.cos(a)]; };
