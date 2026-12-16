@@ -291,6 +291,39 @@ body.sky-mode #viewChips,body.sky-mode .gsep{display:none}
 .plk:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
 .plk:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
 .plk[hidden]{display:none}
+/* Compare with simulation (the photo against AlachPlanets at its moment) */
+.cmpbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;
+  max-width:calc(100% - 24px);padding:6px 8px;border-radius:12px;background:rgba(18,21,24,.86);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#e7eaec;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cmpbar[hidden]{display:none}
+.cmpbar .cg{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06)}
+.cmpbar button{min-height:28px;padding:0 10px;border:0;border-radius:6px;background:none;color:#c7cdd1;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.cmpbar button:hover{background:rgba(255,255,255,.08);color:#fff}
+.cmpbar button[aria-pressed=true]{background:#e7eaec;color:#121518}
+.cmpbar .ci button{min-width:30px;padding:0 7px;font-size:15px}
+.cmpbar .ci button.txt{font-size:13px}
+.cmpbar button:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.cmpst{color:#93a0a8;font-size:12px;max-width:520px;text-align:center}
+.cmpst b{color:#e7eaec;font-weight:500}
+.cmpst.low b{color:#E2B65C}
+.pair figure.cmpf{position:relative}
+canvas.cmpov{position:absolute;pointer-events:none}
+canvas.cmpov[hidden]{display:none}
+canvas.cmpov.swipe{pointer-events:auto;cursor:ew-resize;touch-action:none}
+.cmpknob{position:absolute;width:2px;margin-left:-1px;background:#8ED6FF;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+.cmpknob::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#8ED6FF;color:#06283A;
+  display:grid;place-items:center;font-size:15px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.cmpknob[hidden]{display:none}
+.cmptag{position:absolute;top:8px;padding:2px 8px;border-radius:6px;background:rgba(7,9,11,.7);color:#e7eaec;font-size:12px;pointer-events:none}
+.cmptag[hidden]{display:none}
+#lbAside .cmpbar{position:static;transform:none;max-width:none;margin:2px 0 6px;justify-content:flex-start;box-shadow:none;background:rgba(255,255,255,.04)}
+#lbAside .cmpbar{color:var(--ink);border-color:var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+#lbAside .cmpbar .cg{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#lbAside .cmpbar button{color:var(--muted)}#lbAside .cmpbar button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#lbAside .cmpbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lbAside .cmpst{color:var(--muted)}#lbAside .cmpst b{color:var(--ink)}
+@media (max-width:700px){.cmpbar{gap:4px 8px;font-size:12px}.cmpbar button{padding:0 7px;font-size:12px}.cmpst{max-width:100%}}
+
 /* AlachPlanets over the gallery: the photo's moment without leaving the page */
 .plov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:plovIn .2s ease}
 .plov[hidden]{display:none}
@@ -16483,7 +16516,9 @@ function openLB(i,keepMode){
   $('#lbTitle').textContent=it.t;
   /* Animation and Labels as on/off switches; both off = the photo */
   const sw=(m,txt,tip)=>`<button type="button" class="sw" role="switch" data-m="${m}" aria-checked="${mode===m}"${tip?` title="${tip}"`:''}><i aria-hidden="true"></i>${txt}</button>`;
-  $('#lbModes').innerHTML=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Show labels','Features named by Skyshot'):'');
+  $('#lbModes').innerHTML=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Show labels','Features named by Skyshot'):'')
+    +(exI<0&&it.cat==='planets'&&PLANETS_IN.includes(it.target)&&it.ts?sw('sim','Compare with simulation','The planet as AlachPlanets draws it at the moment of the photo: side by side, swipe, blink or outlines'):'');
+  setTimeout(()=>window.cmpSync&&cmpSync(),0);
   const same=ITEMS.filter(x=>x.target===it.target&&x.i!==it.i);
   $('#lbTools').innerHTML=''; $('#lbTools').hidden=true;   /* "Compare with…" removed */
   let altTxt=''; if(it.ra!=null&&it.ts){ useSite(it); const [al,az]=altAz(it.ra,it.dec,lstDeg(it.ts)); altTxt=`${al.toFixed(0)}° · ${azName(az)} · from ${SITE.name}`; }
@@ -16551,7 +16586,7 @@ function drawMini(it,out){   /* out: {canvas, size} draws an export copy at that
 }
 function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cur; cmpI=-1;zoom=false;exI=-1; lbAddrBack();
   if(was&&zOnMap(i)){ lbZoomOut(i); return; }   /* closing over the sky map: the map pulls out from the object */
-  lb.hidden=true;document.body.style.overflow=''; }
+  lb.hidden=true;document.body.style.overflow=''; window.cmpSync&&cmpSync(); }
 function stepLB(d){const v=visible();if(!v.length)return;let k=v.findIndex(x=>x.i===cur);k=(k+d+v.length)%v.length;openLB(v[k].i);}
 $('#lbClose').onclick=closeLB; $('#lbPrev').onclick=()=>stepLB(-1); $('#lbNext').onclick=()=>stepLB(1);
 $('#lbModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=mode===b.dataset.m?'still':b.dataset.m;openLB(cur,true);}});
@@ -17342,6 +17377,168 @@ document.addEventListener('keydown',e=>{ if(lb.hidden||e.target.closest('input,s
   addEventListener('popstate',()=>{ if(isOpen()) close(true); });
   /* first in line: while it is open the gallery and the viewer get no keys */
   document.addEventListener('keydown',e=>{ if(!isOpen()) return; e.stopImmediatePropagation(); if(e.key==='Escape'){ e.preventDefault(); close(); } },true);
+})();
+</script>
+<script>
+/* Compare with simulation: the photo against the disc AlachPlanets draws at the photo's moment and site (a hidden
+   planets page in embed mode does the drawing). Position, size, rotation and mirroring are found automatically:
+   the planet's blob gives centre and size; every rotation, mirrored or not, is tried against the simulation
+   (band-passed detail for belts and rings, plain brightness for the phase) and the best kept. Turn and mirror by
+   hand when needed; that is remembered in this browser */
+(()=>{
+  const q=s=>document.querySelector(s), img=q('#lbImg'), img2=q('#lbImg2'), fig1=img.parentElement, fig2=q('#lbFig2'), stage=q('#lb .stage');
+  const DEG=Math.PI/180;
+  const bar=document.createElement('div'); bar.className='cmpbar'; bar.hidden=true; bar.setAttribute('role','toolbar'); bar.setAttribute('aria-label','Compare with simulation');
+  bar.innerHTML=`<span class="cg" role="group" aria-label="View"><button data-v="side">Side by side</button><button data-v="swipe">Swipe</button><button data-v="blink">Blink</button><button data-v="lines">Outlines</button></span>
+    <span class="cg ci" role="group" aria-label="Match"><button data-a="l" title="Turn the simulation left 1° (Shift: 10°)" aria-label="Turn left">⟲</button><button data-a="r" title="Turn right 1° (Shift: 10°)" aria-label="Turn right">⟳</button><button data-a="m" title="Mirror the simulation (east and west swapped)" aria-label="Mirror" aria-pressed="false">⇋</button><button data-a="auto" class="txt" title="Match the simulation to the photo again">Auto</button></span>
+    <span class="cmpst" id="cmpSt" role="status"></span>`;
+  /* beside the photo on wide screens; on phones the info sheet covers the stage's foot, so the bar goes under the switch */
+  const MQn=matchMedia('(max-width:700px)'), home=()=>{ if(MQn.matches) q('#lbModes').after(bar); else stage.appendChild(bar); };
+  home(); MQn.addEventListener('change',home);
+  fig1.classList.add('cmpf');
+  const ov=document.createElement('canvas'); ov.className='cmpov'; ov.hidden=true; fig1.appendChild(ov);
+  const knob=document.createElement('div'); knob.className='cmpknob'; knob.hidden=true; fig1.appendChild(knob);
+  const tag=document.createElement('div'); tag.className='cmptag'; tag.hidden=true; fig1.appendChild(tag);
+  let C=null, view=localStorage.getItem('astro.cmpView')||'side', swX=.5, blinkT=0, ifr=null, ifrKey='', run=0;
+  const st=(h,low)=>{ const e=q('#cmpSt'); e.innerHTML=h; e.classList.toggle('low',!!low); };
+
+  function planets(it){ /* the hidden planets page for this photo's planet, night and site */
+    const base=planetsLink(it); if(!base) return null;
+    const s=it.site?it.site:[SITE.lat,SITE.lon], u=new URL(base,location.href);
+    u.searchParams.set('embed','1'); u.searchParams.set('lat',(+s[0]).toFixed(4)); u.searchParams.set('lon',(+s[1]).toFixed(4));
+    const key=u.pathname+u.search;
+    if(ifr&&ifrKey===key) return ifr;
+    if(ifr) ifr.remove();
+    ifr=document.createElement('iframe'); ifr.src=key; ifr.tabIndex=-1; ifr.setAttribute('aria-hidden','true'); ifr.title='';
+    ifr.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:360px;border:0;visibility:hidden';
+    document.body.appendChild(ifr); ifrKey=key; return ifr;
+  }
+  async function api(f){ for(let i=0;i<300;i++){ try{ if(f.contentWindow&&f.contentWindow.AlachPlanets) break; }catch(_){} await new Promise(r=>setTimeout(r,50)); }
+    const A=f.contentWindow.AlachPlanets; if(!A||!(await A.ready())) throw new Error('no data'); return A; }
+  function photoCanvas(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c); }; im.onerror=rej; im.src=src; }); }
+
+  // ---- matching ------------------------------------------------------------------------------------
+  const lum=(c)=>{ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data, L=new Float32Array(c.width*c.height);
+    for(let i=0;i<L.length;i++) L[i]=.2126*d[4*i]+.7152*d[4*i+1]+.0722*d[4*i+2]; return L; };
+  const pct=(a,p)=>{ const s=Float32Array.from(a).sort(); return s[Math.min(s.length-1,Math.floor(p*s.length))]; };
+  function boxBlur(a,w,h,r){ const t=new Float32Array(a.length), o=new Float32Array(a.length);
+    for(let y=0;y<h;y++){ let acc=0; const row=y*w; for(let x=-r;x<=r;x++) acc+=a[row+Math.min(w-1,Math.max(0,x))];
+      for(let x=0;x<w;x++){ t[row+x]=acc/(2*r+1); acc+=a[row+Math.min(w-1,x+r+1)]-a[row+Math.max(0,x-r)]; } }
+    for(let x=0;x<w;x++){ let acc=0; for(let y=-r;y<=r;y++) acc+=t[Math.min(h-1,Math.max(0,y))*w+x];
+      for(let y=0;y<h;y++){ o[y*w+x]=acc/(2*r+1); acc+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]; } }
+    return o; }
+  function blob(L,w,h){ /* the largest bright patch: the planet (and rings), moons and noise left out */
+    const thr=.2*pct(L,.995), seen=new Uint8Array(L.length); let best=null;
+    for(let i=0;i<L.length;i++){ if(seen[i]||L[i]<thr) continue; const st=[i], px=[]; seen[i]=1;
+      while(st.length){ const k=st.pop(); px.push(k); const x=k%w, y=(k-x)/w;
+        for(const n of [x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1]) if(n>=0&&!seen[n]&&L[n]>=thr){ seen[n]=1; st.push(n); } }
+      if(!best||px.length>best.length) best=px; }
+    let sx=0,sy=0; for(const k of best){ sx+=k%w; sy+=(k-k%w)/w; }
+    return {px:best, cx:sx/best.length, cy:sy/best.length, area:best.length}; }
+  const samp=(a,w,h,x,y)=>{ if(x<0||y<0||x>w-1.001||y>h-1.001) return 0; const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*w+x0;
+    return a[i]*(1-fx)*(1-fy)+a[i+1]*fx*(1-fy)+a[i+w]*(1-fx)*fy+a[i+w+1]*fx*fy; };
+  async function match(A,photo,jd,planet){
+    const sc=200/Math.max(photo.width,photo.height), w=Math.round(photo.width*sc), h=Math.round(photo.height*sc);
+    const pc=document.createElement('canvas'); pc.width=w; pc.height=h; pc.getContext('2d').drawImage(photo,0,0,w,h);
+    let Lp=lum(pc); const bgv=pct(Lp,.2); Lp=Lp.map(v=>Math.max(0,v-bgv));
+    const bp=blob(Lp,w,h);
+    const sat=planet==='saturn', ext=sat?2.35:1.15, R0=sat?34:48, S=Math.ceil(2*R0*ext)+8;
+    const sim=A.render({W:S,H:S,R:R0,jd,layers:{disc:true}}), Ls=lum(sim), bs=blob(Ls,S,S);
+    const k=Math.sqrt(bp.area/bs.area), feat=['jupiter','saturn','mars'].includes(planet);
+    const nP=pct(Lp,.995)||1, nS=pct(Ls,.995)||1, Pn=Lp.map(v=>v/nP), Sn=Ls.map(v=>v/nS);
+    const rp=Math.max(1,Math.round(R0*k/7)), rs=Math.max(1,Math.round(R0/7));
+    const Pb=Pn.map((v,i)=>v), Sb=Sn.map(v=>v); { const a=boxBlur(boxBlur(Pn,w,h,rp),w,h,rp), b=boxBlur(boxBlur(Sn,S,S,rs),S,S,rs); for(let i=0;i<Pb.length;i++) Pb[i]-=a[i]; for(let i=0;i<Sb.length;i++) Sb[i]-=b[i]; }
+    // pixels: the planet's patch (detail) and a circle round it (shape and phase, the dark side included)
+    const inner=bp.px.filter(i=>{ const x=i%w,y=(i-x)/w; return Math.hypot(x-bp.cx,y-bp.cy)<R0*k*.85; });
+    const ring=[]; const RR=R0*k*ext*1.1; for(let y=Math.max(0,Math.floor(bp.cy-RR));y<Math.min(h,bp.cy+RR);y++) for(let x=Math.max(0,Math.floor(bp.cx-RR));x<Math.min(w,bp.cx+RR);x++) if(Math.hypot(x-bp.cx,y-bp.cy)<RR) ring.push(y*w+x);
+    const scs=S/2, csx=bs.cx-scs, csy=bs.cy-scs;
+    const corr=(list,P,Sm,th,mi,kk,dx,dy)=>{ const c=Math.cos(th),s=Math.sin(th), m=mi?-1:1;
+      // centre of the disc in the photo for this turn: the patch centres line up
+      const ox=bp.cx-kk*(c*m*csx-s*csy)+dx, oy=bp.cy-kk*(s*m*csx+c*csy)+dy;
+      let n=0,a=0,b=0,aa=0,bb=0,ab=0;
+      for(const i of list){ const x=i%w,y=(i-x)/w, vx=(x-ox)/kk, vy=(y-oy)/kk, ux=(c*vx+s*vy)*m, uy=-s*vx+c*vy;
+        const sv=samp(Sm,S,S,ux+scs,uy+scs), pv=P[i]; n++; a+=pv; b+=sv; aa+=pv*pv; bb+=sv*sv; ab+=pv*sv; }
+      const va=aa-a*a/n, vb=bb-b*b/n; return va>0&&vb>0?(ab-a*b/n)/Math.sqrt(va*vb):0; };
+    const score=(th,mi,kk=k,dx=0,dy=0)=>(feat?corr(inner,Pb,Sb,th,mi,kk,dx,dy):0)+(feat?.5:1)*corr(ring,Pn,Sn,th,mi,kk,dx,dy);
+    // unmirrored unless mirrored is clearly better: belts alone barely tell mirrored from not (only spots, the GRS,
+    // moons and phase do), and most finished pictures are not mirrored
+    const all=[], bm=[{s:-9},{s:-9}];
+    for(const mi of [0,1]) for(let d=0;d<360;d+=3){ const v=score(d*DEG,mi); all.push({d,mi,v}); if(v>bm[mi].s) bm[mi]={s:v,d,mi}; }
+    for(const mi of [0,1]) for(let d=bm[mi].d-3;d<=bm[mi].d+3;d+=.5){ const v=score(d*DEG,mi); if(v>bm[mi].s) bm[mi]={...bm[mi],s:v,d}; }
+    let best=bm[1].s>bm[0].s+.03*(feat?1.5:1)?bm[1]:bm[0];
+    let kk=k, dx=0, dy=0;   // size and centre to the last pixel
+    for(const f of [.94,.97,1.03,1.06]){ const v=score(best.d*DEG,best.mi,k*f); if(v>best.s){ best.s=v; kk=k*f; } }
+    for(let ix=-2;ix<=2;ix++) for(let iy=-2;iy<=2;iy++){ if(!ix&&!iy) continue; const v=score(best.d*DEG,best.mi,kk,ix*.5,iy*.5); if(v>best.s){ best.s=v; dx=ix*.5; dy=iy*.5; } }
+    // how sure: the best other answer (the other mirror state, or a turn more than 25 deg away)
+    const rival=Math.max(...all.filter(o=>o.mi===best.mi&&Math.abs(((o.d-best.d+540)%360)-180)<155).map(o=>o.v));   /* another turn, more than 25 deg away */
+    const th=best.d*DEG, c=Math.cos(th), s=Math.sin(th), m=best.mi?-1:1;
+    const ox=bp.cx-kk*(c*m*csx-s*csy)+dx, oy=bp.cy-kk*(s*m*csx+c*csy)+dy;
+    return {cx:ox/sc, cy:oy/sc, R:R0*kk/sc, rot:((best.d%360)+360)%360, mirror:!!best.mi, score:best.s/(feat?1.5:1), margin:(best.s-rival)/(feat?1.5:1)};
+  }
+
+  // ---- drawing --------------------------------------------------------------------------------------
+  function compose(layers,bg){ const c=document.createElement('canvas'); c.width=C.w; c.height=C.h; const x=c.getContext('2d');
+    if(bg){ x.fillStyle=bg; x.fillRect(0,0,C.w,C.h); }
+    const S=Math.ceil(2*Math.hypot(Math.max(C.fit.cx,C.w-C.fit.cx),Math.max(C.fit.cy,C.h-C.fit.cy)))+4;
+    const sim=C.A.render({W:S,H:S,R:C.fit.R,jd:C.jd,layers,dpr:Math.max(1,C.w/900)});
+    x.translate(C.fit.cx,C.fit.cy); x.rotate(C.fit.rot*DEG); if(C.fit.mirror) x.scale(-1,1); x.drawImage(sim,-S/2,-S/2); return c; }
+  function place(el){ el.style.left=img.offsetLeft+'px'; el.style.top=img.offsetTop+'px'; el.style.width=img.offsetWidth+'px'; el.style.height=img.offsetHeight+'px'; }
+  function paint(){
+    if(!C||!C.fit) return;
+    clearInterval(blinkT); blinkT=0; ov.hidden=true; knob.hidden=true; tag.hidden=true; ov.className='cmpov'; ov.style.clipPath='';
+    const two=view==='side'; fig2.hidden=!two; q('#lbPair').classList.toggle('cmp',two);
+    q('#lbCap1').textContent=two?'Photo':''; q('#lbCap2').textContent=two?'AlachPlanets':'';
+    for(const b of bar.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed',b.dataset.v===view);
+    bar.querySelector('[data-a=m]').setAttribute('aria-pressed',C.fit.mirror);
+    if(two){ if(!C.simURL) C.simURL=compose({disc:true,moons:true},'#000').toDataURL('image/png'); img2.src=C.simURL; img2.classList.remove('loading'); return; }
+    const pic=view==='lines'?(C.lines||=compose({outline:true,grid:true,names:true,axis:true})):(C.simC||=compose({disc:true,moons:true},'#000'));
+    ov.width=pic.width; ov.height=pic.height; ov.getContext('2d').drawImage(pic,0,0); place(ov); ov.hidden=false;
+    if(view==='swipe'){ ov.classList.add('swipe'); swipe(); }
+    if(view==='blink'){ let on=true; tag.hidden=false; const flip=()=>{ ov.style.visibility=on?'visible':'hidden'; tag.textContent=on?'AlachPlanets':'Photo'; tag.style.left=(img.offsetLeft+8)+'px'; tag.style.top=(img.offsetTop+8)+'px'; on=!on; }; flip(); blinkT=setInterval(flip,800); }
+    else ov.style.visibility='visible';
+  }
+  function swipe(){ ov.style.clipPath=`inset(0 0 0 ${(swX*100).toFixed(2)}%)`; knob.hidden=false; place(knob); knob.style.width='2px'; knob.style.left=(img.offsetLeft+swX*img.offsetWidth)+'px'; }
+  const swMove=e=>{ const r=ov.getBoundingClientRect(); swX=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)); swipe(); };
+  ov.addEventListener('pointerdown',e=>{ if(view!=='swipe') return; ov.setPointerCapture(e.pointerId); swMove(e); ov.onpointermove=swMove; });
+  ov.addEventListener('pointerup',()=>{ ov.onpointermove=null; });
+  new ResizeObserver(()=>{ if(!ov.hidden){ place(ov); if(view==='swipe') swipe(); } }).observe(img);
+  function facts(){ const f=C.A.facts(C.jd), cm=Object.entries(f.cm).map(([k,v])=>`${k} ${v.toFixed(0)}°`).join(' · ');
+    const turn=C.fit.rot>180?C.fit.rot-360:C.fit.rot, low=C.fit.score!==undefined&&(C.fit.score<.35||C.fit.margin<.04);
+    st(`<b>${C.fit.manual?'Set by hand':low?'Uncertain match':'Matched'}</b> · north ${Math.abs(turn).toFixed(0)}° ${turn>=0?'clockwise':'anticlockwise'}${C.fit.mirror?' · mirrored':''} · CM ${cm}`
+      +(C.it.tsApprox?' · the photo\'s time is approximate: moons may sit a little off':''),low&&!C.fit.manual); }
+  function redo(){ C.simURL=null; C.simC=null; C.lines=null; facts(); paint(); }
+  bar.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!C) return;
+    if(b.dataset.v){ view=b.dataset.v; localStorage.setItem('astro.cmpView',view); paint(); return; }
+    if(!C.fit) return; const a=b.dataset.a, step=e.shiftKey?10:1;
+    if(a==='auto'){ localStorage.removeItem('astro.cmp.'+C.id); start(C.it,true); return; }
+    if(a==='l') C.fit.rot=(C.fit.rot-step+360)%360; if(a==='r') C.fit.rot=(C.fit.rot+step)%360; if(a==='m') C.fit.mirror=!C.fit.mirror;
+    C.fit.manual=true; localStorage.setItem('astro.cmp.'+C.id,JSON.stringify(C.fit)); redo(); });
+
+  async function start(it,refit){
+    const my=++run; clearInterval(blinkT);
+    bar.hidden=false; st('Drawing the simulation…'); ov.hidden=true; knob.hidden=true; tag.hidden=true;
+    try{
+      const o=obsTime(it), jd=Date.parse(o.iso.slice(0,16)+':00Z')/864e5+2440587.5;
+      const [A,photo]=await Promise.all([api(planets(it)),photoCanvas(img.currentSrc||img.src)]);
+      if(my!==run) return;
+      C={it,id:it.id||String(it.i),A,photo,jd,w:photo.width,h:photo.height};
+      const saved=!refit&&JSON.parse(localStorage.getItem('astro.cmp.'+C.id)||'null');
+      if(saved&&saved.w===C.w) C.fit=saved;
+      else { st('Matching the simulation to the photo…'); await new Promise(r=>setTimeout(r,20)); C.fit={...await match(A,photo,jd,it.target.toLowerCase()),w:C.w}; }
+      if(my!==run) return;
+      swX=Math.min(.9,Math.max(.1,C.fit.cx/C.w)); facts(); paint();
+    }catch(err){ if(my===run) st('The simulation could not be drawn for this photo',true); }
+  }
+  window.cmpFit=()=>C&&C.fit&&{...C.fit};
+  window.cmpSync=()=>{
+    const lb=q('#lb'), on=!lb.hidden&&mode==='sim'&&cur>=0;
+    if(!on){ if(C||!bar.hidden){ run++; C=null; clearInterval(blinkT); bar.hidden=true; ov.hidden=true; knob.hidden=true; tag.hidden=true; img2.removeAttribute('src'); } return; }
+    const it=ITEMS[cur]; if(C&&C.it===it){ paint(); return; }
+    const go=()=>start(it); if(img.complete&&img.naturalWidth&&!img.classList.contains('loading')) go(); else img.addEventListener('load',go,{once:true});
+  };
+  document.addEventListener('keydown',e=>{ if(!C||q('#lb').hidden||mode!=='sim'||e.target.closest('input,select,textarea')) return;
+    const k={'1':'side','2':'swipe','3':'blink','4':'lines'}[e.key]; if(k){ view=k; localStorage.setItem('astro.cmpView',view); paint(); } });
 })();
 </script>
 </body></html>
