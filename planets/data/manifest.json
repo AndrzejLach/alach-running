@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-16T17:07:15Z",
+ "built": "2026-12-16T17:45:41Z",
  "planets": [
   "mercury",
   "venus",
@@ -114,7 +114,8 @@
   "lon_ii": 91.0,
   "epoch_jd": 2461192.5,
   "drift_deg_per_month": 1.75,
-  "source": "Sky & Telescope GRS transit tool (JUPOS trend), L2 91 deg on 2026-06-01"
+  "source": "Sky & Telescope GRS transit tool (JUPOS trend), L2 91 deg on 2026-06-01",
+  "checked_jd": 2461390.5
  },
  "observing": {
   "sun_limit_deg": -12.0,

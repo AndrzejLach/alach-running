@@ -3,7 +3,8 @@
 import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, tonightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
-} from './ephem.js?v=b28e09c888';
+  dispersionArcsec, refractionDeg, marsLs, marsSeason, elongation, dichotomy,
+} from './ephem.js?v=c43cd576b3';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -58,6 +59,7 @@ const st = {
 };
 
 // --- formatting ---------------------------------------------------------------------------------------
+const dicho = {};   // next dichotomy per planet and 10-day span (Moment panel)
 const pad = n => String(n).padStart(2, '0');
 // One time everywhere: UT or the browser's local time (the time setting in the top bar).
 // "local time" is the site's time zone (an IANA zone kept with the site; this device's zone until one is chosen),
@@ -259,7 +261,9 @@ function header() {
     $('vw').innerHTML = `<strong>${hm(w[0])} – ${hm(w[1])}</strong> ${tzName()}` +
       (plan.observable.length > 1 ? ` · ${plan.observable.length} stretches` : '');
     const ab = altaz(eph, 'planet', b, st.site)[0], am = airmass(ab);
-    $('vb').innerHTML = `<button class="linkbtn" data-go="${b}" title="Show this moment">Best ${hm(b)}</button> · ${ab.toFixed(0)}° high` + (am ? ` · airmass ${am.toFixed(2)}` : '');
+    const dsp = dispersionArcsec(ab, st.site.elev || 0);
+    $('vb').innerHTML = `<button class="linkbtn" data-go="${b}" title="Show this moment">Best ${hm(b)}</button> · ${ab.toFixed(0)}° high` + (am ? ` · airmass ${am.toFixed(2)}` : '')
+      + ` · <span title="How far the air pulls red and blue apart at this altitude (colour camera R and B)${dsp > 0.5 ? '; an ADC corrects it' : ''}">dispersion ${dsp.toFixed(1)}″</span>`;
   } else {
     vh.textContent = `${name} is not observable this night`; vh.className = 'no';
     const b = best(), ab = altaz(eph, 'planet', b, st.site)[0];
@@ -307,6 +311,21 @@ function moment() {
   if (g.ringB !== undefined) rows.push(['Ring tilt B', g.ringB.toFixed(2) + '°']);
   if (g.illum < 0.995) rows.push(['Illuminated', (g.illum * 100).toFixed(1) + ' %']);
   if (a > 0) rows.push(['Parallactic angle', parallactic(eph, j, st.site).toFixed(1) + '°']);
+  // for imagers: refraction lifts the planet; the air spreads its colours (an ADC takes that out)
+  if (a > -1) {
+    const rf = refractionDeg(a);
+    rows.push(['Refraction', `+${(rf * 60).toFixed(1)}′ · seen at ${(a + rf).toFixed(1)}°`]);
+    const dsp = dispersionArcsec(a, st.site.elev || 0);
+    rows.push(['Dispersion R–B', `${dsp.toFixed(2)}″ · ${(dsp / g.eqd * 100).toFixed(0)} % of the disc${dsp > 0.5 ? ' · ADC helps' : ''}`, dsp > 1.5]);
+  }
+  if (st.planet === 'mars') { const ls = marsLs(j); rows.push(['Season (Ls)', `${ls.toFixed(1)}° · ${marsSeason(ls)}`]); }
+  if (st.planet === 'venus' || st.planet === 'mercury') {
+    const el = elongation(eph, j); rows.push(['Elongation', `${el.deg.toFixed(1)}° ${el.side} · ${el.side === 'east' ? 'evening' : 'morning'} sky`]);
+    // the next dichotomy can be in next year's data: loaded once, then the panel is drawn again
+    const key = st.planet + Math.floor(j / 10), dc = dicho[key];
+    if (dc === undefined) { dicho[key] = null; ephemerisFor(st.planet, j, j + 250).then(e => { dicho[key] = e ? dichotomy(e, j) : null; if (dicho[key] !== null) moment(); }); }
+    else if (dc !== null) rows.push(['Half lit (dichotomy)', day(dc)]);
+  }
   // the Moon: a bright one near the planet brightens the sky around it
   const mo = moonInfo(eph, j, st.site);
   rows.push(['Moon', `${(mo.lit * 100).toFixed(0)} % · ${mo.alt > 0 ? mo.alt.toFixed(0) + '° high' : 'down'} · ${mo.away.toFixed(0)}° away`, mo.alt > 0 && mo.lit > 0.5 && mo.away < 15]);
@@ -592,7 +611,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js?v=b28e09c888';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=c43cd576b3';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
@@ -697,13 +716,14 @@ function renderStars() {
 
 // While the moment moves quickly (dragging, held keys, pinching) the disc is drawn from a smaller texture pass
 // (~4x fewer pixels), and sharp again 150 ms after the last change: smooth on phones, sharp when you stop.
-let discLast = 0, discSettle = 0;
+let discLast = 0, discSettle = 0, discLay = null;
 function drawDisc() {
   if (!plan) return;
   const tNow = performance.now(), quick = tNow - discLast < 120;
   discLast = tNow; clearTimeout(discSettle);
   if (quick) discSettle = setTimeout(() => { discLast = 0; drawDisc(); }, 150);
   const lay = layout(eph.has('ringB') ? eph.v('ringB', st.cur) : undefined), dpr0 = Math.min(1.5, window.devicePixelRatio || 1);
+  discLay = { ...lay, dpr: dpr0 };
   $('spin').style.left = lay.cx + 'px'; $('spin').style.top = lay.cy + 'px';
   const NW = Math.round(lay.W * dpr0), NH = Math.round(cv.clientHeight * dpr0);
   if (cv.width !== NW || cv.height !== NH) { cv.width = NW; cv.height = NH; }
@@ -997,13 +1017,14 @@ const plX = jd => { const ms = msFromJd(jd), d = new Date(ms + offMs(ms)), h = d
   return Math.max(0, Math.min(100, ((h - PL_H0 + 24) % 24) / PL_SPAN * 100)); };
 const plSeg = (a, b, cls, title = '') => { if (a == null || b == null) return ''; const x = plX(a), w = Math.max(0, plX(b) - x);
   return w ? `<i class="${cls}" style="left:${x.toFixed(2)}%;width:${w.toFixed(2)}%"${title ? ` title="${title}"` : ''}></i>` : ''; };
-const plRow = (key, head, p, extra, cur = false) => {
+const plRow = (key, head, p, extra, cur = false, o = {}) => {
   const w = p.observable.length ? p.observable.reduce((x, y) => (y[1] - y[0] > x[1] - x[0] ? y : x)) : null;
   const b = bestOf(p), ab = altaz(plEph, 'planet', b, st.site)[0], mins = p.observableMinutes;
   const strip = plSeg(p.sunset, p.sunrise, 'tw') + (p.dark ? plSeg(p.dark[0], p.dark[1], 'dk') : '')
     + p.observable.map(o => plSeg(o[0], o[1], 'ob', `${hm(o[0])}–${hm(o[1])} observable`)).join('')
-    + (mins ? `<b style="left:${plX(b).toFixed(2)}%" title="Best ${hm(b)}, ${ab.toFixed(0)}°"></b>` : '');
-  return `<button class="plrow${mins ? '' : ' none'}${cur ? ' cur' : ''}" data-k="${key}"${cur ? ` aria-current="true" title="${key.startsWith('p:') ? 'The planet' : 'The night'} shown on the page"` : ''}><span class="plh">${head}${cur ? '<em class="plcur">shown</em>' : ''}</span>`
+    + (mins ? `<b style="left:${plX(b).toFixed(2)}%" title="Best ${hm(b)}, ${ab.toFixed(0)}°"></b>` : '')
+    + (o.evs || []).map(e => `<u style="left:${plX((e.a + e.b) / 2).toFixed(2)}%;--ec:${evTint(e)}" title="${hm(e.a)} ${esc(label(e))}"></u>`).join('');
+  return `<button class="plrow${mins ? '' : ' none'}${cur ? ' cur' : ''}" data-k="${key}"${cur ? ` aria-current="true" title="${key.startsWith('p:') ? 'The planet' : 'The night'} shown on the page"` : ''}><span class="plh">${head}${cur ? '<em class="plcur">shown</em>' : ''}${o.top ? '<i class="pltop" title="One of the 3 best nights here (at least 5 nights apart): high, large and long enough">★</i>' : ''}</span>`
     + `<span class="pltl" aria-hidden="true">${strip}</span>`
     + `<span class="plv">${mins ? span(mins / 1440) : '<span title="Not observable" aria-label="Not observable">—</span>'}</span>`
     + `<span class="plw">${w ? hm(w[0]) + '–' + hm(w[1]) : ''}</span>`
@@ -1012,7 +1033,8 @@ const plRow = (key, head, p, extra, cur = false) => {
 let plEph = null;
 async function planFill() {
   const run = ++plRun, site = st.site, lim = limits(), tab = $('pltable');
-  $('plS').setAttribute('aria-selected', plTab === 'season'); $('plP').setAttribute('aria-selected', plTab !== 'season');
+  $('plS').setAttribute('aria-selected', plTab === 'season'); $('plP').setAttribute('aria-selected', plTab === 'planets'); $('plY').setAttribute('aria-selected', plTab === 'year');
+  if (plTab === 'year') return planYear(run);
   tab.innerHTML = '<p class="note">Working…</p>';
   await new Promise(r => setTimeout(r, 20));
   let html = '';
@@ -1022,6 +1044,7 @@ async function planFill() {
     $('plnote').textContent = `${NAMES[st.planet]}, ${N} nights from ${day(a0 + 0.5)} · ${tzName()}`;
     const moons = e && (e.moons().length || st.planet === 'jupiter');
     let mon = -1;
+    const rows = [], all = [];
     for (let i = 0; i < N && e; i++) {
       const d = new Date(d0 + i * 864e5), ymd = [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
       const nb = jdFromMs(Date.UTC(ymd[0], ymd[1] - 1, ymd[2], 12)) - site.lon / 360;
@@ -1031,14 +1054,35 @@ async function planFill() {
       const ev = moons ? nightEvents(e, p.start, p.end, site, lim.sun, lim.alt, st.planet === 'jupiter' ? st.grs : null).filter(x => x.observable !== 'none') : [];
       const sh = ev.filter(x => x.kind === 'shadow' || x.kind === 'double-shadow').length;
       // a month heading where the month changes; weekday dimmed, weekend nights (Fri, Sat) brighter
-      if (ymd[1] !== mon) { mon = ymd[1]; html += `<div class="plmon">${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</div>`; }
+      const pre = ymd[1] !== mon ? `<div class="plmon">${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</div>` : ''; mon = ymd[1];
       const wd = d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }), we = d.getUTCDay() === 5 || d.getUTCDay() === 6;
       const lbl = `<span class="wd${we ? ' we' : ''}">${wd}</span>${ymd[2]} ${d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}`;
       const evt = ev.length ? `${ev.length} event${ev.length > 1 ? 's' : ''}${sh ? `, ${sh} with a shadow on the disc` : ''}` : 'No events';
       const isCur = ymd[0] === st.ymd[0] && ymd[1] === st.ymd[1] && ymd[2] === st.ymd[2];
-      html += plRow(ymd.join('-'), lbl, p, `<span class="ple">${g.eqd.toFixed(1)}″</span>`
-        + (moons ? `<span class="plx" title="${evt}">${ev.length ? `<span class="evn">${ev.length}</span>` : ''}${sh ? `<b class="shd">${sh}</b>` : ''}</span>` : ''), isCur);
+      // a night's worth for imaging: high (seeing goes with airmass), large, and observable long enough (2 h)
+      const ab = p.observableMinutes ? altaz(e, 'planet', bestOf(p), site)[0] : 0;
+      const score = p.observableMinutes ? Math.sin(ab * D) * g.eqd * Math.min(1, p.observableMinutes / 120) : 0;
+      rows.push({ pre, key: ymd.join('-'), lbl, p, isCur, score, evs: ev.filter(x => x.observable !== 'none'),
+        extra: `<span class="ple">${g.eqd.toFixed(1)}″</span>`
+        + (moons ? `<span class="plx" title="${evt}">${ev.length ? `<span class="evn">${ev.length}</span>` : ''}${sh ? `<b class="shd">${sh}</b>` : ''}</span>` : '') });
+      all.push(...ev);
       if (i % 8 === 7) { await new Promise(r => setTimeout(r, 0)); if (run !== plRun) return; }
+    }
+    // the 3 best nights get a star (only when there is a choice)
+    const good = rows.filter(r => r.score > 0);
+    // best first, at least 5 nights apart, so the three are real alternatives (weather!) rather than one run
+    const top = new Set(), picked = [];
+    if (good.length > 3) for (const r of [...good].sort((x, y) => y.score - x.score)) {
+      const i = rows.indexOf(r);
+      if (picked.every(k => Math.abs(k - i) >= 5)) { picked.push(i); top.add(r.key); }
+      if (picked.length === 3) break;
+    }
+    plEph = e;
+    for (const r of rows) html += r.pre + plRow(r.key, r.lbl, r.p, r.extra, r.isCur, { top: top.has(r.key), evs: r.evs });
+    // every event of these nights into a calendar at once
+    if (all.length) {
+      $('plnote').insertAdjacentHTML('beforeend', ` · <button class="linkbtn" id="plics">Add all ${all.length} events to calendar</button>`);
+      $('plics').onclick = () => icsSave(all.map(x => icsEvent(x, e)), `${st.planet}-${N}-nights-from-${st.ymd.join('-')}.ics`);
     }
   } else {
     $('plnote').textContent = `Every planet on the night of ${day(plan ? plan.start + 0.3 : jdFromMs(Date.now()))} · ${tzName()}`;
@@ -1062,8 +1106,47 @@ async function planFill() {
 $('planbtn').onclick = () => { $('dlgPlan').showModal(); planFill(); };
 $('plS').onclick = () => { plTab = 'season'; planFill(); };
 $('plP').onclick = () => { plTab = 'planets'; planFill(); };
+$('plY').onclick = () => { plTab = 'year'; planFill(); };
+
+// Season: the planet over a year around the chosen night, every 3rd night - observable hours (area), altitude at the
+// best moment (line) and disc size (line, own scale); opposition / largest disc marked; a click opens that night
+async function planYear(run) {
+  const site = st.site, lim = limits(), tab = $('pltable'), STEP = 3;
+  const d0 = Date.UTC(st.ymd[0], st.ymd[1] - 1, st.ymd[2]) - 120 * 864e5, N = Math.floor(366 / STEP), a0 = jdFromMs(d0);
+  const e = await ephemerisFor(st.planet, a0, a0 + N * STEP + 1);
+  if (run !== plRun) return;
+  const pts = [];
+  for (let i = 0; i < N && e; i++) {
+    const d = new Date(d0 + i * STEP * 864e5), ymd = [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
+    const nb = jdFromMs(Date.UTC(ymd[0], ymd[1] - 1, ymd[2], 12)) - site.lon / 360;
+    if (!e.covers(nb) || !e.covers(nb + 1)) continue;
+    const p = nightPlan(e, ymd, site, lim.sun, lim.alt, 10), b = p.observableMinutes ? bestOf(p) : p.maxJd;
+    pts.push({ ymd, ms: d.getTime(), h: p.observableMinutes / 60, alt: p.observableMinutes ? altaz(e, 'planet', b, site)[0] : null, size: geometry(e, p.maxJd).eqd });
+    if (i % 10 === 9) { await new Promise(r => setTimeout(r, 0)); if (run !== plRun) return; }
+  }
+  if (!pts.length) { tab.innerHTML = '<p class="note">No data for this year.</p>'; return; }
+  const W = 700, H = 250, L = 34, R = 40, T = 14, B = 28, X = i => L + i / (pts.length - 1) * (W - L - R);
+  const maxH = Math.max(6, Math.ceil(Math.max(...pts.map(q => q.h)) / 2) * 2), Yh = v => H - B - v / maxH * (H - T - B), Ya = v => H - B - v / 90 * (H - T - B);
+  const s0 = Math.min(...pts.map(q => q.size)), s1 = Math.max(...pts.map(q => q.size)), Ys = v => H - B - (v - s0) / ((s1 - s0) || 1) * (H - T - B) * 0.9;
+  let o = `<svg class="season" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAMES[st.planet]} over the year: observable hours, altitude and size">`;
+  for (const v of [0, maxH / 2, maxH]) o += `<line x1="${L}" x2="${W - R}" y1="${Yh(v)}" y2="${Yh(v)}" class="sg"/><text x="${L - 6}" y="${Yh(v) + 4}" class="sl" text-anchor="end">${v} h</text>`;
+  for (const v of [30, 60]) o += `<text x="${W - R + 6}" y="${Ya(v) + 4}" class="sl sa">${v}°</text>`;
+  pts.forEach((q, i) => { if (q.ymd[2] <= STEP) o += `<text x="${X(i)}" y="${H - 8}" class="sl" text-anchor="middle">${new Date(q.ms).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</text><line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" class="sg"/>`; });
+  o += `<path class="sh" d="M${X(0)} ${Yh(0)} ${pts.map((q, i) => `L${X(i).toFixed(1)} ${Yh(q.h).toFixed(1)}`).join(' ')} L${X(pts.length - 1)} ${Yh(0)}Z"/>`;
+  let dA = '', pen = false; pts.forEach((q, i) => { if (q.alt === null) { pen = false; return; } dA += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Ya(q.alt).toFixed(1)} `; pen = true; });
+  o += `<path class="sa2" d="${dA}"/><path class="ss" d="${pts.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Ys(q.size).toFixed(1)}`).join(' ')}"/>`;
+  const im = pts.reduce((m, q, i) => (q.size > pts[m].size ? i : m), 0), ic = pts.reduce((m, q, i) => (Math.abs(q.ms - Date.UTC(st.ymd[0], st.ymd[1] - 1, st.ymd[2])) < Math.abs(pts[m].ms - Date.UTC(st.ymd[0], st.ymd[1] - 1, st.ymd[2])) ? i : m), 0);
+  o += `<line x1="${X(ic)}" x2="${X(ic)}" y1="${T}" y2="${H - B}" class="snow"/>`;
+  if (im > 0 && im < pts.length - 1) o += `<circle cx="${X(im)}" cy="${Ys(pts[im].size)}" r="4" class="smax"/><text x="${X(im)}" y="${Ys(pts[im].size) - 9}" class="sl smaxl" text-anchor="middle">${pts[im].size.toFixed(1)}″ · ${new Date(pts[im].ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</text>`;
+  pts.forEach((q, i) => { o += `<rect x="${(X(i) - (W - L - R) / pts.length / 2).toFixed(1)}" y="${T}" width="${((W - L - R) / pts.length).toFixed(1)}" height="${H - T - B}" class="shit" data-k="${q.ymd.join('-')}"><title>${new Date(q.ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}: ${q.h ? q.h.toFixed(1) + ' h observable, ' + q.alt.toFixed(0) + '° at best' : 'not observable'}, ${q.size.toFixed(1)}″</title></rect>`; });
+  o += '</svg>';
+  const key = `<div class="skey"><span><i class="kh"></i>observable hours</span><span><i class="ka"></i>altitude at the best moment</span><span><i class="ks"></i>disc size ${s0.toFixed(1)}–${s1.toFixed(1)}″</span><span><i class="kn"></i>shown night</span></div>`;
+  $('plnote').textContent = `${NAMES[st.planet]} over a year, every ${STEP}rd night · click a night to open it`;
+  tab.className = 'pltable seasonv';
+  if (run === plRun) tab.innerHTML = o + key;
+}
 $('pltable').addEventListener('click', async ev => {
-  const b = ev.target.closest('.plrow'); if (!b) return;
+  const b = ev.target.closest('.plrow,.shit'); if (!b) return;
   $('dlgPlan').close();
   const k = b.dataset.k;
   if (k.startsWith('p:')) { st.planet = k.slice(2); store.set('planet', st.planet); planets(); credits(); urlState(); await full(true); moonTabs(); setZoom(st.zoom); }
@@ -1110,19 +1193,23 @@ $('ev').addEventListener('click', ev => {
   st.cur = (e.a + e.b) / 2; evlist(); schedule();
 });
 // an event as a calendar file (.ics, times in UT): opens in Calendar, Outlook, Google Calendar
-function ics(e) {
-  const f = j => new Date(msFromJd(j) + 30e3).toISOString().replace(/[-:]/g, '').slice(0, 13) + '00Z';
-  const t = `${NAMES[st.planet]}: ${label(e)}`, al = altaz(eph, 'planet', e.a, st.site)[0];
-  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//alach.pl//AlachPlanets//EN', 'BEGIN:VEVENT',
-    `UID:${st.planet}-${e.kind}-${f(e.a)}@alach.pl/planets`, `DTSTAMP:${f(jdFromMs(Date.now()))}`, `DTSTART:${f(e.a)}`,
-    `DTEND:${f(Math.max(e.b, e.a + 5 / 1440))}`, `SUMMARY:${t.replace(/[,;]/g, '\\$&')}`,
+const icsT = j => new Date(msFromJd(j) + 30e3).toISOString().replace(/[-:]/g, '').slice(0, 13) + '00Z';
+function icsEvent(e, ephX = eph) {
+  const t = `${NAMES[st.planet]}: ${label(e)}`, al = altaz(ephX, 'planet', e.a, st.site)[0];
+  return ['BEGIN:VEVENT',
+    `UID:${st.planet}-${e.kind}-${icsT(e.a)}@alach.pl/planets`, `DTSTAMP:${icsT(jdFromMs(Date.now()))}`, `DTSTART:${icsT(e.a)}`,
+    `DTEND:${icsT(Math.max(e.b, e.a + 5 / 1440))}`, `SUMMARY:${t.replace(/[,;]/g, '\\$&')}`,
     `DESCRIPTION:${NAMES[st.planet]} ${al.toFixed(0)}° high at the start. Times ± 1 min. https://www.alach.pl/planets/`,
-    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, 'END:VALARM', 'END:VEVENT'];
+}
+function icsSave(vevents, name) {
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//alach.pl//AlachPlanets//EN', ...vevents.flat(), 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
-  a.download = `${st.planet}-${e.kind}-${f(e.a).slice(0, 13)}.ics`; a.click();
+  a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+function ics(e) { icsSave([icsEvent(e)], `${st.planet}-${e.kind}-${icsT(e.a).slice(0, 13)}.ics`); }
 let drag = false;
 const setFrom = ev => { const r = skyEl.getBoundingClientRect(); st.cur = Math.min(plan.end, Math.max(plan.start, skyEl._inv(ev.clientX - r.left))); schedule(); };
 skyEl.addEventListener('pointerdown', ev => { if (!plan) return; drag = true; skyEl.setPointerCapture(ev.pointerId); setFrom(ev); });
@@ -1182,6 +1269,35 @@ $('tonight').onclick = async () => {
 };
 function goTo(j) { st.cur = j; evlist(); schedule(); }
 // a link that opens this planet, night and moment (UT in the link, shown in the reader's own settings)
+// Play the night: the moment runs from where it is (or dusk) to dawn in ~15 s; any drag, key or the button stops it
+let playRaf = 0;
+function playStop() { cancelAnimationFrame(playRaf); playRaf = 0; $('play').textContent = '▶ Play the night'; $('play').setAttribute('aria-pressed', 'false'); }
+$('play').onclick = () => {
+  if (playRaf) return playStop();
+  if (!plan) return;
+  const a = plan.observable.length ? plan.observable[0][0] : plan.start, z = plan.observable.length ? plan.observable[plan.observable.length - 1][1] : plan.end;
+  if (st.cur >= z - 5 / 1440 || st.cur < a) st.cur = a;
+  const rate = (z - a) / 15000; let t0 = performance.now(), j0 = st.cur;
+  $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-pressed', 'true');
+  const step = t => { st.cur = Math.min(z, j0 + (t - t0) * rate); schedule(); if (st.cur >= z) return playStop(); playRaf = requestAnimationFrame(step); };
+  playRaf = requestAnimationFrame(step);
+};
+skyEl.addEventListener('pointerdown', () => { if (playRaf) playStop(); }, true);
+document.addEventListener('keydown', ev => { if (playRaf && ev.key !== ' ' && ev.target !== $('play')) playStop(); });
+// Save picture: the disc (cropped around the planet) on the dark sky with planet, date, time and site underneath
+$('savepng').onclick = () => {
+  if (!discLay) return;
+  const d = discLay.dpr, ext = st.planet === 'saturn' ? 2.4 : 1.35, half = Math.round(discLay.R * ext * d), cx = discLay.cx * d, cy = discLay.cy * d;
+  const size = 2 * half, foot = Math.round(Math.max(28, size * 0.07)), o = document.createElement('canvas');
+  o.width = size; o.height = size + foot;
+  const c = o.getContext('2d'); c.fillStyle = '#0b0e11'; c.fillRect(0, 0, o.width, o.height);
+  c.drawImage(cv, cx - half, cy - half, size, size, 0, 0, size, size);
+  c.fillStyle = '#93a0a8'; c.font = `${Math.round(foot * 0.42)}px Geist, system-ui, sans-serif`; c.textBaseline = 'middle';
+  const ut = new Date(msFromJd(st.cur) + 30e3).toISOString().slice(0, 16).replace('T', ' ');
+  c.fillText(`${NAMES[st.planet]} · ${ut} UT · ${st.site.lat.toFixed(1)}° ${st.site.lon.toFixed(1)}°`, foot * 0.4, size + foot / 2);
+  c.textAlign = 'right'; c.fillStyle = '#e7eaec'; c.fillText('alach.pl/planets', size - foot * 0.4, size + foot / 2);
+  o.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${st.planet}-${ut.replace(/[ :]/g, '').replace(/-/g, '')}UT.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png');
+};
 $('share').onclick = async () => {
   const u = new URL(location.href), d = new Date(msFromJd(st.cur) + 30e3);
   u.searchParams.set('t', d.toISOString().slice(0, 16) + 'Z');
@@ -1276,11 +1392,13 @@ function grsNote() {
   // short in the line; the whole source on hover
   const from = st.grs.source === 'yours' ? 'your value' : /Sky ?& ?Telescope/i.test(src) ? 'from S&T' : 'from author';
   // how old the measured value is: the drift model ages, so after ~3 months say so
-  const ep = st.grs.epoch_jd, age = ep ? (jdFromMs(Date.now()) - ep) : 0;
+  // the warning goes by the last check against the source (S&T keeps one baseline for months), else by the epoch
+  const ep = st.grs.epoch_jd, ck = st.grs.checked_jd || ep, age = ck ? (jdFromMs(Date.now()) - ck) : 0;
+  const ckTxt = st.grs.checked_jd && st.grs.source !== 'yours' ? ` · checked ${new Date(msFromJd(st.grs.checked_jd)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}` : '';
   const when = ep ? new Date(msFromJd(ep)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
   $('grstxt').textContent = `GRS at ${$('grs').value}° II · ${from}${when ? ', ' + when : ''}`;
   $('grstxt').classList.toggle('old', age > 92);
-  $('grstxt').title = (st.grs.source === 'yours' ? 'Your value' : `From ${src}`) + (age > 92 ? ` · measured ${Math.round(age / 30.4)} months ago: the GRS drifts, check a recent value` : '');
+  $('grstxt').title = (st.grs.source === 'yours' ? 'Your value' : `From ${src}`) + ckTxt + (age > 92 ? ` · last checked ${Math.round(age / 30.4)} months ago: the GRS drifts, check a recent value` : '');
 }
 $('grsedit').onclick = () => {
   const on = $('grsrow').classList.toggle('editing');

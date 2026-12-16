@@ -23,7 +23,7 @@
 <meta name="author" content="Andrzej Lach">
 <meta property="og:locale" content="en_GB">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/tonight.css?v=b28e09c888">
+<link rel="stylesheet" href="css/tonight.css?v=c43cd576b3">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -89,7 +89,7 @@
       <div id="paneM" role="tabpanel" aria-labelledby="tabM" hidden>
         <h3 id="mh"></h3>
         <div class="sub" id="ms"></div>
-        <button class="linkbtn mshare" id="share" title="A link that opens this planet at this moment">Copy link</button>
+        <button class="linkbtn mshare" id="share" title="A link that opens this planet at this moment">Copy link</button> <button class="linkbtn mshare" id="savepng" title="The disc as a PNG picture, with the date and time">Save picture</button>
         <dl class="kv" id="mkv"></dl>
         <div class="grp">Next</div>
         <dl class="kv" id="mnext"></dl>
@@ -106,6 +106,7 @@
     <div class="skybody" id="skybody">
     <div class="skyh"><h2>Tonight's sky</h2>
       <div class="tabs stabs" role="tablist"><button role="tab" id="tabA" aria-selected="true">Altitude</button><button role="tab" id="tabO" aria-selected="false">Moons</button></div>
+      <button class="linkbtn playbtn" id="play" title="Run through the night: the disc turns, moons and shadows move">▶ Play the night</button>
       <span class="note" id="skynote">drag anywhere to set the moment · ← → keys</span></div>
     <svg id="sky" tabindex="0" role="slider" aria-label="Moment in the night" aria-valuetext=""></svg>
     <div class="legend" id="legA"><span><i style="background:#e7eaec"></i>observable</span><span><i style="background:#E2B65C;height:3px"></i>altitude limit</span><span><i style="background:var(--acc)"></i>moment (drag)</span><span><i style="background:linear-gradient(90deg,#3b4652,#1c1f23)"></i>day → twilights → night</span><span class="grow"></span><span id="axisA"></span></div>
@@ -139,7 +140,7 @@
 <dialog id="dlgPlan" class="plan" aria-labelledby="hPlan">
   <h2 id="hPlan" tabindex="-1" autofocus>Plan ahead</h2>
   <form method="dialog" class="dlgx"><button aria-label="Close" title="Close">✕</button></form>
-  <div class="tabs" role="tablist"><button role="tab" id="plS" aria-selected="true">Coming nights</button><button role="tab" id="plP" aria-selected="false">All planets</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="plS" aria-selected="true">Coming nights</button><button role="tab" id="plP" aria-selected="false">All planets</button><button role="tab" id="plY" aria-selected="false">Season</button></div>
   <p class="note" id="plnote"></p>
   <div class="pltable" id="pltable"></div>
   <form method="dialog"><button>Close</button></form>
@@ -149,7 +150,7 @@
   <div id="mapcredit"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
-<script src="js/constellations.js?v=b28e09c888"></script>
-<script type="module" src="js/app.js?v=b28e09c888"></script>
+<script src="js/constellations.js?v=c43cd576b3"></script>
+<script type="module" src="js/app.js?v=c43cd576b3"></script>
 </body>
 </html>
