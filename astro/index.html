@@ -568,15 +568,13 @@ html body .lb aside:not(.min) > .minmeta{display:none!important}
 html body #lbAside.min > .minmeta{display:flex!important;align-items:center;gap:6px;margin:-11px -154px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html body #lbAside.min > #lbModes:not(:empty){display:flex!important;order:1;margin-top:0;margin-right:-154px;align-self:flex-start}   /* folded: under the thumbnails */
 html body #lbAside.min > .skyrow{order:2}
-/* Animation / Labels switches */
+/* view switch: Photo / Animation / Labels / Simulation */
+html body .lb .vseg{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+html body .lb .vseg button{min-height:28px;padding:0 11px;border:0;border-radius:6px;background:none;color:var(--muted);font:500 13px var(--f-body);cursor:pointer;white-space:nowrap}
+html body .lb .vseg button:hover{color:var(--ink)}
+html body .lb .vseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);cursor:default}
+html body .lb .vseg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 html body .lb #lbModes:not(:empty){display:flex;flex-wrap:wrap;gap:6px 18px;align-self:flex-start}
-html body .lb .sw{display:inline-flex;align-items:center;gap:8px;padding:2px 0;border:0;background:none;color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
-html body .lb .sw i{position:relative;width:32px;height:18px;border-radius:9px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s;flex:none}
-html body .lb .sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .2s cubic-bezier(.3,0,.2,1),background .2s}
-html body .lb .sw[aria-checked="true"] i{background:var(--accent);box-shadow:none}
-html body .lb .sw[aria-checked="true"] i::after{transform:translateX(14px);background:#121518}
-html body .lb .sw:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
-@media (prefers-reduced-motion: reduce){html body .lb .sw i,html body .lb .sw i::after{transition:none}}
 html body #lbAside.min > #lbEx:not([hidden]){display:flex!important;flex-wrap:nowrap;overflow-x:auto;margin-top:0;margin-right:-154px;padding:3px 3px 4px;scrollbar-width:thin}
 html body #lbAside.min > #lbEx button{width:44px;height:44px;flex:none}
 html body .lb aside.min > .lbctl{top:12px!important;transform:none!important}
@@ -16514,10 +16512,11 @@ function openLB(i,keepMode){
   if(two){ const c=ITEMS[cmpI]; loadInto($('#lbImg2'),c.img,fin); $('#lbImg2').alt=c.t; $('#lbCap2').textContent=fmtDate(c.date); }
   $('#lbKind').innerHTML=`<i style="background:${colorOf(it)}"></i>${it.kind}`;
   $('#lbTitle').textContent=it.t;
-  /* Animation and Labels as on/off switches; both off = the photo */
-  const sw=(m,txt,tip)=>`<button type="button" class="sw" role="switch" data-m="${m}" aria-checked="${mode===m}"${tip?` title="${tip}"`:''}><i aria-hidden="true"></i>${txt}</button>`;
-  $('#lbModes').innerHTML=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Show labels','Features named by Skyshot'):'')
-    +(exI<0&&it.cat==='planets'&&PLANETS_IN.includes(it.target)&&it.ts?sw('sim','Compare with simulation','The planet as AlachPlanets draws it at the moment of the photo: side by side, swipe, blink or outlines'):'');
+  /* one view at a time: Photo, Animation, Labels, Simulation (only those this photo has; none when it has only the photo) */
+  const sw=(m,txt,tip)=>`<button type="button" data-m="${m}" aria-pressed="${mode===m}"${tip?` title="${tip}"`:''}>${txt}</button>`;
+  const views=(md.anim?sw('anim','Animation'):'')+(md.lab?sw('lab','Labels','Features named by Skyshot'):'')
+    +(exI<0&&it.cat==='planets'&&PLANETS_IN.includes(it.target)&&it.ts?sw('sim','Simulation','The planet as AlachPlanets draws it at the moment of the photo: side by side, swipe, blink or outlines'):'');
+  $('#lbModes').innerHTML=views?`<span class="vseg" role="group" aria-label="View">${sw('still','Photo')}${views}</span>`:'';
   setTimeout(()=>window.cmpSync&&cmpSync(),0);
   const same=ITEMS.filter(x=>x.target===it.target&&x.i!==it.i);
   $('#lbTools').innerHTML=''; $('#lbTools').hidden=true;   /* "Compare with…" removed */
@@ -16589,7 +16588,7 @@ function closeLB(){ const lb=$('#lb'), was=!lb.hidden&&!lb.dataset.closing, i=cu
   lb.hidden=true;document.body.style.overflow=''; window.cmpSync&&cmpSync(); }
 function stepLB(d){const v=visible();if(!v.length)return;let k=v.findIndex(x=>x.i===cur);k=(k+d+v.length)%v.length;openLB(v[k].i);}
 $('#lbClose').onclick=closeLB; $('#lbPrev').onclick=()=>stepLB(-1); $('#lbNext').onclick=()=>stepLB(1);
-$('#lbModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=mode===b.dataset.m?'still':b.dataset.m;openLB(cur,true);}});
+$('#lbModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&mode!==b.dataset.m){mode=b.dataset.m;openLB(cur,true);}});
 $('#lbSky').onclick=()=>{ const i=cur; cmpI=-1;zoom=false;exI=-1; $('#lb').style.pointerEvents='none'; lbPrev=null;
   location.hash='sky'; setView('sky');   /* the map is set on the object under the viewer, then pulls out from it */
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ selectItem(i,HOME.scale*1.1,0); requestAnimationFrame(()=>requestAnimationFrame(()=>lbZoomOut(i))); })); };
