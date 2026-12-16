@@ -4,7 +4,7 @@ import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, tonightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
   dispersionArcsec, refractionDeg, marsLs, marsSeason, elongation, dichotomy,
-} from './ephem.js?v=0ec087bbe9';
+} from './ephem.js?v=09f4258741';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -611,7 +611,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js?v=0ec087bbe9';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=09f4258741';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
@@ -1271,7 +1271,7 @@ function goTo(j) { st.cur = j; evlist(); schedule(); }
 // a link that opens this planet, night and moment (UT in the link, shown in the reader's own settings)
 // Play the night: the moment runs from where it is (or dusk) to dawn in ~15 s; any drag, key or the button stops it
 let playRaf = 0;
-function playStop() { cancelAnimationFrame(playRaf); playRaf = 0; $('play').querySelector('span').textContent = 'Play the night'; $('play').setAttribute('aria-pressed', 'false'); $('play').style.setProperty('--p', 0); }
+function playStop() { cancelAnimationFrame(playRaf); playRaf = 0; $('play').querySelector('span').innerHTML = 'Play<b> the night</b>'; $('play').setAttribute('aria-pressed', 'false'); $('play').style.setProperty('--p', 0); }
 $('play').onclick = () => {
   if (playRaf) return playStop();
   if (!plan) return;
