@@ -49,17 +49,23 @@ $auth = load('auth');
 $token = isset($_COOKIE[COOKIE]) && is_string($_COOKIE[COOKIE]) ? hash('sha256', $_COOKIE[COOKIE]) : '';
 $in = $auth && $token !== '' && isset($auth['devices'][$token]) && $auth['devices'][$token] > time();
 
+// Random bytes and PBKDF2, written out because PHP 5.2 has neither.
 function random($n) {
   if (function_exists('random_bytes')) return random_bytes($n);
-  $strong = false;
-  $b = function_exists('openssl_random_pseudo_bytes') ? openssl_random_pseudo_bytes($n, $strong) : '';
-  if (!$strong || strlen($b) !== $n) out(500, array('error' => 'random'));
+  $b = '';
+  if ($f = @fopen('/dev/urandom', 'rb')) { $b = fread($f, $n); fclose($f); }
+  if (strlen($b) !== $n && function_exists('mcrypt_create_iv')) $b = mcrypt_create_iv($n, MCRYPT_DEV_URANDOM);
+  if (strlen($b) !== $n) out(500, array('error' => 'random'));
   return $b;
 }
-function pin_hash($pin) {   // bcrypt
-  $h = crypt($pin, '$2y$10$' . substr(strtr(base64_encode(random(18)), '+', '.'), 0, 22));
-  if (strlen($h) !== 60) out(500, array('error' => 'hash'));
-  return $h;
+function pin_hash($pin, $salt) {
+  $u = $x = hash_hmac('sha256', $salt . "\0\0\0\1", $pin, true);
+  for ($i = 1; $i < 60000; $i++) { $u = hash_hmac('sha256', $u, $pin, true); $x = $x ^ $u; }
+  return $salt . ':' . bin2hex($x);
+}
+function pin_ok($pin, $stored) {
+  $p = explode(':', $stored);
+  return pin_hash($pin, $p[0]) === $stored;
 }
 function sign_in($auth) {
   $t = bin2hex(random(32));
@@ -81,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($q['a'] === 'setup') {
       if ($auth) out(409, array('error' => 'set'));
       if (!preg_match('/^\d{6,12}$/D', $pin)) out(400, array('error' => 'pin'));
-      sign_in(array('pin' => pin_hash($pin), 'devices' => array()));
+      sign_in(array('pin' => pin_hash($pin, bin2hex(random(16))), 'devices' => array()));
     }
     if (!$auth) out(409, array('error' => 'unset'));
     $ip = hash('sha256', $_SERVER['REMOTE_ADDR']);
@@ -93,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if ($f[0] > time() - 900 && $f[1] === $ip) $mine++;
     }
     if ($mine >= IP_TRIES || count($fails) >= ALL_TRIES) out(429, array('error' => 'wait'));
-    if (crypt($pin, $auth['pin']) !== $auth['pin']) {
+    if (!pin_ok($pin, $auth['pin'])) {
       $fails[] = array(time(), $ip);
       save('fails', $fails);
       out(403, array('error' => 'wrong'));
