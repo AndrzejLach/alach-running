@@ -1,0 +1,7 @@
+# The page is checked on every visit, so a new version is seen at once, and kept out of search engines.
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

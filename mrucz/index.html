@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mrucz</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23f08a2c%22 d=%22M4 4l8 5h8l8-5v14c0 7-5 11-12 11S4 25 4 18z%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1512);--ink:light-dark(#2b1a10,#fbeee3);--soft:light-dark(#6b5546,#cbb3a2);--band:light-dark(#f7a455,#6b3a14);--line:light-dark(#ecdccf,#43342a);--done:light-dark(#233a72,#b9ccff);--on:light-dark(#fff,#14204a);--warn:light-dark(#a5231b,#ffaea6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:820px;margin:auto;padding-inline:16px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--done);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);padding-top:20px}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 14px}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav button{background:var(--bg);border:0;border-radius:12px;min-width:44px;padding:0 14px;font-weight:800}
+[hidden]{display:none!important}
+#date{font-size:19px;font-weight:800;flex:1 1 130px}
+.prog{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#count{font-size:19px;font-weight:800;margin:18px 0 10px}
+.cat{width:170px;display:block;flex:none;margin-bottom:-3px}
+.bar{height:14px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+#fill{height:100%;width:0;background:var(--done);transition:width .25s}
+</style>
+<header><div class="w"><h1 id="title">Mrucz</h1>
+<nav aria-label="Day" id="nav" hidden><button id="prev" aria-label="Previous day">‹</button><span id="date" aria-live="polite"></span><button id="today">Today</button><button id="next" aria-label="Next day">›</button></nav>
+<div class="prog"><p id="count" role="status">Loading…</p>
+<svg class="cat" viewBox="0 0 170 74" aria-hidden="true"><g fill="#2b1a10"><path d="M14 74C8 40 48 20 88 24c34 3 56 22 56 50z"/><path d="M98 46l3-22 14 10h14l14-10 4 24c0 16-11 26-25 26s-24-12-24-28z"/><path d="M20 66c-14-6-16 8-4 8h60c10 0 10-10 0-10z"/></g><g fill="none" stroke="#f7a455" stroke-width="2.5" stroke-linecap="round"><path d="M107 50q5 5 10 0M127 50q5 5 10 0M119 60l3 2 3-2M44 34l4 11M58 29l3 12M72 27l2 12M30 70h46"/></g></svg></div></div>
+<div class="bar" id="bar" role="progressbar" aria-label="Doses given" aria-valuemin="0"><div id="fill"></div></div></header>
+<style>
+#note{margin:16px 0 0;font-weight:700;color:var(--warn)}#note:empty{display:none}
+ul{list-style:none;margin:0;padding:8px 0}
+li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}
+h2{font-size:19px;line-height:1.2;margin:0;font-weight:800}
+li p{margin:3px 0 0;color:var(--soft);font-size:15px}li .dose{color:var(--ink);font-weight:700}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{flex:1 1 96px;min-height:58px;border:2px solid var(--line);border-radius:14px;background:none;padding:6px 8px;line-height:1.25;font-weight:700;touch-action:manipulation}
+.slot small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.slot[aria-pressed=true]{background:var(--done);border-color:var(--done);color:var(--on)}.slot[aria-pressed=true] small{color:inherit}
+.slot[aria-busy=true]{opacity:.6}.slot:disabled{opacity:.45;cursor:default}
+form{max-width:340px;padding:28px 0 60px}label{display:block;font-weight:800;margin:0 0 6px}
+input{width:100%;min-height:52px;font:800 22px/1 Nunito,system-ui,sans-serif;letter-spacing:.2em;padding:0 14px;border:2px solid var(--soft);border-radius:14px;background:none;color:inherit;margin-bottom:16px}
+#enter{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--done);color:var(--on);font-weight:800}
+#lock{border:0;background:none;padding:0 4px;text-decoration:underline}
+footer{padding:14px 0 40px;font-size:14px;color:var(--soft)}
+@media(max-width:560px){li{grid-template-columns:minmax(0,1fr)}.cat{width:130px}h1{font-size:28px}}
+</style>
+<main class="w"><p id="note" role="alert"></p><form id="gate" hidden><label for="pin" id="ask"></label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required>
+<div id="again"><label for="pin2">The same PIN again</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div><button id="enter">Open</button></form>
+<ul id="list"></ul><footer id="foot" hidden><span>Ticks are shared between every device that has the PIN.</span> <button id="lock">Lock this device</button></footer></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+let MEDS=[]; // sent by api.php after the PIN, from meds.php
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const dayNo=(s,from)=>Math.round((parse(s)-parse(from))/864e5)+1;
+let now=iso(new Date()),day=now,ready=false,setup=false,seq=0,doses={};
+const busy=new Set();
+const active=m=>!m.start||(day>=m.start&&dayNo(day,m.start)<=m.days);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const note=t=>{$("note").textContent=t||""};
+
+const dose=(m,i)=>m.dose.filter(([from,slot])=>day>from||(day===from&&i>=slot)).pop()[2];
+// Build the rows for a day; ticks are then patched in place by paint().
+function build(){
+ $("date").textContent=parse(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+ $("today").hidden=day===now;
+ $("list").replaceChildren(...MEDS.filter(m=>!m.start||day>=m.start).map(m=>{
+  const li=el("li"),info=el("div"),ds=m.slots.map((_,i)=>dose(m,i)),same=ds.every(x=>x===ds[0]),on=active(m);
+  info.append(el("h2","",m.name),el("p","dose",(same?ds[0]:ds.join(", then "))+", "+m.freq));
+  if(m.days)info.append(el("p","",on?"Day "+dayNo(day,m.start)+" of "+m.days+", may be extended":m.days+"-day course ended "+parse(shift(m.start,m.days-1)).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", unless the vet extended it"));
+  if(m.note)info.append(el("p","",m.note));
+  const s=el("div","slots");
+  if(on)m.slots.forEach((label,i)=>{const b=el("button","slot",label);b.dataset.k=m.id+"-"+i;b.append(el("small"));
+   b.dataset.d=ds[i]+(m.optional?.includes(i)?", optional":"");b.setAttribute("aria-label",m.name+", "+label+", "+b.dataset.d);b.onclick=()=>toggle(b.dataset.k);s.append(b)});
+  li.append(info,s);return li}));
+ paint();
+}
+function paint(){
+ let done=0,total=0;
+ for(const m of MEDS)if(active(m))m.slots.forEach((_,i)=>{if(!m.optional?.includes(i)){total++;if(doses[m.id+"-"+i]?.done===true)done++}});
+ for(const b of document.querySelectorAll(".slot")){
+  const v=doses[b.dataset.k],on=v?.done===true,t=on&&typeof v.at==="string"?new Date(v.at):null;
+  b.setAttribute("aria-pressed",on);b.setAttribute("aria-busy",busy.has(day+"/"+b.dataset.k));b.disabled=!ready;
+  b.lastChild.textContent=on?"✓ "+(t&&!isNaN(t)?"ticked "+(iso(t)===day?"":t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" ")+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"given"):b.dataset.d;
+ }
+ $("count").textContent=ready?done+" of "+total+" doses given":"Loading…";
+ $("fill").style.width=(ready&&total?done/total*100:0)+"%";
+ $("bar").setAttribute("aria-valuemax",total);$("bar").setAttribute("aria-valuenow",ready?done:0);
+}
+async function api(body){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{
+  const r=await fetch(body?"api.php":"api.php?day="+day,{cache:"no-store",credentials:"same-origin",signal:c.signal,...(body&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});
+  return{status:r.status,data:await r.json()};
+ }finally{clearTimeout(t)}
+}
+function gate(first){
+ setup=first;ready=false;seq++;MEDS=[];doses={};$("list").replaceChildren();
+ const was=$("gate").hidden;
+ for(const i of["nav","foot"])$(i).hidden=true;$("gate").hidden=false;$("again").hidden=!first;$("pin2").required=first;
+ $("title").textContent="Mrucz";$("count").textContent="";$("fill").style.width="0";
+ $("ask").textContent=first?"Choose a PIN, 6 to 12 digits":"PIN";$("pin").autocomplete=first?"new-password":"current-password";$("enter").textContent=first?"Set PIN":"Open";
+ if(was){$("pin").value=$("pin2").value="";$("pin").focus()}
+}
+// Read the day. A reply is dropped if the day changed or a tick was made meanwhile.
+async function refresh(){
+ const mine=++seq;let r;
+ try{r=await api()}catch{}
+ if(mine!==seq)return;
+ if(r?.status===401){note("");return gate(r.data.setup)}
+ if(r?.status!==200||!r.data.meds){
+  $("count").textContent=ready?$("count").textContent:"Not connected";
+  return note(ready?"Can't reach the saved ticks. What you see may be out of date, so check before giving a dose.":"Can't load the saved ticks. Trying again every few seconds.")}
+ const first=JSON.stringify(MEDS)!==JSON.stringify(r.data.meds);
+ MEDS=r.data.meds;doses=r.data.doses;ready=true;note("");
+ $("gate").hidden=true;$("nav").hidden=$("foot").hidden=false;$("title").textContent="Mrucz medicine tracker";
+ first?build():paint();
+}
+async function toggle(k){
+ const d=day,key=d+"/"+k;if(!ready||busy.has(key))return;
+ const done=doses[k]?.done!==true;busy.add(key);seq++;note("");paint();
+ let r;try{r=await api({a:"tick",day:d,k,done})}catch{}
+ busy.delete(key);
+ if(r?.status===401)return gate(r.data.setup);
+ if(r?.status===200&&r.data.dose){if(d===day)doses[k]=r.data.dose;paint()}
+ else{paint();await refresh();note("That tick may not have been saved. Check it and try again.")}
+}
+$("gate").onsubmit=async e=>{
+ e.preventDefault();const pin=$("pin").value;
+ if(setup&&pin!==$("pin2").value)return note("The two PINs are different.");
+ $("enter").disabled=true;note("");let r;
+ try{r=await api({a:setup?"setup":"login",pin})}catch{}
+ $("enter").disabled=false;
+ if(r?.status===200){$("pin").value=$("pin2").value="";return refresh()}
+ if(r?.status===409){setup=!setup;gate(setup);return note(setup?"No PIN is set yet. Choose one.":"A PIN was already set. Enter it.")}
+ note({400:"Use 6 to 12 digits.",403:"Wrong PIN.",429:"Too many wrong PINs. Wait 15 minutes and try again."}[r?.status]||"Can't reach the tracker. Try again.");
+};
+$("lock").onclick=async()=>{let r;try{r=await api({a:"lock"})}catch{}r?.status===200||r?.status===401?gate(false):note("Couldn't lock this device. Try again.")};
+const go=d=>{day=d;doses={};ready=false;note("");build();refresh()};
+$("prev").onclick=()=>go(shift(day,-1));$("next").onclick=()=>go(shift(day,1));$("today").onclick=()=>go(now);
+// Every 10 seconds, and on coming back: pick up other devices' ticks, and move on to the new day.
+const tick=()=>{
+ if(document.hidden||!$("gate").hidden)return;
+ const t=iso(new Date());if(t!==now){const follow=day===now;now=t;if(follow)return go(t);build()}
+ if(!busy.size)refresh();
+};
+setInterval(tick,10000);document.addEventListener("visibilitychange",tick);
+if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5));
+else refresh();
+}
+</script></body></html>

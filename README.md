@@ -9,6 +9,7 @@ Source of Andrzej Lach's site. One folder per page; each maps to a folder on the
 | `running/` | https://www.alach.pl/running/ | `running/` (`sat/` and `avatar.jpg` live only on the server) |
 | `astrosoft/` | https://www.alach.pl/astrosoft/ | `astrosoft/` |
 | `planets/` | https://www.alach.pl/planets/ | `planets/` |
+| `mrucz/` | https://www.alach.pl/mrucz/ | `mrucz/` (`data/` is created by `api.php` and lives only on the server) |
 
 ## Publishing
 
@@ -30,4 +31,6 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
 - **planets/** – AlachPlanets: when each planet can be imaged tonight from the visitor's site, moon events, the disc
   at any moment. Built by `uv run derot web build` in the AlachAstroSoft repo (`out/web/`, copied here as is); data
   2020–2032 in `planets/data/`.
+- **mrucz/** – medicine tracker behind a PIN, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
+  ticks in `data/`. To reset the PIN, delete `mrucz/data/auth.php` on the server; the ticks stay.
 - **home/** – the landing page linking to Astro, Running and Work.
