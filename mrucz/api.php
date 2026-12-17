@@ -12,7 +12,17 @@ header('X-Content-Type-Options: nosniff');
 
 define('GUARD', "<?php exit; ?>\n");
 
-function out($code, $data) { header('X-Robots-Tag: noindex', true, $code); echo json_encode($data); exit; }
+// api.php?remind=6:00 gives the text of a reminder: the doses of that time not ticked yet, or nothing if all are.
+// Add &again=1 for a second reminder, which leaves out optional doses. A phone automation sends it by SMS.
+date_default_timezone_set('Europe/Warsaw');
+define('REMIND', isset($_GET['remind']) && is_string($_GET['remind']) && preg_match('/^\d{1,2}:\d\d$/D', $_GET['remind']) ? $_GET['remind'] : '');
+function say($text) { header('Content-Type: text/plain; charset=utf-8'); echo $text; exit; }
+
+function out($code, $data) {
+  // Trouble must never look like "nothing to give".
+  if (REMIND) say('Mrucz ' . REMIND . ": nie moge sprawdzic, co juz podane. Sprawdz: https://www.alach.pl/mrucz/");
+   header('X-Robots-Tag: noindex', true, $code); echo json_encode($data); exit;
+}
 function path($name) { return dirname(__FILE__) . '/data/' . $name . '.php'; }
 // A file that exists but can't be read stops the request: it must never look like "nothing given".
 function load($name) {
@@ -43,11 +53,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $q = $_GET;
 }
 
+if (REMIND) $q = array('day' => date('Y-m-d'));
 $day = isset($q['day']) && is_string($q['day']) ? $q['day'] : '';
 if (!preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D', $day, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) out(400, array('error' => 'day'));
 $meds = require dirname(__FILE__) . '/meds.php';
 $doses = load($day);
 if (!$doses) $doses = array();
+
+if (REMIND) {
+  $lines = array();
+  foreach ($meds as $med) {
+    if (isset($med['start'])) {
+      $n = round((strtotime($day . ' 12:00') - strtotime($med['start'] . ' 12:00')) / 86400) + 1;
+      if ($n < 1 || $n > $med['days']) continue;
+    }
+    foreach ($med['slots'] as $i => $time) {
+      $k = $med['id'] . '-' . $i;
+      $extra = isset($med['optional']) && in_array($i, $med['optional']);
+      if ($time !== REMIND || !empty($doses[$k]['done']) || ($extra && isset($_GET['again']))) continue;
+      $dose = '';
+      foreach ($med['dose'] as $d) if ($day > $d[0] || ($day === $d[0] && $i >= $d[1])) $dose = $d[2];
+      $dose = strtr($dose, array('¼' => '1/4', '½' => '1/2', '¾' => '3/4', '–' => '-', 'tablet' => 'tabl.', 'capsule' => 'kaps.'));
+      $lines[] = '- ' . $med['name'] . ': ' . $dose . ($extra ? ' (opcjonalnie)' : '');
+    }
+  }
+  say($lines ? 'Mrucz ' . REMIND . (isset($_GET['again']) ? ', jeszcze nie odhaczone' : '') . ":\n" . implode("\n", $lines) . "\nOdhacz: https://www.alach.pl/mrucz/" : '');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   // 60 days back, 2 ahead: enough for corrections, and the folder can't be filled with junk days.
