@@ -24,14 +24,14 @@ nav button{background:var(--bg);border:0;border-radius:12px;min-width:44px;paddi
 #date{font-size:19px;font-weight:800;flex:1 1 130px}
 .prog{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 #count{font-size:19px;font-weight:800;margin:18px 0 10px}
-.cat{width:170px;display:block;flex:none;margin-bottom:-3px}
+.cat{width:170px;height:auto;display:block;flex:none;margin-top:14px;border-radius:24px 24px 0 0}
 .bar{height:14px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
 #fill{height:100%;width:0;background:var(--done);transition:width .25s}
 </style>
 <header><div class="w"><h1>Mrucz medicine tracker</h1>
 <nav aria-label="Day" id="nav"><button id="prev" aria-label="Previous day">‹</button><span id="date" aria-live="polite"></span><button id="today">Today</button><button id="next" aria-label="Next day">›</button></nav>
 <div class="prog"><p id="count" role="status">Loading…</p>
-<svg class="cat" viewBox="0 0 170 74" aria-hidden="true"><g fill="#2b1a10"><path d="M14 74C8 40 48 20 88 24c34 3 56 22 56 50z"/><path d="M98 46l3-22 14 10h14l14-10 4 24c0 16-11 26-25 26s-24-12-24-28z"/><path d="M20 66c-14-6-16 8-4 8h60c10 0 10-10 0-10z"/></g><g fill="none" stroke="#f7a455" stroke-width="2.5" stroke-linecap="round"><path d="M107 50q5 5 10 0M127 50q5 5 10 0M119 60l3 2 3-2M44 34l4 11M58 29l3 12M72 27l2 12M30 70h46"/></g></svg></div></div>
+<img class="cat" src="img/mrucz.jpg" width="480" height="480" alt="Mrucz, a black-and-white cat, looking at the camera"></div></div>
 <div class="bar" id="bar" role="progressbar" aria-label="Doses given" aria-valuemin="0"><div id="fill"></div></div></header>
 <style>
 #note{margin:16px 0 0;font-weight:700;color:var(--warn)}#note:empty{display:none}
@@ -44,10 +44,17 @@ li p{margin:3px 0 0;color:var(--soft);font-size:15px}li .dose{color:var(--ink);f
 .slot small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
 .slot[aria-pressed=true]{background:var(--done);border-color:var(--done);color:var(--on)}.slot[aria-pressed=true] small{color:inherit}
 .slot[aria-busy=true]{opacity:.6}.slot:disabled{opacity:.45;cursor:default}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:24px}
+.pics img{display:block;width:100%;height:auto;border-radius:14px}.pics img:first-child{grid-column:1/-1}
 footer{padding:14px 0 40px;font-size:14px;color:var(--soft)}
 @media(max-width:560px){li{grid-template-columns:minmax(0,1fr)}.cat{width:130px}h1{font-size:28px}}
 </style>
-<main class="w"><p id="note" role="alert"></p><ul id="list"></ul><footer>Ticks are shared between every device that opens this page.</footer></main>
+<main class="w"><p id="note" role="alert"></p><ul id="list"></ul><section class="pics" aria-label="Photos of Mrucz">
+<img src="img/sleeping.jpg" width="1400" height="700" loading="lazy" alt="Mrucz asleep on a rug">
+<img src="img/profile.jpg" width="640" height="640" loading="lazy" alt="Mrucz in profile">
+<img src="img/looking-up.jpg" width="640" height="640" loading="lazy" alt="Mrucz looking up">
+<img src="img/basket.jpg" width="640" height="640" loading="lazy" alt="Mrucz in front of his basket">
+</section><footer>Ticks are shared between every device that opens this page.</footer></main>
 <script>
 {
 const $=i=>document.getElementById(i);
