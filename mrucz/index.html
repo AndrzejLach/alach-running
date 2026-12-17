@@ -16,7 +16,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--tile)
 img{display:block}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 .hero{position:relative;height:min(60svh,540px);min-height:380px;background:#111110;color:#fff;overflow:hidden}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:opacity 1.2s}.hero img.in{opacity:0}
+#hold{position:absolute;z-index:1;top:14px;right:14px;width:46px;height:46px;border-radius:23px;display:grid;place-items:center;background:#11111080;color:#fff}
+#hold svg{width:18px;height:18px;fill:currentColor}#hold .go,#hold[aria-pressed=true] .st{display:none}#hold[aria-pressed=true] .go{display:block}
 .cap{position:absolute;inset:auto 0 0;padding:110px 20px 44px;background:linear-gradient(#11111000,#111110b8 55%,#111110e6)}
 h1{font-size:clamp(60px,9vw,128px);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:0 0 12px -.04em}
 #count{font-size:19px;font-weight:600;margin:0 0 12px}
@@ -61,6 +63,7 @@ footer{padding-top:20px;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div class="page">
 <header class="hero"><img src="img/hero-1440.jpg" srcset="img/hero-720.jpg 720w,img/hero-1440.jpg 1440w" sizes="(min-width:680px) 57svh,100vw" width="1440" height="2558" fetchpriority="high" alt="Mrucz, a black-and-white cat with yellow-green eyes, looking straight at the camera">
+<button id="hold" aria-label="Pause the photos" aria-pressed="false"><svg class="st" viewBox="0 0 18 18"><path d="M4 3h3.5v12H4zM10.500 3H14v12h-3.500z"/></svg><svg class="go" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z"/></svg></button>
 <div class="cap"><h1>Mrucz</h1><p id="count" role="status">Loading…</p>
 <div class="bar" id="bar" role="progressbar" aria-label="Doses given" aria-valuemin="0"><div id="fill"></div></div></div></header>
 <main><nav aria-label="Day"><button id="prev" aria-label="Previous day"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5"/></svg></button><span id="date" aria-live="polite"></span><button id="today">Today</button><button id="next" aria-label="Next day"><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button></nav>
@@ -156,6 +159,20 @@ async function toggle(k){
 }
 const go=d=>{hush();day=d;doses={};ready=false;note("");build();refresh()};
 $("prev").onclick=()=>go(shift(day,-1));$("next").onclick=()=>go(shift(day,1));$("today").onclick=()=>go(now);
+// The big photo fades to the next one every 8 seconds; a tap on it goes on at once. Each file loads only when its turn comes.
+const PICS=[["hero-1440","looking straight at the camera"],["window","sitting on a window sill"],["curled","curled up on a rug"],["sitting","sitting up on a wooden floor"],["wicker","sitting in a wicker basket"],["blanket","sitting on a sofa by a colourful blanket"]];
+const hero=document.querySelector(".hero"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+let pic=0,held=calm.matches,turn=0;
+const hold=v=>{held=v;$("hold").setAttribute("aria-pressed",v);$("hold").setAttribute("aria-label",v?"Play the photos":"Pause the photos");wait()};
+function wait(){clearTimeout(turn);if(!held)turn=setTimeout(next,8000)}
+async function next(){
+ clearTimeout(turn);if(document.hidden)return wait();
+ const n=(pic+1)%PICS.length,im=new Image();im.alt="Mrucz "+PICS[n][1];im.className="in";im.src="img/"+PICS[n][0]+".jpg";
+ pic=n;try{await im.decode()}catch{return wait()}
+ const old=[...hero.querySelectorAll("img")];old.at(-1).after(im);void im.offsetWidth;im.className="";
+ setTimeout(()=>old.forEach(o=>o.remove()),calm.matches?0:1300);wait();
+}
+$("hold").onclick=()=>hold(!held);hero.onclick=e=>{if(!e.target.closest("button"))next()};hold(held);
 // Every 10 seconds, and on coming back: pick up other devices' ticks. The page goes to today by itself
 // when the date changes, and when it is opened again after 5 minutes or more.
 let seen=Date.now();
