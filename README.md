@@ -31,6 +31,6 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
 - **planets/** – AlachPlanets: when each planet can be imaged tonight from the visitor's site, moon events, the disc
   at any moment. Built by `uv run derot web build` in the AlachAstroSoft repo (`out/web/`, copied here as is); data
   2020–2032 in `planets/data/`.
-- **mrucz/** – medicine tracker behind a PIN, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
-  ticks in `data/`. To reset the PIN, delete `mrucz/data/auth.php` on the server; the ticks stay.
+- **mrucz/** – medicine tracker, open to anyone with the address, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
+  ticks in `data/` (works on the server's PHP 5.2: no newer syntax).
 - **home/** – the landing page linking to Astro, Running and Work.
