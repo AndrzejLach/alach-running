@@ -1,0 +1,48 @@
+# Makes sure every line of server/htaccess-lines.txt is in public_html/alach/.htaccess on the server.
+# The existing file (rules for older projects may live there) is downloaded, kept as .htaccess.bak-<UTC time> beside it,
+# and only the missing lines are appended; nothing else in it changes. Runs when server/htaccess-lines.txt changes.
+# Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (same as deploy.yml).
+name: Server .htaccess lines
+on:
+  push:
+    branches: [main]
+    paths: ['server/htaccess-lines.txt']
+concurrency: deploy
+jobs:
+  htaccess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Add missing lines
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          ftp() { lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" -e "set ftp:use-feat false; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 30; $1; bye"; }
+          base=""
+          for cand in "domains/pleksik.linuxpl.info/public_html/alach" "."; do
+            if ftp "cls -1 '$cand/running/sat/index.json'" >/dev/null 2>&1; then base="$cand"; break; fi
+          done
+          [ -n "$base" ] || { echo "::error::could not find the alach.pl folder on the FTP account"; exit 1; }
+          if ftp "cls -1 '$base/.htaccess'" >/dev/null 2>&1; then
+            ftp "get '$base/.htaccess' -o current.htaccess" >/dev/null
+            had=$(wc -l < current.htaccess)
+          else
+            : > current.htaccess; had=none
+          fi
+          cp current.htaccess new.htaccess
+          [ -s new.htaccess ] && [ -n "$(tail -c1 new.htaccess)" ] && echo >> new.htaccess
+          added=""
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            grep -qxF "$line" current.htaccess || { echo "$line" >> new.htaccess; added="$added [$line]"; }
+          done < server/htaccess-lines.txt
+          if [ -z "$added" ]; then echo "::notice title=htaccess::all lines already there (file had $had lines)"; exit 0; fi
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          [ "$had" != none ] && ftp "put current.htaccess -o '$base/.htaccess.bak-$stamp'" >/dev/null
+          ftp "put new.htaccess -o '$base/.htaccess'" >/dev/null
+          echo "::notice title=htaccess::file had $had lines; added$added; backup .htaccess.bak-$stamp"
+          echo "::notice title=htaccess directives::$(grep -oE '^[[:space:]]*[A-Za-z]+' new.htaccess | tr -d ' \t' | sort | uniq -c | tr '\n' ' ')"
