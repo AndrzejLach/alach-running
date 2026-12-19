@@ -148,20 +148,6 @@ header>div:has(#ct){min-width:0}
 @media (min-width:761px){
   .card .live{min-height:1.4em;line-height:1.4}
 }
-/* tools: AlachPlanets and AlachAstroSoft under the three cards */
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;animation:cardin 1s .15s cubic-bezier(.65,0,.25,1) both}
-.tool{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:calc(var(--r) - 4px);color:var(--ink);text-decoration:none;
-  background:rgba(18,21,24,.32);border-left:1px solid color-mix(in srgb,var(--c) 50%,transparent);
-  backdrop-filter:blur(22px) saturate(1.2) brightness(.8);-webkit-backdrop-filter:blur(22px) saturate(1.2) brightness(.8);transition:background .2s}
-.tool:hover{background:rgba(18,21,24,.5)}
-.tool:focus-visible{outline:2px solid var(--sel,#3ee0d0);outline-offset:2px}
-.tool i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.tool b{font-family:var(--f-display);font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.tool b span{color:var(--c)}
-.tool em{font-style:normal;font-size:13px;color:var(--muted);margin-left:auto;text-align:right}
-.tool svg{width:15px;height:15px;flex:none;color:var(--muted);transition:transform .2s,color .2s}
-.tool:hover svg{transform:translateX(3px);color:var(--ink)}
-@media (max-width:640px){.tools{grid-template-columns:1fr;gap:10px;margin-top:10px}.tool em{display:none}.tool b{margin-right:auto}}
 </style>
 </head>
 <body>
@@ -192,12 +178,8 @@ header>div:has(#ct){min-width:0}
         <div class="path"><span>linkedin.com/in/lachandrzej</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div>
     </a>
   </nav>
-  <nav class="tools" aria-label="Tools for planetary imagers">
-    <a class="tool" href="/planets/" style="--c:#8ED6FF"><i></i><b>Alach<span>Planets</span></b><em>When to image each planet tonight</em><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    <a class="tool" href="/astrosoft/" style="--c:#FF7A59"><i></i><b>Alach<span>AstroSoft</span></b><em>Planetary imaging app for Mac</em><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-  </nav>
 </main>
-<footer><span>© <span id="y"></span> Andrzej Lach</span><a id="cap" href="/astro/"><span class="dot"></span><span><b></b> <span class="dt"></span></span></a></footer>
+<footer><span>© <span id="y"></span> Andrzej Lach<a class="soft" href="/astrosoft/">Alach<b class="acc-soft">AstroSoft</b> · planetary imaging app for Mac</a><a class="soft" href="/planets/">Alach<b class="acc-planets">Planets</b> · planets tonight</a></span><a id="cap" href="/astro/"><span class="dot"></span><span><b></b> <span class="dt"></span></span></a></footer>
 <div id="prog"><i></i></div>
 <script>
 document.getElementById('y').textContent=new Date().getFullYear();
