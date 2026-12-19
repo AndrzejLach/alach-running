@@ -95,7 +95,7 @@ def menu(key: str, absolute: bool) -> str:
     rows = [f'<a href="{link("/", absolute)}" style="--c:var(--ink,var(--fg))"><i></i><b>Home</b><small>alach.pl</small></a><hr>']
     for k, label, path, line, dot in PAGES:
         cur = ' aria-current="page"' if k == key else ""
-        here = "<em>you are here</em>" if k == key else ""
+        here = ""
         rows.append(f'<a href="{link(path, absolute)}"{cur} style="--c:{dot}"><i></i><b>{label}</b><small>{line}</small>{here}</a>')
     rows.append(f'<a href="{WORK}" target="_blank" rel="noopener" style="--c:#CBD5E1"><i></i><b>Work</b><small>LinkedIn</small>'
                 '<em aria-label="opens in a new tab">↗</em></a>')
