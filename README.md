@@ -33,7 +33,7 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
   2020–2032 in `planets/data/`.
 - **mrucz/** – medicine tracker, open to anyone with the address, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
   ticks in `data/` (works on the server's PHP 5.2: no newer syntax).
-- **home/** – the landing page: a row of links to every page under the name, cards for Astro, Running and Work, tool
+- **home/** – the landing page: cards for Astro, Running and Work, tool
   cards for Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
   `.htaccess`), `sitemap.xml` and `robots.txt`.
 
@@ -48,4 +48,4 @@ footer live once in `tools/sitenav.py`, which writes them into astro, astrosoft 
     python3 tools/sitenav.py --check   # exit 1 if a page is out of date
 
 Planets is built in the AlachAstroSoft repo (`web/`) and carries its own copy of the menu; change both together.
-Home has its own row of the same links.
+Home links to every page through its cards (no menu).
