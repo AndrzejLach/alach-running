@@ -45,13 +45,25 @@ header.mast .wrap{display:flex;align-items:center;justify-content:space-between;
 .brand .bt a{color:inherit;text-decoration:none;text-underline-offset:5px;text-decoration-thickness:2px}
 .brand .bt a:hover{text-decoration-line:underline}
 .brand .bt span{color:var(--astro);letter-spacing:-.01em}
-.sites{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:6px;font-size:12px;line-height:1.3}
-.sites a{color:var(--muted);opacity:.75;text-decoration:none;padding-bottom:1px;border-bottom:1px solid transparent;transition:color .2s,opacity .2s}
-.sites a:hover{opacity:1;color:var(--ink)}
-.sites a[aria-current="page"]{opacity:1;color:var(--ink);border-bottom-color:color-mix(in srgb,var(--astro) 55%,transparent)}
-nav.links{display:flex;gap:22px;font-size:14px}
-nav.links a{color:var(--muted);text-decoration:none;transition:color .2s}
-nav.links a:hover{color:var(--ink)}
+/* section bar: the page's sections under the masthead, sticky, the one in view underlined */
+.secbar{position:sticky;top:0;z-index:5;background:rgba(18,21,24,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:10px}
+.secbar .wrap{display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none;font-size:14px}
+.secbar .wrap::-webkit-scrollbar{display:none}
+.secbar a{flex:none;color:var(--muted);text-decoration:none;padding:13px 0 11px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.secbar a:hover{color:var(--ink)}
+.secbar a.on{color:var(--ink);border-bottom-color:var(--astro)}
+.secbar a:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.secbar .grow{flex:1}
+.secbar a.sdl{padding:6px 14px;border:0;border-radius:8px;background:var(--astro);color:#2a0e05;font-weight:600}
+.secbar a.sdl:hover{color:#2a0e05;filter:brightness(1.08)}
+html{scroll-padding-top:56px}
+/* link to the web planner under the Explore pictures */
+.webplan{display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(23,27,31,.7);color:var(--ink);text-decoration:none;font-size:15px;transition:border-color .2s}
+.webplan:hover{border-color:#8ED6FF}
+.webplan i{width:8px;height:8px;border-radius:50%;background:#8ED6FF;flex:none}
+.webplan span{color:var(--muted)}.webplan b{color:var(--ink);font-weight:600}
+.webplan em{font-style:normal;color:#8ED6FF;margin-left:auto;white-space:nowrap}
+@media (max-width:620px){.webplan{flex-wrap:wrap}.webplan em{margin-left:20px}}
 
 /* the real sky behind the page (5,000 brightest stars), three depth layers that drift at different speeds */
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block}
@@ -166,7 +178,7 @@ footer nav{display:flex;gap:18px}
   .steps{grid-template-columns:1fr}
 }
 @media (max-width:620px){
-  nav.links{display:none}
+  .secbar .wrap{gap:20px}.secbar .grow,.secbar a.sdl{display:none}
   .brand .bt{font-size:24px}.brand img{width:42px;height:42px}
   .grid,.flow{grid-template-columns:1fr}
   .flow div{border-right:0}
@@ -175,24 +187,58 @@ footer nav{display:flex;gap:18px}
   .btn{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+/*sitenav:css*/
+/* site menu (tools/sitenav.py): the brand button opens the alach.pl pages */
+:where([data-sitenav]){display:inline-flex;align-items:center;gap:0;margin:0;padding:3px 10px 3px 3px;margin-left:-3px;border:0;border-radius:999px;background:none;
+  color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-sitenav]:hover,[data-sitenav][aria-expanded=true]{background:color-mix(in srgb,currentColor 9%,transparent)}
+[data-sitenav]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+[data-sitenav]>img{margin-right:14px}
+[data-sitenav]>svg.sn-chev{width:13px;height:9px;flex:none;margin-left:9px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+[data-sitenav][aria-expanded=true]>svg.sn-chev{transform:rotate(180deg)}
+.sn-menu{position:fixed;z-index:1000;width:300px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink,var(--fg));
+  box-shadow:0 18px 50px rgba(0,0,0,.45);font:400 14px/1.35 var(--f-body,Geist,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-align:left}
+.sn-menu[hidden]{display:none}
+.sn-menu:not([hidden]){animation:snIn .16s cubic-bezier(.2,.7,.2,1);transform-origin:top left}
+@keyframes snIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.sn-menu a{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none}
+.sn-menu a:hover,.sn-menu a[aria-current=page]{background:color-mix(in srgb,currentColor 7%,transparent)}
+.sn-menu a:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.sn-menu i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sn-menu b{font-weight:600}
+.sn-menu small{grid-column:2;font-size:12.5px;color:var(--muted)}
+.sn-menu em{grid-column:3;grid-row:1/3;font-style:normal;font-size:12px;color:var(--muted)}
+.sn-menu a[aria-current=page] em{color:var(--sn-acc,var(--muted))}
+.sn-menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+@media (max-width:700px){.sn-menu a{padding:11px 12px}}
+/* footer line with every page */
+.sn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:18px max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);font:400 13px/1.4 var(--f-body,Geist,system-ui,sans-serif);color:var(--muted);letter-spacing:0;text-transform:none}
+.sn-foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sn-foot a{color:var(--muted);text-decoration:none}
+.sn-foot a:hover,.sn-foot a[aria-current=page]{color:var(--ink,var(--fg))}
+.sn-foot .sn-wm{font-weight:700;color:var(--ink,var(--fg))}
+.sn-foot .sn-c{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.sn-menu,[data-sitenav]>svg.sn-chev{animation:none;transition:none}}
+/*/sitenav:css*/
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
 <header class="mast">
   <div class="wrap">
     <div class="brand">
-      <a class="home" href="/" title="alach.pl"><img src="img/avatar.jpg" alt="Andrzej Lach — alach.pl home" width="48" height="48"></a>
-      <div><p class="bt"><a href="/" title="alach.pl">Alach</a><span>AstroSoft</span></p><nav class="sites" aria-label="alach.pl sites"><a href="/astro/">Astro</a><a href="/astrosoft/" aria-current="page">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work</a></nav></div>
+      <p class="bt"><button type="button" data-sitenav aria-haspopup="true" aria-expanded="false" aria-controls="snMenu" title="alach.pl pages"><img src="img/avatar.jpg" alt="" width="48" height="48">Alach<span>AstroSoft</span><svg class="sn-chev" viewBox="0 0 13 9" aria-hidden="true"><path d="M1.5 2l5 5 5-5"/></svg></button></p>
     </div>
-    <nav class="links" aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#explore">Explore</a>
-      <a href="#accuracy">Accuracy</a>
-      <a href="#test">Test it</a>
-      <a href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub</a>
-    </nav>
   </div>
 </header>
+<nav class="secbar" id="secbar" aria-label="On this page">
+  <div class="wrap">
+    <a href="#features">Features</a><a href="#explore">Explore</a><a href="#accuracy">Accuracy</a><a href="#test">Test it</a><a href="#releases">Release notes</a>
+    <span class="grow"></span>
+    <a class="ext" href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="sdl" href="https://github.com/AndrzejLach/AlachAstroSoft/releases/latest/download/AlachAstroSoft-arm64.zip">Download</a>
+  </div>
+</nav>
 
 <main>
   <div class="hero">
@@ -349,6 +395,7 @@ footer nav{display:flex;gap:18px}
         <figure class="media rv"><img src="img/planner.jpg?v=0174" width="1600" height="1000" loading="lazy" alt="Explore → Ephemeris: the night planner with dark hours, the planet's altitude, the disc at a moment and the night's events">
           <figcaption>Night planner: how long the planet can be imaged and when, its altitude, the disc at any moment and the night's events.</figcaption></figure>
       </div>
+      <a class="webplan rv" href="/planets/"><i></i><span><b>The planner also runs in your browser:</b> AlachPlanets, on any computer or phone, no download.</span><em>Open AlachPlanets →</em></a>
     </div>
   </section>
 
@@ -473,12 +520,12 @@ footer nav{display:flex;gap:18px}
 
 <footer>
   <div class="wrap">
-    <span>© <span id="y">2026</span> Andrzej Lach · AlachAstroSoft is free software under the
+    <span>AlachAstroSoft is free software under the
       <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener">MPL-2.0</a> · Stars: Yale Bright Star Catalogue via
       <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a></span>
-    <nav aria-label="Site"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="https://github.com/AndrzejLach/AlachAstroSoft" target="_blank" rel="noopener">GitHub</a></nav>
   </div>
 </footer>
+<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/" aria-current="page">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach</span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
 
 <script src="/running/stars.js"></script>
 <script>
@@ -536,7 +583,7 @@ footer nav{display:flex;gap:18px}
   }
   size();
 }
-document.getElementById('y').textContent = new Date().getFullYear();
+
 (function(){
   var els = document.querySelectorAll('.rv');
   if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
@@ -546,5 +593,29 @@ document.getElementById('y').textContent = new Date().getFullYear();
   els.forEach(function(e){ io.observe(e); });
 })();
 </script>
+<script>
+/* section bar: underline the section in view */
+{const bar=[...document.querySelectorAll('#secbar a[href^="#"]')],secs=bar.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)bar.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.parentElement.scrollTo({left:a.offsetLeft-24,behavior:'smooth'})})},{rootMargin:'-35% 0px -60% 0px'});
+secs.forEach(s=>spy.observe(s))}
+</script>
+<!--sitenav:menu-->
+<nav class="sn-menu" id="snMenu" aria-label="alach.pl pages" hidden><a href="/" style="--c:var(--ink,var(--fg))"><i></i><b>Home</b><small>alach.pl</small></a><hr><a href="/astro/" style="--c:#8ED6FF"><i></i><b>Astro</b><small>Photo gallery and sky map</small></a><a href="/planets/" style="--c:#8ED6FF"><i></i><b>Planets</b><small>When to image each planet tonight</small></a><a href="/astrosoft/" aria-current="page" style="--c:#FF7A59"><i></i><b>AstroSoft</b><small>Planetary imaging app for Mac</small><em>you are here</em></a><a href="/running/" style="--c:#FFA62B"><i></i><b>Running</b><small>Every run since 2013 on a map</small></a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener" style="--c:#CBD5E1"><i></i><b>Work</b><small>LinkedIn</small><em aria-label="opens in a new tab">↗</em></a></nav>
+<script>
+/* site menu (tools/sitenav.py): any [data-sitenav] button opens #snMenu under itself */
+(()=>{const m=document.getElementById('snMenu');if(!m)return;let cur=null;
+const place=b=>{const r=b.getBoundingClientRect(),w=innerWidth;
+  if(w<=700){m.style.left='12px';m.style.right='12px';m.style.width='auto'}else{m.style.right='';m.style.width='';m.style.left=Math.max(8,Math.min(r.left,w-308))+'px'}
+  m.style.top=Math.round(r.bottom+8)+'px'};
+const close=f=>{if(!cur)return;m.hidden=true;cur.setAttribute('aria-expanded','false');if(f)cur.focus();cur=null};
+const open=b=>{close();cur=b;place(b);m.hidden=false;b.setAttribute('aria-expanded','true')};
+document.querySelectorAll('[data-sitenav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();cur===b?close():open(b)}));
+m.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>close());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){e.stopPropagation();close(true)}},true);
+addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&innerWidth>700)place(cur)},{passive:true});
+})();
+</script>
+<!--/sitenav:menu-->
 </body>
 </html>

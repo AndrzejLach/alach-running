@@ -4,7 +4,7 @@ import {
   D, Pack, Ephemeris, jdFromMs, msFromJd, nightOf, tonightOf, nightPlan, altaz, airmass, parallactic,
   geometry, moonsAt, sunDir, nightEvents, grsLon, SUN_HORIZON, gast, constellation, magnitude, moonInfo,
   dispersionArcsec, refractionDeg, marsLs, marsSeason, elongation, dichotomy,
-} from './ephem.js?v=63840d8063';
+} from './ephem.js?v=4b3e5574c4';
 
 const $ = id => document.getElementById(id);
 const NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' };
@@ -627,7 +627,7 @@ function layout(ringB) {
 const starCv = $('stars'), starCat = [];
 // the catalogue (77 kB) loads after the first picture is up; the sky fades in when it arrives
 function loadStars() {
-  const el = document.createElement('script'); el.src = 'js/stars.js?v=63840d8063';
+  const el = document.createElement('script'); el.src = 'js/stars.js?v=4b3e5574c4';
   el.onload = () => { buildStars(); starKey = ''; schedule(); };
   document.head.append(el);
 }
@@ -1710,16 +1710,23 @@ for (const seg of document.querySelectorAll('.seg')) {
   place();
 }
 
+// site menu: the brand opens the alach.pl pages
+function siteOpen(open) { $('sitemenu').hidden = !open; $('sitebtn').setAttribute('aria-expanded', open); }
+$('sitebtn').onclick = e => { e.stopPropagation(); setOpen(false); siteOpen($('sitemenu').hidden); };
+$('sitemenu').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => { if (!$('sitemenu').hidden) siteOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sitemenu').hidden) { siteOpen(false); $('sitebtn').focus(); } });
+
 // settings menu (times, disc orientation, zoom, names, orbits, night vision)
 function setOpen(open) { $('setmenu').hidden = !open; $('setbtn').setAttribute('aria-expanded', open); }
-$('setbtn').onclick = e => { e.stopPropagation(); setOpen($('setmenu').hidden); };
+$('setbtn').onclick = e => { e.stopPropagation(); siteOpen(false); setOpen($('setmenu').hidden); };
 $('setmenu').onclick = e => e.stopPropagation();
 document.addEventListener('click', () => { if (!$('setmenu').hidden) setOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setmenu').hidden) { setOpen(false); $('setbtn').focus(); } });
 for (const b of document.querySelectorAll('#mtabs button[data-mt]')) b.onclick = () => setMt(st.mt === b.dataset.mt ? '' : b.dataset.mt);
 $('mclose').onclick = () => setMt('');
 $('mscrim').onclick = () => setMt('');
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && MQ.matches && st.mt && $('cal').hidden && $('setmenu').hidden) setMt(''); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MQ.matches && st.mt && $('cal').hidden && $('setmenu').hidden && $('sitemenu').hidden) setMt(''); });
 MQ.addEventListener('change', placePanels);
 placePanels();
 
