@@ -1,8 +1,8 @@
 // AlachPlanets offline: the page, its code and every night already opened keep working without a network
 // (at the telescope). Page and code: network first (an update shows at once), the cache when offline.
 // Packs, maps, fonts, pictures: from the cache, refreshed in the background.
-const CACHE = 'alachplanets-bfa03b65b4';
-const SHELL = ['./', 'index.html', 'css/tonight.css?v=bfa03b65b4', 'js/app.js?v=bfa03b65b4', 'js/ephem.js?v=bfa03b65b4', 'js/constellations.js?v=bfa03b65b4', 'js/stars.js?v=bfa03b65b4',
+const CACHE = 'alachplanets-63840d8063';
+const SHELL = ['./', 'index.html', 'css/tonight.css?v=63840d8063', 'js/app.js?v=63840d8063', 'js/ephem.js?v=63840d8063', 'js/constellations.js?v=63840d8063', 'js/stars.js?v=63840d8063',
   'fonts/Geist-Regular.woff2', 'fonts/Geist-Medium.woff2', 'fonts/Geist-SemiBold.woff2', 'img/avatar.jpg', 'data/manifest.json'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
