@@ -34,7 +34,7 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
 - **mrucz/** – medicine tracker, open to anyone with the address, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
   ticks in `data/` (works on the server's PHP 5.2: no newer syntax).
 - **home/** – the landing page: cards for Astro, Running and Work, footer links to
-  cards for Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
+  Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
   `.htaccess`, added by the "Server .htaccess lines" workflow from `server/htaccess-lines.txt`), `sitemap.xml` and `robots.txt`.
 
 ## Navigation
