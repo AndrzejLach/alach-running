@@ -78,50 +78,88 @@ header.mast .wrap{display:flex;align-items:center;gap:16px;padding-top:max(28px,
 </header>
 
 <style>
-.live{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;padding-bottom:56px}
-.frame{position:relative;aspect-ratio:3/2;background:#000;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5)}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
-.frame img.dim{opacity:.35;filter:grayscale(1)}
-.frame .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);font-size:15px}
-.frame .empty[hidden]{display:none}
-.stamp{position:absolute;left:14px;bottom:12px;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,.55);font:500 13px/1.2 var(--mono);color:#dfe6ea;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.side h1{font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:6px 0 12px}
-.side h1 span{color:var(--sky)}
-.side p.lead{color:var(--muted);font-size:16px;margin-bottom:22px}
-.pill{display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 10px;border-radius:999px;background:var(--chip);font-weight:600;font-size:14px}
+header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0))}
+.hero{position:relative;height:100vh;height:100svh;min-height:420px;background:#000;overflow:hidden}
+.pic{position:absolute;inset:0}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.hero img.dim{opacity:.35;filter:grayscale(1)}
+.hero .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);font-size:16px}
+.hero .empty[hidden]{display:none}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:60px 0 max(22px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}
+.bar .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 11px;border-radius:999px;background:rgba(23,27,31,.8);font-weight:600;font-size:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pill i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
-.pill.live i{background:var(--ok);box-shadow:0 0 0 0 rgba(95,224,160,.6);animation:pulse 2s infinite}
+.pill.live i{background:var(--ok);animation:pulse 2s infinite}
 .pill.off i{background:var(--warn)}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,224,160,0)}100%{box-shadow:0 0 0 0 rgba(95,224,160,0)}}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,224,160,0)}0%{box-shadow:0 0 0 0 rgba(95,224,160,.6)}}
+.stamp{font:500 14px/1.2 var(--mono);color:#dfe6ea}
+.stamp[hidden]{display:none}
+.chip{padding:5px 11px;border-radius:999px;background:rgba(255,184,107,.16);color:#ffd9ad;font-size:13px}
+.chip[hidden]{display:none}
+.bar .grow{flex:1}
+.fs{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:rgba(23,27,31,.8);color:var(--ink);font:600 14px var(--f);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fs:hover{background:rgba(40,46,52,.9)}
+.fs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero.max{position:fixed;inset:0;z-index:2000;height:100%}
+.hero:fullscreen{height:100%}
+.hero:fullscreen .bar,.hero.max .bar{opacity:0;transition:opacity .4s}
+.hero:fullscreen:hover .bar,.hero.max:hover .bar,.hero.show .bar{opacity:1}
+body.locked{overflow:hidden}
+.info{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px 56px;padding-top:48px;padding-bottom:56px;align-items:start}
+.info h1{font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin-bottom:14px}
+.info h1 span{color:var(--sky)}
+.info p.lead{color:var(--muted);font-size:17px;max-width:60ch}
+.info p.lead+p{margin-top:12px;color:#ffd9ad;font-size:15px}
+.info p[hidden]{display:none}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
 .facts dt{color:var(--muted)}
 .facts dd{font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
-.note{margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(255,184,107,.1);border:1px solid rgba(255,184,107,.3);color:#ffd9ad;font-size:14px}
-.note[hidden]{display:none}
-.side a.full{display:inline-block;margin-top:18px;color:var(--sky);font-weight:600;text-decoration:none;font-size:15px}
-.side a.full:hover{text-decoration:underline}
-@media (max-width:900px){.live{grid-template-columns:minmax(0,1fr);gap:22px}.side h1{margin-top:12px}}
+.info a.full{display:inline-block;margin-top:16px;color:var(--sky);font-weight:600;text-decoration:none;font-size:15px}
+.info a.full:hover{text-decoration:underline}
+@media (max-width:900px){.info{grid-template-columns:minmax(0,1fr);padding-top:32px}
+  #fsText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .bar .chip{display:none}
+  header.mast{position:static;background:none}
+  .hero{height:auto;min-height:0;overflow:visible}
+  .pic{position:relative;aspect-ratio:3/2}
+  .bar{position:static;padding:12px 0 14px;background:#000}
+  .bar .stamp{font-size:12px}
+  .fs{min-height:40px;padding:0 12px}
+  .hero.max .pic,.hero:fullscreen .pic{position:absolute;inset:0;aspect-ratio:auto}
+  .hero.max .bar,.hero:fullscreen .bar{position:absolute;padding-top:40px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}}
 </style>
 <main>
-<section class="wrap live" aria-label="Live sky">
-  <figure class="frame">
+<section class="hero" id="hero" aria-label="Live sky">
+  <div class="pic">
     <img id="sky" alt="The whole sky over Gdynia, from the all-sky camera" hidden>
     <div class="empty" id="empty">Waiting for the first picture from the camera…</div>
-    <figcaption class="stamp" id="stamp" hidden></figcaption>
-  </figure>
-  <div class="side">
-    <span class="pill" id="pill"><i></i><span id="state">Checking…</span></span>
+  </div>
+  <div class="bar">
+    <div class="wrap">
+      <span class="pill" id="pill"><i></i><span id="state">Checking…</span></span>
+      <span class="stamp" id="stamp" hidden></span>
+      <span class="chip" id="chip" hidden>Test feed</span>
+      <span class="grow"></span>
+      <button type="button" class="fs" id="fs" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsIcon" d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg><span id="fsText">Fullscreen</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap info">
+  <div>
     <h1>The sky over <span>Gdynia</span>, right now</h1>
     <p class="lead">A fisheye camera on a roof photographs the whole sky every minute, long exposures at night and
       short ones by day. This page fetches each new picture by itself.</p>
+    <p id="test" hidden>Test feed: pictures come from a desk camera, not the roof, while the station is being built.</p>
+  </div>
+  <div>
     <dl class="facts">
       <dt>Taken</dt><dd id="fTaken">–</dd>
       <dt>Age</dt><dd id="fAge">–</dd>
       <dt>Next check</dt><dd id="fNext">–</dd>
       <dt>Camera</dt><dd id="fCam">ZWO ASI178MM</dd>
     </dl>
-    <p class="note" id="test" hidden>Test feed: pictures come from a desk camera, not the roof, while the station is being built.</p>
-    <a class="full" id="full" href="live/image.jpg" target="_blank" rel="noopener">Open full size ↗</a>
+    <a class="full" id="full" href="live/image.jpg" target="_blank" rel="noopener">Open the picture on its own ↗</a>
   </div>
 </section>
 
@@ -197,7 +235,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
 
 <script>
 {
-  const LIVE = 'live/', CHECK = 30, STALE = 10 * 60;   // seconds
+  const LIVE = 'live/', CHECK = 60, STALE = 10 * 60;   // seconds
   const $ = id => document.getElementById(id);
   const img = $('sky'), empty = $('empty'), stamp = $('stamp'), pill = $('pill');
   const fmt = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'});
@@ -229,7 +267,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
       const s = await r.json();
       demo = s.source === 'demo';
       takenAt = demo ? Date.now() - 20000 : Date.parse(s.time);
-      $('test').hidden = !(s.source === 'test' || demo);
+      $('test').hidden = $('chip').hidden = !(s.source === 'test' || demo);
       if (s.camera) $('fCam').textContent = String(s.camera);
       $('fTaken').textContent = fmt.format(new Date(takenAt));
       if (s.time !== shown) {
@@ -264,6 +302,34 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
     }
     el.src = src;
   });
+
+  // fullscreen: the real thing where the browser allows it, else the picture fills the window
+  const hero = $('hero'), fsb = $('fs');
+  const ON = 'M5.5 1.5v4h-4M14.5 5.5h-4v-4M10.5 14.5v-4h4M1.5 10.5h4v4', OFF = $('fsIcon').getAttribute('d');
+  const isMax = () => document.fullscreenElement === hero || hero.classList.contains('max');
+  function paint() {
+    const on = isMax();
+    fsb.setAttribute('aria-pressed', on); $('fsText').textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+    $('fsIcon').setAttribute('d', on ? ON : OFF); document.body.classList.toggle('locked', hero.classList.contains('max'));
+  }
+  async function toggle() {
+    if (isMax()) {
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      hero.classList.remove('max');
+    } else {
+      try { if (!hero.requestFullscreen) throw 0; await hero.requestFullscreen(); }
+      catch (e) { hero.classList.add('max'); }
+    }
+    paint();
+  }
+  fsb.addEventListener('click', toggle);
+  img.addEventListener('dblclick', toggle);
+  document.addEventListener('fullscreenchange', paint);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && hero.classList.contains('max')) { hero.classList.remove('max'); paint(); }
+    if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle();
+  });
+  let hideT; hero.addEventListener('pointermove', () => { hero.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => hero.classList.remove('show'), 2500); });
 
   check();
   setInterval(check, CHECK * 1000);
