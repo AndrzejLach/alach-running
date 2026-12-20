@@ -5,7 +5,7 @@
 #   astrosoft/x -> public_html/alach/astrosoft/x
 #   planets/x -> public_html/alach/planets/x
 #   mrucz/x -> public_html/alach/mrucz/x
-#   allsky/x -> public_html/alach/allsky/x (allsky/live/ is written only by the camera, never from here)
+#   allsky/x -> public_html/alach/allsky/x (allsky/live/ is the camera's: the repo holds only a sample picture for it)
 # Only files added or changed in the push are uploaded; each folder's index.html goes last.
 # Nothing is deleted on the server. A commit message containing [no upload] skips the upload.
 # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
