@@ -10,6 +10,7 @@ Source of Andrzej Lach's site. One folder per page; each maps to a folder on the
 | `astrosoft/` | https://www.alach.pl/astrosoft/ | `astrosoft/` |
 | `planets/` | https://www.alach.pl/planets/ | `planets/` |
 | `mrucz/` | https://www.alach.pl/mrucz/ | `mrucz/` (`data/` is created by `api.php` and lives only on the server) |
+| `allsky/` | https://www.alach.pl/allsky/ | `allsky/` (`live/` is uploaded by the camera and lives only on the server) |
 
 ## Publishing
 
@@ -33,6 +34,10 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
   2020–2032 in `planets/data/`.
 - **mrucz/** – medicine tracker, open to anyone with the address, not linked or indexed. `meds.php` is the medicine list, `api.php` saves the
   ticks in `data/` (works on the server's PHP 5.2: no newer syntax).
+- **allsky/** – live all-sky camera: the newest picture, refreshed every minute, and last night's timelapse,
+  keogram and star trails, all read from `allsky/live/` on the server. The camera (for now a test feed from the Mac,
+  `tools/allsky_upload.py`; later Allsky on the roof Pi) uploads `image.jpg` and `status.json` there over FTP.
+  Unlisted and `noindex` until the station is on the roof.
 - **home/** – the landing page: cards for Astro, Running and Work, footer links to
   Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
   `.htaccess`, added by the "Server .htaccess lines" workflow from `server/htaccess-lines.txt`), `sitemap.xml` and `robots.txt`.

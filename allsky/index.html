@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlachAllsky – the sky over Gdynia, live</title>
+<meta name="claude:search" content="A live all-sky camera page: one large photo of the whole sky, refreshed every minute, with the time it was taken and an offline notice when the camera stops. Below it sit last night's timelapse, keogram and star trails. Dark astronomy styling, like an observatory weather camera or allsky station page.">
+<meta name="description" content="A live photo of the whole sky over Gdynia, from an all-sky camera on a roof, refreshed every minute, with last night's timelapse, keogram and star trails.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.alach.pl/allsky/">
+<meta name="theme-color" content="#0b0e12">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/astro/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --bg:#121518; --panel:#171b1f; --ink:#e7eaec; --muted:#93a0a8; --line:#2a3036;
+  --chip:#232a30; --sel:#3ee0d0; --sky:#8ED6FF; --ok:#5fe0a0; --warn:#ffb86b;
+  --f:"Geist",system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --r:16px; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:#0b0e12;color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--sel);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+header.mast .wrap{display:flex;align-items:center;gap:16px;padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:18px}
+.brand .bt{font-weight:700;font-size:28px;line-height:1;letter-spacing:-.02em}
+.brand img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
+.brand .bt span{color:var(--sky);letter-spacing:-.01em}
+/*sitenav:css*/
+/* site menu (tools/sitenav.py): the brand button opens the alach.pl pages */
+:where([data-sitenav]){display:inline-flex;align-items:center;gap:0;margin:0;padding:3px 10px 3px 3px;margin-left:-3px;border:0;border-radius:999px;background:none;
+  color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-sitenav]:hover,[data-sitenav][aria-expanded=true]{background:color-mix(in srgb,currentColor 9%,transparent)}
+[data-sitenav]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+[data-sitenav]>img{margin-right:14px}
+[data-sitenav]>svg.sn-chev{width:13px;height:9px;flex:none;margin-left:9px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+[data-sitenav][aria-expanded=true]>svg.sn-chev{transform:rotate(180deg)}
+.sn-menu{position:fixed;z-index:1000;width:300px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink,var(--fg));
+  box-shadow:0 18px 50px rgba(0,0,0,.45);font:400 14px/1.35 var(--f-body,Geist,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-align:left}
+.sn-menu[hidden]{display:none}
+.sn-menu:not([hidden]){animation:snIn .16s cubic-bezier(.2,.7,.2,1);transform-origin:top left}
+@keyframes snIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.sn-menu a{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none}
+.sn-menu a:hover,.sn-menu a[aria-current=page]{background:color-mix(in srgb,currentColor 7%,transparent)}
+.sn-menu a:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.sn-menu i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sn-menu b{font-weight:600}
+.sn-menu small{grid-column:2/4;font-size:12.5px;color:var(--muted)}
+.sn-menu em{grid-column:3;grid-row:1;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.sn-menu a[aria-current=page] em{color:var(--sn-acc,var(--muted))}
+.sn-menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+@media (max-width:700px){.sn-menu a{padding:11px 12px}}
+/* footer line with every page */
+.sn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:18px max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);font:400 13px/1.4 var(--f-body,Geist,system-ui,sans-serif);color:var(--muted);letter-spacing:0;text-transform:none}
+.sn-foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sn-foot a{color:var(--muted);text-decoration:none}
+.sn-foot a:hover,.sn-foot a[aria-current=page]{color:var(--ink,var(--fg))}
+.sn-foot .sn-wm{font-weight:700;color:var(--ink,var(--fg))}
+.sn-foot .sn-c{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.sn-menu,[data-sitenav]>svg.sn-chev{animation:none;transition:none}}
+/*/sitenav:css*/
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="brand">
+      <p class="bt"><button type="button" data-sitenav aria-haspopup="true" aria-expanded="false" aria-controls="snMenu" title="alach.pl pages"><img src="/astrosoft/img/avatar.jpg" alt="" width="48" height="48">Alach<span>Allsky</span><svg class="sn-chev" viewBox="0 0 13 9" aria-hidden="true"><path d="M1.5 2l5 5 5-5"/></svg></button></p>
+    </div>
+  </div>
+</header>
+
+<style>
+.live{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;padding-bottom:56px}
+.frame{position:relative;aspect-ratio:3/2;background:#000;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.frame img.dim{opacity:.35;filter:grayscale(1)}
+.frame .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);font-size:15px}
+.frame .empty[hidden]{display:none}
+.stamp{position:absolute;left:14px;bottom:12px;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,.55);font:500 13px/1.2 var(--mono);color:#dfe6ea;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.side h1{font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:6px 0 12px}
+.side h1 span{color:var(--sky)}
+.side p.lead{color:var(--muted);font-size:16px;margin-bottom:22px}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 10px;border-radius:999px;background:var(--chip);font-weight:600;font-size:14px}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live i{background:var(--ok);box-shadow:0 0 0 0 rgba(95,224,160,.6);animation:pulse 2s infinite}
+.pill.off i{background:var(--warn)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,224,160,0)}100%{box-shadow:0 0 0 0 rgba(95,224,160,0)}}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
+.facts dt{color:var(--muted)}
+.facts dd{font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
+.note{margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(255,184,107,.1);border:1px solid rgba(255,184,107,.3);color:#ffd9ad;font-size:14px}
+.note[hidden]{display:none}
+.side a.full{display:inline-block;margin-top:18px;color:var(--sky);font-weight:600;text-decoration:none;font-size:15px}
+.side a.full:hover{text-decoration:underline}
+@media (max-width:900px){.live{grid-template-columns:minmax(0,1fr);gap:22px}.side h1{margin-top:12px}}
+</style>
+<main>
+<section class="wrap live" aria-label="Live sky">
+  <figure class="frame">
+    <img id="sky" alt="The whole sky over Gdynia, from the all-sky camera" hidden>
+    <div class="empty" id="empty">Waiting for the first picture from the camera…</div>
+    <figcaption class="stamp" id="stamp" hidden></figcaption>
+  </figure>
+  <div class="side">
+    <span class="pill" id="pill"><i></i><span id="state">Checking…</span></span>
+    <h1>The sky over <span>Gdynia</span>, right now</h1>
+    <p class="lead">A fisheye camera on a roof photographs the whole sky every minute, long exposures at night and
+      short ones by day. This page fetches each new picture by itself.</p>
+    <dl class="facts">
+      <dt>Taken</dt><dd id="fTaken">–</dd>
+      <dt>Age</dt><dd id="fAge">–</dd>
+      <dt>Next check</dt><dd id="fNext">–</dd>
+      <dt>Camera</dt><dd id="fCam">ZWO ASI178MM</dd>
+    </dl>
+    <p class="note" id="test" hidden>Test feed: pictures come from a desk camera, not the roof, while the station is being built.</p>
+    <a class="full" id="full" href="live/image.jpg" target="_blank" rel="noopener">Open full size ↗</a>
+  </div>
+</section>
+
+<style>
+.night{padding:44px 0 64px;border-top:1px solid var(--line)}
+.night h2,.how h2{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+.night>.wrap>p,.how>.wrap>p{color:var(--muted);margin-bottom:24px;max-width:68ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card .media{aspect-ratio:3/2;background:#000;display:grid;place-items:center;position:relative}
+.card .media>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.card .media .wait{position:static;width:auto;height:auto;color:var(--muted);font-size:14px;padding:16px;text-align:center}
+.card h3{font-size:17px;padding:14px 16px 2px}
+.card p{color:var(--muted);font-size:14px;padding:0 16px 16px}
+@media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="night" id="night">
+  <div class="wrap">
+    <h2>Last night</h2>
+    <p>Made each morning from the night's pictures.</p>
+    <div class="cards">
+      <article class="card"><div class="media" data-file="timelapse.mp4" data-kind="video"><span class="wait">Appears after the first night on the roof</span></div>
+        <h3>Timelapse</h3><p>The whole night in under a minute.</p></article>
+      <article class="card"><div class="media" data-file="keogram.jpg" data-kind="img"><span class="wait">Appears after the first night on the roof</span></div>
+        <h3>Keogram</h3><p>One north–south strip per picture, dusk on the left, dawn on the right: clouds and aurora at a glance.</p></article>
+      <article class="card"><div class="media" data-file="startrails.jpg" data-kind="img"><span class="wait">Appears after the first night on the roof</span></div>
+        <h3>Star trails</h3><p>Every clear picture of the night stacked, so stars draw arcs around the pole.</p></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{padding:44px 0 64px;border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps li{list-style:none;padding:18px 18px 18px 18px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps span{color:var(--muted);font-size:14px}
+@media (max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p>Each picture takes about a minute from the camera to this page.</p>
+    <ol class="steps">
+      <li><b>Camera</b><span>A ZWO ASI178MM with a 170° lens under a heated acrylic dome.</span></li>
+      <li><b>Raspberry Pi</b><span>Runs Allsky, chooses the exposure and makes the nightly timelapse.</span></li>
+      <li><b>alach.pl</b><span>Each picture is uploaded over FTP with TLS, replacing the last.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach</span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
+
+<!--sitenav:menu-->
+<nav class="sn-menu" id="snMenu" aria-label="alach.pl pages" hidden><a href="/" style="--c:var(--ink,var(--fg))"><i></i><b>Home</b><small>alach.pl</small></a><hr><a href="/astro/" style="--c:#8ED6FF"><i></i><b>Astro</b><small>Photo gallery and sky map</small></a><a href="/planets/" style="--c:#8ED6FF"><i></i><b>Planets</b><small>When to image each planet tonight</small></a><a href="/astrosoft/" style="--c:#FF7A59"><i></i><b>AstroSoft</b><small>Planetary imaging app for Mac</small></a><a href="/running/" style="--c:#FFA62B"><i></i><b>Running</b><small>Every run since 2013 on a map</small></a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener" style="--c:#CBD5E1"><i></i><b>Work</b><small>LinkedIn</small><em aria-label="opens in a new tab">↗</em></a></nav>
+<script>
+/* site menu (tools/sitenav.py): any [data-sitenav] button opens #snMenu under itself */
+(()=>{const m=document.getElementById('snMenu');if(!m)return;let cur=null;
+const place=b=>{const r=b.getBoundingClientRect(),w=innerWidth;
+  if(w<=700){m.style.left='12px';m.style.right='12px';m.style.width='auto'}else{m.style.right='';m.style.width='';m.style.left=Math.max(8,Math.min(r.left,w-308))+'px'}
+  m.style.top=Math.round(r.bottom+8)+'px'};
+const close=f=>{if(!cur)return;m.hidden=true;cur.setAttribute('aria-expanded','false');if(f)cur.focus();cur=null};
+const open=b=>{close();cur=b;place(b);m.hidden=false;b.setAttribute('aria-expanded','true')};
+document.querySelectorAll('[data-sitenav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();cur===b?close():open(b)}));
+m.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>close());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){e.stopPropagation();close(true)}},true);
+addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&innerWidth>700)place(cur)},{passive:true});
+})();
+</script>
+<!--/sitenav:menu-->
+
+<script>
+{
+  const LIVE = 'live/', CHECK = 30, STALE = 10 * 60;   // seconds
+  const $ = id => document.getElementById(id);
+  const img = $('sky'), empty = $('empty'), stamp = $('stamp'), pill = $('pill');
+  const fmt = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  let shown = '', takenAt = 0, nextAt = 0, demo = false;
+
+  const ago = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' days';
+
+  function state(kind, text) {
+    pill.className = 'pill ' + kind;
+    $('state').textContent = text;
+    img.classList.toggle('dim', kind === 'off');
+  }
+
+  function tick() {
+    const now = Date.now();
+    $('fNext').textContent = nextAt ? Math.max(0, Math.round((nextAt - now) / 1000)) + ' s' : '–';
+    if (!takenAt) return;
+    const age = demo ? 20 : (now - takenAt) / 1000;
+    $('fAge').textContent = ago(Math.max(0, age));
+    if (age > STALE) state('off', 'Offline · last picture ' + ago(age) + ' ago');
+    else state('live', 'Live');
+  }
+
+  async function check() {
+    nextAt = Date.now() + CHECK * 1000;
+    try {
+      const r = await fetch(LIVE + 'status.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) throw new Error(r.status);
+      const s = await r.json();
+      demo = s.source === 'demo';
+      takenAt = demo ? Date.now() - 20000 : Date.parse(s.time);
+      $('test').hidden = !(s.source === 'test' || demo);
+      if (s.camera) $('fCam').textContent = String(s.camera);
+      $('fTaken').textContent = fmt.format(new Date(takenAt));
+      if (s.time !== shown) {
+        const next = new Image();
+        next.onload = () => {
+          img.src = next.src; img.hidden = false; empty.hidden = true;
+          stamp.textContent = fmt.format(new Date(takenAt)); stamp.hidden = false;
+          $('full').href = next.src;
+        };
+        next.onerror = () => { if (!shown) { empty.textContent = 'The latest picture could not be loaded.'; } };
+        next.src = LIVE + 'image.jpg?t=' + encodeURIComponent(s.time);
+        shown = s.time;
+      }
+    } catch (e) {
+      if (!shown) state('', 'Waiting for the camera');
+    }
+    tick();
+  }
+
+  // last night's files: shown when they exist, refreshed once a day
+  const day = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('.media[data-file]').forEach(box => {
+    const src = LIVE + box.dataset.file + '?d=' + day;
+    const el = document.createElement(box.dataset.kind === 'video' ? 'video' : 'img');
+    if (el.tagName === 'VIDEO') {
+      Object.assign(el, {controls: true, muted: true, playsInline: true, preload: 'metadata'});
+      el.addEventListener('loadedmetadata', () => { box.textContent = ''; box.append(el); });
+    } else {
+      el.alt = box.parentElement.querySelector('h3').textContent + ' from last night';
+      el.loading = 'lazy';
+      el.addEventListener('load', () => { box.textContent = ''; box.append(el); });
+    }
+    el.src = src;
+  });
+
+  check();
+  setInterval(check, CHECK * 1000);
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+}
+</script>
+</body>
+</html>

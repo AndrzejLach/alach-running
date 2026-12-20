@@ -33,7 +33,8 @@ PAGES = [
 WORK = "https://www.linkedin.com/in/lachandrzej/"
 # folder -> (page key, which blocks it carries); home has its own row of links under the name, no menu
 TARGETS = {"astro": ("astro", "menu footer css"), "astrosoft": ("astrosoft", "menu footer css"),
-           "running": ("running", "menu footer css")}
+           "running": ("running", "menu footer css"),
+           "allsky": ("allsky", "menu footer css")}  # not in PAGES yet: unlisted while the camera is tested
 
 CSS = """
 /* site menu (tools/sitenav.py): the brand button opens the alach.pl pages */
