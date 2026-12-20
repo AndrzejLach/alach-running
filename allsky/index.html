@@ -270,6 +270,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
       $('test').hidden = $('chip').hidden = !(s.source === 'test' || demo);
       if (s.camera) $('fCam').textContent = String(s.camera);
       $('fTaken').textContent = fmt.format(new Date(takenAt));
+      if (shown) stamp.textContent = fmt.format(new Date(takenAt));
       if (s.time !== shown) {
         const next = new Image();
         next.onload = () => {
