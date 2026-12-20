@@ -42,8 +42,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # --- settings -------------------------------------------------------------------------------------------
-FTP_HOST = ""          # the FTP server name from the cyber_Folks panel
-FTP_USER = ""          # best: an account that can reach only the allsky/live folder
+FTP_HOST = "s104.cyber-folks.pl"  # cyber_Folks FTP server
+FTP_USER = "allsky@alach.pl"      # an account that reaches only public_html/alach/allsky/live
 REMOTE_DIR = "."       # "." for such an account; otherwise the path to .../public_html/alach/allsky/live
 INTERVAL = 60          # seconds between uploads
 MAX_WIDTH = 1500       # pixels
