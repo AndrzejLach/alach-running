@@ -253,9 +253,10 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
     const now = Date.now();
     $('fNext').textContent = nextAt ? Math.max(0, Math.round((nextAt - now) / 1000)) + ' s' : '–';
     if (!takenAt) return;
-    const age = demo ? 20 : (now - takenAt) / 1000;
+    const age = (now - takenAt) / 1000;
     $('fAge').textContent = ago(Math.max(0, age));
-    if (age > STALE) state('off', 'Offline · last picture ' + ago(age) + ' ago');
+    if (demo) state('', 'Preview · sample picture');
+    else if (age > STALE) state('off', 'Offline · last picture ' + ago(age) + ' ago');
     else state('live', 'Live');
   }
 
@@ -266,8 +267,9 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
       if (!r.ok) throw new Error(r.status);
       const s = await r.json();
       demo = s.source === 'demo';
-      takenAt = demo ? Date.now() - 20000 : Date.parse(s.time);
+      takenAt = Date.parse(demo ? s.taken : s.time);
       $('test').hidden = $('chip').hidden = !(s.source === 'test' || demo);
+      if (demo) $('test').textContent = 'Preview with one sample picture from the desk camera. On alach.pl the picture changes every minute.';
       if (s.camera) $('fCam').textContent = String(s.camera);
       $('fTaken').textContent = fmt.format(new Date(takenAt));
       if (shown) stamp.textContent = fmt.format(new Date(takenAt));
