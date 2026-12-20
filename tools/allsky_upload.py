@@ -17,6 +17,8 @@ Then fill in FTP_HOST and FTP_USER below (or pass --host and --user) and run:
     python3 allsky_upload.py --watch ~/ASICAP            # newest frame every 60 s
     python3 allsky_upload.py --image test.png --once     # one picture, one upload
     python3 allsky_upload.py --watch ~/ASICAP --dry-run  # everything except the upload
+    python3 allsky_upload.py --watch ~/ASICAP --local    # no FTP: the page runs on this Mac,
+                                                         # at http://localhost:8080 (index.html beside this script)
 
 Stop it with Ctrl+C.
 """
@@ -33,7 +35,9 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -130,6 +134,32 @@ def upload(host: str, port: int, user: str, pw: str, files: list[tuple[str, byte
             ftp.rename(tmp, name)
 
 
+def serve_here(folder: Path, port: int) -> None:
+    """Serve folder at http://localhost:port, for this Mac only, never cached, quietly."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(Quiet, directory=str(folder)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+
+def save_local(live: Path, files: list[tuple[str, bytes]]) -> None:
+    """Write each file whole (a temporary name, then a rename), so the page never reads half a file."""
+    live.mkdir(parents=True, exist_ok=True)
+    for name, data in files:
+        tmp = live / (name + ".part")
+        tmp.write_bytes(data)
+        os.replace(tmp, live / name)
+
+
 def main() -> int:
     global REMOTE_DIR, INTERVAL
     ap = argparse.ArgumentParser(description="Send camera frames from this Mac to alach.pl/allsky/.")
@@ -143,20 +173,31 @@ def main() -> int:
     ap.add_argument("--interval", type=int, default=INTERVAL)
     ap.add_argument("--once", action="store_true", help="upload once and stop")
     ap.add_argument("--dry-run", action="store_true", help="do everything except connect")
+    ap.add_argument("--local", action="store_true",
+                    help="no upload: write live/ beside this script and show the page at http://localhost:8080")
+    ap.add_argument("--http-port", type=int, default=8080, help=argparse.SUPPRESS)
     ap.add_argument("--insecure", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
     REMOTE_DIR, INTERVAL = a.remote_dir, max(10, a.interval)
 
-    if not a.dry_run and not (a.host and a.user):
+    here = Path(__file__).resolve().parent
+    if a.local:
+        if not (here / "index.html").exists():
+            sys.exit(f"--local needs the allsky page (index.html) in {here}.")
+        serve_here(here, a.http_port)
+        url = f"http://localhost:{a.http_port}/"
+        log(f"Page: {url}")
+        webbrowser.open(url)
+    elif not a.dry_run and not (a.host and a.user):
         sys.exit("Set FTP_HOST and FTP_USER at the top of this script, or pass --host and --user.")
-    pw = "" if a.dry_run else password(a.user)
+    pw = "" if a.dry_run or a.local else password(a.user)
 
     folder = a.watch.expanduser() if a.watch else None
     if folder and not folder.is_dir():
         sys.exit(f"No such folder: {folder}")
     last_sent: tuple[str, float] | None = None
     log(f"Sending {'the newest frame in ' + str(folder) if folder else a.image} every {INTERVAL} s"
-        f"{' (dry run)' if a.dry_run else ' to ' + a.host}. Ctrl+C stops.")
+        f"{' (dry run)' if a.dry_run else ' to this Mac' if a.local else ' to ' + a.host}. Ctrl+C stops.")
     while True:
         started = time.time()
         try:
@@ -173,14 +214,17 @@ def main() -> int:
                               "taken": datetime.fromtimestamp(frame.stat().st_mtime, timezone.utc).isoformat(timespec="seconds"),
                               "source": "test", "camera": "ZWO ASI178MM", "file": frame.name, "bytes": len(jpg)}
                     files = [("image.jpg", jpg), ("status.json", json.dumps(status).encode())]
-                    if a.dry_run:
+                    if a.local:
+                        save_local(here / "live", files)
+                        log(f"Shown {frame.name}, {len(jpg) // 1024} KB")
+                    elif a.dry_run:
                         Path("image.jpg").write_bytes(jpg)
                         log(f"Dry run: {frame.name} -> image.jpg here, {len(jpg) // 1024} KB")
                     else:
                         upload(a.host, a.port, a.user, pw, files, a.insecure)
                         log(f"Sent {frame.name}, {len(jpg) // 1024} KB")
                     last_sent = key
-        except ftplib.all_errors + (RuntimeError,) as e:  # keep going: the next round tries again
+        except ftplib.all_errors + (RuntimeError, OSError) as e:  # keep going: the next round tries again
             log(f"Upload failed, will retry: {e}")
         if a.once:
             return 0
