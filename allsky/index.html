@@ -78,7 +78,7 @@ header.mast .wrap{display:flex;align-items:center;gap:16px;padding-top:max(28px,
 <style>
 header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .hero{position:relative;height:100vh;height:100svh;min-height:520px;background:var(--bg);overflow:hidden}
-:root{--overlap:calc(50vh + 62px);--overlap:calc(50svh + 62px)}   /* the build log rises this far over the sky; its heading stays in view */
+:root{--overlap:calc(62vh + 62px);--overlap:calc(62svh + 62px)}   /* the build log rises this far over the sky; its heading stays in view */
 .pic{position:absolute;inset:0}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
 .hero img.dim{opacity:.35;filter:grayscale(1)}
@@ -189,11 +189,11 @@ body.locked{overflow:hidden}
 .log .wrap,.hero .bar .wrap{max-width:1280px;margin:0 auto}   /* a narrower column for the reading content */
 .log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:96px 0 72px;background:linear-gradient(transparent var(--overlap),var(--bg) var(--overlap))}
 .log h2,.log .lead,.log .built,.timeline b,.timeline p,.timeline small{text-shadow:0 1px 12px rgba(0,0,0,.75)}
-.log h2{font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.08}
-.log .lead{margin-top:10px;font-size:17px;line-height:1.5;color:var(--ink);max-width:62ch}
+.log h2{font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1.04}
+.log .lead{margin-top:12px;font-size:21px;line-height:1.45;color:var(--ink);max-width:62ch}
 .log .lead em{font-style:normal;color:var(--sky)}
-.log .built{margin-top:22px;display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:15px}
-.log .built b{color:var(--ink);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.log .built{margin-top:26px;display:flex;align-items:baseline;gap:12px;color:var(--muted);font-size:17px}
+.log .built b{color:var(--ink);font-weight:600;font-size:32px;letter-spacing:-.02em}
 .log .track{margin-top:10px;height:2px;background:var(--line);max-width:720px}
 .log .fill{height:100%;width:0;background:var(--ink);transition:width .8s ease-out}
 .mk{flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid #4b555e;background:var(--bg)}
@@ -227,7 +227,7 @@ body.locked{overflow:hidden}
   .parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}}
 @media (max-width:900px){:root{--overlap:0px}.log{padding-top:36px;background:var(--bg)}
   .pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(18,21,24,0),var(--bg));pointer-events:none}}
-@media (max-width:560px){.log h2{font-size:28px}.parts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.log h2{font-size:34px}.log .lead{font-size:18px}.log .built b{font-size:26px}.parts{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="log" id="build">
   <div class="wrap">
