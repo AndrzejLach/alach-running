@@ -16,9 +16,7 @@
 <meta name="theme-color" content="#121518">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/astro/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 </head>
 <body>
 <style>
@@ -525,7 +523,7 @@ footer nav{display:flex;gap:18px}
       <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a></span>
   </div>
 </footer>
-<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/" aria-current="page">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach</span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
+<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/" aria-current="page">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-consent-open>Cookie settings</a></span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
 
 <script src="/running/stars.js"></script>
 <script>
@@ -617,5 +615,6 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
 })();
 </script>
 <!--/sitenav:menu-->
+<script src="/consent.js?v=1" data-section="astrosoft" data-accent="#FF7A59" defer></script>
 </body>
 </html>

@@ -11,9 +11,7 @@
 <meta name="theme-color" content="#0b0e12">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/astro/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 </head>
 <body>
 <style>
@@ -212,7 +210,7 @@ body.locked{overflow:hidden}
 </section>
 </main>
 
-<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach</span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
+<!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-consent-open>Cookie settings</a></span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
 
 <!--sitenav:menu-->
 <nav class="sn-menu" id="snMenu" aria-label="alach.pl pages" hidden><a href="/" style="--c:var(--ink,var(--fg))"><i></i><b>Home</b><small>alach.pl</small></a><hr><a href="/astro/" style="--c:#8ED6FF"><i></i><b>Astro</b><small>Photo gallery and sky map</small></a><a href="/planets/" style="--c:#8ED6FF"><i></i><b>Planets</b><small>When to image each planet tonight</small></a><a href="/astrosoft/" style="--c:#FF7A59"><i></i><b>AstroSoft</b><small>Planetary imaging app for Mac</small></a><a href="/running/" style="--c:#FFA62B"><i></i><b>Running</b><small>Every run since 2013 on a map</small></a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener" style="--c:#CBD5E1"><i></i><b>Work</b><small>LinkedIn</small><em aria-label="opens in a new tab">↗</em></a></nav>
@@ -340,5 +338,6 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
 </script>
+<script src="/consent.js?v=1" data-section="allsky" data-accent="#8ED6FF" defer></script>
 </body>
 </html>

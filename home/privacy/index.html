@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy and cookies · alach.pl</title>
+<meta name="description" content="What alach.pl collects, why, and how to change your cookie choice.">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/astro/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+</head>
+<body>
+<style>
+:root{--bg:#121518;--panel:#171b1f;--ink:#e7eaec;--muted:#93a0a8;--line:#2a3036;--acc:#33D1C1;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:max(40px,7vh) 24px 48px}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:28px}
+.back:hover{color:var(--ink)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;font-weight:700}
+.lead{color:var(--muted);margin:0 0 32px;font-size:17px}
+h2{font-size:20px;letter-spacing:-.01em;margin:40px 0 10px;font-weight:700;scroll-margin-top:24px}
+p,li{color:#c3cbd0}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin:4px 0}
+a{color:var(--acc);text-underline-offset:3px}
+strong{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+td{color:#c3cbd0}
+code{font:13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.choice{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px;margin:12px 0 8px}
+.choice p{margin:0 0 12px}
+.choice .row{display:flex;flex-wrap:wrap;gap:8px}
+.choice button{min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 14px/1.2 Geist,-apple-system,system-ui,sans-serif;cursor:pointer}
+.choice button:hover{border-color:var(--acc);background:rgba(255,255,255,.1)}
+.choice button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.choice button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.upd{color:var(--muted);font-size:14px;margin-top:40px}
+.sn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:18px 24px max(18px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sn-foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sn-foot a{color:var(--muted);text-decoration:none}
+.sn-foot a:hover,.sn-foot a[aria-current=page]{color:var(--ink)}
+.sn-foot .sn-wm{font-weight:700;color:var(--ink)}
+.sn-foot .sn-c{margin-left:auto}
+@media (max-width:560px){.sn-foot .sn-c{margin-left:0;width:100%}}
+</style>
+<main>
+  <a class="back" href="/">← alach.pl</a>
+  <h1>Privacy and cookies</h1>
+  <p class="lead">alach.pl is my personal site: astrophotography, running and a few tools. Here is what it collects, why, and how you can change your mind.</p>
+
+  <h2 id="short">In short</h2>
+  <ul>
+    <li>There are no ads, no selling of data and no profiling.</li>
+    <li>Google Analytics runs <strong>only if you allow it</strong> in the cookie banner. Until then nothing is sent to Google.</li>
+    <li>The hosting server keeps standard access logs for security.</li>
+    <li>Fonts, photos, maps and data are served from alach.pl itself, not from other companies' servers.</li>
+  </ul>
+
+  <h2 id="who">Who is responsible</h2>
+  <p>The controller of your personal data is <strong>Andrzej Lach</strong>, Gdynia, Poland. Write to me at <a id="mail" href="#">andrzej (at) alach.pl</a> with any question about your data.</p>
+
+  <h2 id="analytics">Google Analytics (only with your consent)</h2>
+  <p>If you choose “Allow analytics”, the site loads Google Analytics 4 to count visits and to see which pages, photos and features people use, so I know what to improve.</p>
+  <ul>
+    <li><strong>What is collected:</strong> pages viewed and actions on them (for example opening a photo, changing a filter, selecting a run, downloading the app), the address you came from, device type, browser, screen size, language, and approximate location (country and city) derived from your IP address. Google Analytics 4 does not log or store IP addresses for visitors in the EU.</li>
+    <li><strong>Identifiers:</strong> a random ID stored in the <code>_ga</code> cookies, so repeat visits can be counted. It is not linked to your name or any account.</li>
+    <li><strong>Settings:</strong> Google signals, advertising features and ad personalisation are switched off. Data is not used for ads.</li>
+    <li><strong>Legal basis:</strong> your consent (Article 6(1)(a) GDPR, and Article 399 of the Polish Electronic Communications Law for the cookies). You can withdraw it at any time below; this doesn't affect what was collected before.</li>
+    <li><strong>Recipient:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland, acting as my processor. Google may transfer data to Google LLC in the United States, which is certified under the EU–US Data Privacy Framework (an adequacy decision of the European Commission).</li>
+    <li><strong>How long:</strong> event data is kept in Google Analytics for 14 months and then deleted automatically. The cookies expire after about 13 months.</li>
+  </ul>
+  <p>Read more in <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener">how Google uses data</a>.</p>
+
+  <h2 id="logs">Server logs</h2>
+  <p>Like every web server, alach.pl's host records each request: IP address, date and time, the address requested, the response, the referring address and the browser's user-agent. The site is hosted by <strong>cyber_Folks S.A.</strong> (Poznań, Poland), which processes these logs on my behalf. They are used only to keep the site running and secure, and are kept for a limited period set by the host. The legal basis is my legitimate interest in running a secure website (Article 6(1)(f) GDPR).</p>
+
+  <h2 id="cookies">Cookies and browser storage</h2>
+  <p>Analytics cookies are set only after you allow them. The other items below are stored in your browser only to remember choices you make on the page; they never leave your device.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Name</th><th>Where</th><th>Purpose</th><th>Kept for</th></tr></thead>
+    <tbody>
+      <tr><td><code>_ga</code>, <code>_ga_…</code></td><td>All pages</td><td>Google Analytics visitor and session ID. <strong>Only with consent.</strong></td><td>About 13 months</td></tr>
+      <tr><td><code>alach-consent</code></td><td>All pages</td><td>Remembers your cookie choice (local storage).</td><td>12 months</td></tr>
+      <tr><td><code>alachsky-…</code>, <code>astro.cmp…</code></td><td>Astro</td><td>Theme, viewer position and panel state, dismissed hints, comparison settings (local storage).</td><td>Until you clear it</td></tr>
+      <tr><td><code>rm-theme</code></td><td>Running</td><td>Light or dark theme (local storage).</td><td>Until you clear it</td></tr>
+      <tr><td><code>pt.…</code></td><td>Planets</td><td>Your settings and the location you enter, so the page can compute what is visible from where you are. The location stays in your browser.</td><td>Until you clear it</td></tr>
+      <tr><td>Offline cache</td><td>Planets</td><td>Stores the page's own files so it opens without a connection.</td><td>Until the next version or you clear it</td></tr>
+    </tbody>
+  </table></div>
+  <div class="choice" id="choice">
+    <p id="state">Your current choice: <strong>not set</strong>.</p>
+    <div class="row">
+      <button type="button" data-set="denied">Reject analytics</button>
+      <button type="button" data-set="granted">Allow analytics</button>
+    </div>
+  </div>
+  <p>You can also block or delete cookies in your browser settings.</p>
+
+  <h2 id="links">Links to other sites</h2>
+  <p>Some links lead to other services, such as LinkedIn, GitHub (app downloads and documentation) and MapMyRun. Nothing from them is loaded until you click, and once you do, their own privacy policies apply.</p>
+
+  <h2 id="rights">Your rights</h2>
+  <p>You have the right to access your data, have it corrected or deleted, restrict its processing, object to processing based on legitimate interest, receive it in a portable format, and withdraw consent at any time. Because analytics data is pseudonymous, I may need the ID from your <code>_ga</code> cookie to find it. You can also lodge a complaint with the Polish supervisory authority, the President of the Personal Data Protection Office (<a href="https://uodo.gov.pl/en" target="_blank" rel="noopener">UODO</a>), ul. Stawki 2, 00-193 Warszawa.</p>
+  <p>Providing data is voluntary. If you reject analytics, every page works exactly the same.</p>
+
+  <p class="upd">Last updated 21 December 2026.</p>
+</main>
+<footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="/privacy/" aria-current="page">Privacy</a> · <a href="/privacy/#cookies" data-consent-open>Cookie settings</a></span></footer>
+<script>
+document.querySelectorAll('.sn-y').forEach(function(e){e.textContent=new Date().getFullYear()});
+(function(){var m=document.getElementById('mail'),a=['andrzej','alach.pl'].join('@');m.href='mailto:'+a;m.textContent=a;})();
+function syncChoice(){
+  var c=window.alachConsent?window.alachConsent.get():null, s=document.getElementById('state');
+  s.innerHTML='Your current choice: <strong>'+(c==='granted'?'analytics allowed':c==='denied'?'analytics rejected':'not set')+'</strong>.';
+  document.querySelectorAll('[data-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set')===c));});
+}
+document.getElementById('choice').addEventListener('click',function(e){
+  var b=e.target.closest('[data-set]'); if(!b||!window.alachConsent) return;
+  window.alachConsent.set(b.getAttribute('data-set')); syncChoice();
+});
+document.addEventListener('alach-consent',syncChoice);
+</script>
+<script src="/consent.js?v=1" data-section="privacy" data-accent="#33D1C1" defer></script>
+<script>document.addEventListener('DOMContentLoaded',function(){syncChoice();});</script>
+</body>
+</html>
