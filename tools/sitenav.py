@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
     ("astro", "Astro", "/astro/", "Photo gallery and sky map", "#8ED6FF"),
     ("planets", "Planets", "/planets/", "When to image each planet tonight", "#8ED6FF"),
+    ("allsky", "Allsky", "/allsky/", "The sky over Gdynia from the roof", "#8ED6FF"),
     ("astrosoft", "AstroSoft", "/astrosoft/", "Planetary imaging app for Mac", "#FF7A59"),
     ("running", "Running", "/running/", "Every run since 2013 on a map", "#FFA62B"),
 ]
@@ -34,7 +35,7 @@ WORK = "https://www.linkedin.com/in/lachandrzej/"
 # folder -> (page key, which blocks it carries); home has its own row of links under the name, no menu
 TARGETS = {"astro": ("astro", "menu footer css"), "astrosoft": ("astrosoft", "menu footer css"),
            "running": ("running", "menu footer css"),
-           "allsky": ("allsky", "menu footer css")}  # not in PAGES yet: unlisted while the camera is tested
+           "allsky": ("allsky", "menu footer css")}
 
 CSS = """
 /* site menu (tools/sitenav.py): the brand button opens the alach.pl pages */
@@ -109,7 +110,8 @@ def footer(key: str, absolute: bool) -> str:
     links = "".join(f'<a href="{link(p, absolute)}"{cur if k == key else ""}>{t}</a>' for k, t, p in items)
     links += f'<a href="{WORK}" target="_blank" rel="noopener">Work ↗</a>'
     return (f'<footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages">{links}</nav>'
-            '<span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach</span>'
+            f'<span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="{link("/privacy/", absolute)}">Privacy</a>'
+            f' · <a href="{link("/privacy/#cookies", absolute)}" data-consent-open>Cookie settings</a></span>'
             "<script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer>")
 
 
