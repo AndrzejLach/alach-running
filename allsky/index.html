@@ -162,6 +162,145 @@ body.locked{overflow:hidden}
 </section>
 
 <style>
+.build{padding:44px 0 64px;border-top:1px solid var(--line)}
+.build h2{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+.build .sub{color:var(--muted);margin-bottom:22px;max-width:68ch}
+.meter{display:flex;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.meter .track{flex:1;min-width:200px;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ok),var(--sky));transition:width .8s}
+.meter b{font:600 15px var(--mono)}
+.meter span{color:var(--muted);font-size:14px}
+.schema{display:grid;grid-template-columns:minmax(0,1.25fr) 96px minmax(0,1fr) 96px minmax(0,.9fr) 96px minmax(0,1fr);align-items:stretch;margin-bottom:30px}
+.zone{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 12px;position:relative}
+.zone.all{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.zone h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:17px;margin-bottom:2px}
+.zone h3 small{font:500 12px var(--mono);color:var(--muted)}
+.zone .note{color:var(--muted);font-size:13px;margin-bottom:10px}
+.zone ul{list-style:none;display:grid;gap:7px}
+.zone li{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.35}
+.zone li.todo{color:var(--muted)}
+.dot{flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;border:2px solid #4a545c}
+.dot.done{background:var(--ok);border-color:var(--ok)}
+.dot.now{border-color:var(--warn);box-shadow:0 0 0 0 rgba(255,184,107,.55);animation:ring 2.2s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 7px rgba(255,184,107,0)}}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 6px;text-align:center}
+.link .line{width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--sky) 0 8px,transparent 8px 14px);position:relative;opacity:.45}
+.link .line::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--sky);border-right:0}
+.link.live .line{opacity:1;background:var(--sky)}
+.link span{font-size:12px;line-height:1.3;color:var(--muted)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:-14px 0 26px}
+.legend i{display:inline-block;vertical-align:-1px;margin-right:6px;margin-top:0}
+.stages{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.stages li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.stages li.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.stages li.now{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.stages .n{display:flex;align-items:center;gap:8px;font:600 12px var(--mono);color:var(--muted);margin-bottom:6px}
+.stages li.now .n{color:var(--warn)}
+.stages li.done .n{color:var(--ok)}
+.stages b{display:block;font-size:15px;margin-bottom:3px}
+.stages p{color:var(--muted);font-size:13px;line-height:1.4}
+.build .upd{margin-top:16px;color:var(--muted);font-size:13px}
+@media (max-width:1200px){.stages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1000px){
+  .schema{grid-template-columns:minmax(0,1fr)}
+  .link{flex-direction:row;justify-content:flex-start;gap:12px;padding:6px 0 6px 22px;min-height:56px}
+  .link .line{width:2px;height:40px;flex:none;background:repeating-linear-gradient(180deg,var(--sky) 0 8px,transparent 8px 14px)}
+  .link .line::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--sky);border-bottom:0}
+  .link span{text-align:left}}
+@media (max-width:640px){.stages{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="build" id="build">
+  <div class="wrap">
+    <h2>Building the station</h2>
+    <p class="sub">What goes where, and how far along it is. The camera box sits on the roof; one outdoor cable brings it power and network from the attic.</p>
+    <div class="meter"><b id="pct">0%</b><div class="track"><div class="fill" id="fill"></div></div><span id="stageNow"></span></div>
+    <div class="schema" id="schema" aria-label="Station diagram"></div>
+    <p class="legend"><span><i class="dot done"></i>Done</span><span><i class="dot now"></i>In progress</span><span><i class="dot"></i>To do</span></p>
+    <ol class="stages" id="stages" aria-label="Build stages"></ol>
+    <p class="upd" id="upd"></p>
+  </div>
+</section>
+<script type="application/json" id="stationData">
+{
+  "updated": "2026-12-21",
+  "zones": [
+    {"id": "roof", "name": "Roof", "note": "Sealed camera box", "parts": [
+      {"name": "ASI178MM camera + 170° lens", "status": "done"},
+      {"name": "Acrylic dome", "status": "todo"},
+      {"name": "Raspberry Pi 4 (Allsky)", "status": "todo"},
+      {"name": "PoE splitter, 12 V and 5 V", "status": "todo"},
+      {"name": "Dew heater", "status": "todo"},
+      {"name": "Temperature and humidity sensors", "status": "todo"},
+      {"name": "Kradex box, desiccant, glands", "status": "todo"}
+    ]},
+    {"id": "attic", "name": "Attic", "note": "Power and network", "parts": [
+      {"name": "PoE injector on a smart plug", "status": "todo"},
+      {"name": "Wi-Fi bridge", "status": "todo"},
+      {"name": "Surge protection", "status": "todo"}
+    ]},
+    {"id": "flat", "name": "Flat", "note": "Home network", "parts": [
+      {"name": "Home router", "status": "done"},
+      {"name": "Desk test: Mac sends frames", "status": "now"}
+    ]},
+    {"id": "web", "name": "alach.pl", "note": "This page", "parts": [
+      {"name": "Allsky page", "status": "done"},
+      {"name": "Live picture every minute", "status": "now"},
+      {"name": "Nightly timelapse, keogram, star trails", "status": "todo"}
+    ]}
+  ],
+  "links": ["Outdoor Cat6: power and data", "Wi-Fi", "Internet, FTP with TLS"],
+  "stages": [
+    {"name": "Checks", "detail": "Wi-Fi speed in the attic, building consent, cable route", "status": "todo"},
+    {"name": "Desk test", "detail": "Camera works on the desk; then 3 nights without errors", "status": "now"},
+    {"name": "Website", "detail": "Page is live; next the picture every minute, then the nightly timelapse", "status": "now"},
+    {"name": "Camera box", "detail": "Built and left outside for a dry week", "status": "todo"},
+    {"name": "Attic and roof", "detail": "Box on the roof, cable to the attic, on a dry day", "status": "todo"},
+    {"name": "Tuning", "detail": "Two weeks without touching anything", "status": "todo"}
+  ]
+}
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const word = {done: 'Done', now: 'In progress', todo: 'To do'};
+  function draw(d) {
+    const parts = d.zones.flatMap(z => z.parts);
+    const score = s => s === 'done' ? 1 : s === 'now' ? .5 : 0;
+    const items = parts.concat(d.stages);
+    const pct = Math.round(100 * items.reduce((a, p) => a + score(p.status), 0) / items.length);
+    $('pct').textContent = pct + '%';
+    requestAnimationFrame(() => $('fill').style.width = pct + '%');
+    const cur = d.stages.findIndex(s => s.status === 'now');
+    const done = d.stages.filter(s => s.status === 'done').length;
+    $('stageNow').textContent = done === d.stages.length ? 'Station finished'
+      : `Stage ${(cur < 0 ? done : cur) + 1} of ${d.stages.length}: ${d.stages[cur < 0 ? done : cur].name}`;
+    let html = '';
+    d.zones.forEach((z, i) => {
+      const n = z.parts.filter(p => p.status === 'done').length;
+      html += `<div class="zone${n === z.parts.length ? ' all' : ''}"><h3>${esc(z.name)}<small>${n}/${z.parts.length}</small></h3>`
+        + `<p class="note">${esc(z.note)}</p><ul>`
+        + z.parts.map(p => `<li class="${p.status}"><i class="dot ${p.status}" title="${word[p.status] || ''}"></i>${esc(p.name)}</li>`).join('')
+        + `</ul></div>`;
+      if (i < d.zones.length - 1) {
+        const live = z.parts.every(p => p.status === 'done') && d.zones[i + 1].parts.every(p => p.status === 'done');
+        html += `<div class="link${live ? ' live' : ''}"><div class="line"></div><span>${esc(d.links[i] || '')}</span></div>`;
+      }
+    });
+    $('schema').innerHTML = html;
+    $('stages').innerHTML = d.stages.map((s, i) =>
+      `<li class="${s.status}"><span class="n"><i class="dot ${s.status}"></i>${i + 1} · ${word[s.status] || ''}</span><b>${esc(s.name)}</b><p>${esc(s.detail)}</p></li>`).join('');
+    if (d.updated) {
+      const t = new Date(d.updated + 'T12:00:00');
+      $('upd').textContent = 'Progress updated ' + t.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
+    }
+  }
+  try { draw(JSON.parse($('stationData').textContent)); } catch (e) {}
+  fetch('station.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => d && draw(d)).catch(() => {});
+})();
+</script>
+
+<style>
 .night{padding:44px 0 64px;border-top:1px solid var(--line)}
 .night h2,.how h2{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
 .night>.wrap>p,.how>.wrap>p{color:var(--muted);margin-bottom:24px;max-width:68ch}

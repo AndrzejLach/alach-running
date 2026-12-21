@@ -1,0 +1,37 @@
+{
+  "updated": "2026-12-21",
+  "zones": [
+    {"id": "roof", "name": "Roof", "note": "Sealed camera box", "parts": [
+      {"name": "ASI178MM camera + 170° lens", "status": "done"},
+      {"name": "Acrylic dome", "status": "todo"},
+      {"name": "Raspberry Pi 4 (Allsky)", "status": "todo"},
+      {"name": "PoE splitter, 12 V and 5 V", "status": "todo"},
+      {"name": "Dew heater", "status": "todo"},
+      {"name": "Temperature and humidity sensors", "status": "todo"},
+      {"name": "Kradex box, desiccant, glands", "status": "todo"}
+    ]},
+    {"id": "attic", "name": "Attic", "note": "Power and network", "parts": [
+      {"name": "PoE injector on a smart plug", "status": "todo"},
+      {"name": "Wi-Fi bridge", "status": "todo"},
+      {"name": "Surge protection", "status": "todo"}
+    ]},
+    {"id": "flat", "name": "Flat", "note": "Home network", "parts": [
+      {"name": "Home router", "status": "done"},
+      {"name": "Desk test: Mac sends frames", "status": "now"}
+    ]},
+    {"id": "web", "name": "alach.pl", "note": "This page", "parts": [
+      {"name": "Allsky page", "status": "done"},
+      {"name": "Live picture every minute", "status": "now"},
+      {"name": "Nightly timelapse, keogram, star trails", "status": "todo"}
+    ]}
+  ],
+  "links": ["Outdoor Cat6: power and data", "Wi-Fi", "Internet, FTP with TLS"],
+  "stages": [
+    {"name": "Checks", "detail": "Wi-Fi speed in the attic, building consent, cable route", "status": "todo"},
+    {"name": "Desk test", "detail": "Camera works on the desk; then 3 nights without errors", "status": "now"},
+    {"name": "Website", "detail": "Page is live; next the picture every minute, then the nightly timelapse", "status": "now"},
+    {"name": "Camera box", "detail": "Built and left outside for a dry week", "status": "todo"},
+    {"name": "Attic and roof", "detail": "Box on the roof, cable to the attic, on a dry day", "status": "todo"},
+    {"name": "Tuning", "detail": "Two weeks without touching anything", "status": "todo"}
+  ]
+}
