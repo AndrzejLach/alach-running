@@ -78,7 +78,7 @@ header.mast .wrap{display:flex;align-items:center;gap:16px;padding-top:max(28px,
 <style>
 header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .hero{position:relative;height:100vh;height:100svh;min-height:520px;background:var(--bg);overflow:hidden}
-:root{--overlap:220px}   /* the build log rises this far over the sky; its heading stays in view */
+:root{--overlap:calc(50vh + 62px);--overlap:calc(50svh + 62px)}   /* the build log rises this far over the sky; its heading stays in view */
 .pic{position:absolute;inset:0}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
 .hero img.dim{opacity:.35;filter:grayscale(1)}
@@ -186,8 +186,8 @@ body.locked{overflow:hidden}
 
 <style>
 /* the build log: hairline rules, one accent (sky = in progress), ink = done, muted = to do */
-.log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:calc(var(--overlap) - 180px + 56px) 0 72px;background:linear-gradient(transparent var(--overlap),var(--bg) var(--overlap))}
-.log h2,.log .lead,.log .built{text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:96px 0 72px;background:linear-gradient(transparent var(--overlap),var(--bg) var(--overlap))}
+.log h2,.log .lead,.log .built,.timeline b,.timeline p,.timeline small{text-shadow:0 1px 12px rgba(0,0,0,.75)}
 .log h2{font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.08}
 .log .lead{margin-top:10px;font-size:17px;line-height:1.5;color:var(--ink);max-width:62ch}
 .log .lead em{font-style:normal;color:var(--sky)}
@@ -564,9 +564,10 @@ body.locked{overflow:hidden}
       ctx.font = '700 12px "Geist Mono",ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lx = fx + LCX * sc, ly = fy + LCY * sc, lr = LR * sc;
       ctx.fillText('N', lx, Math.max(fy + (LCY - LR) * sc + 24, narrow ? 72 : 40)); const hero = $('hero'), full = !!document.fullscreenElement || (hero && hero.classList.contains('max'));
-      const ov = full ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--overlap')) || 0;
-      ctx.fillText('S', lx, Math.min(fy + (LCY + LR) * sc - 24, h - ov - 24, h - 40));
-      ctx.fillText('E', Math.max(lx - lr + 24, 24), ly); ctx.fillText('W', Math.min(lx + lr - 24, w - 24), ly);
+      const lg = $('build'), ov = full || !lg.getBoundingClientRect ? 0 : Math.max(0, cv.getBoundingClientRect().bottom - lg.getBoundingClientRect().top);
+      const sy = Math.min(fy + (LCY + LR) * sc - 24, h - 40); if (sy < h - ov - 24) ctx.fillText('S', lx, sy);   // hidden when it would sit under the text
+      const ey = Math.min(ly, h - ov - 40);
+      ctx.fillText('E', Math.max(lx - lr + 24, 24), ey); ctx.fillText('W', Math.min(lx + lr - 24, w - 24), ey);
       ctx.shadowBlur = 0; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     }
     fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => {
