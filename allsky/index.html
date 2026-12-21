@@ -103,6 +103,30 @@ header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:linear-g
 .hero:fullscreen .bar,.hero.max .bar{opacity:0;transition:opacity .4s}
 .hero:fullscreen:hover .bar,.hero.max:hover .bar,.hero.show .bar{opacity:1}
 body.locked{overflow:hidden}
+.viz{position:absolute;inset:0;background:#070b14}
+.viz[hidden]{display:none}
+.viz svg{display:block;width:100%;height:100%}
+.viz text{font-family:var(--f)}
+.viz .vcap{font:500 18px var(--mono);fill:#93a0a8}
+.viz .vzone{font:600 15px var(--mono);fill:#5d6a73;letter-spacing:.12em}
+.viz .vsm{font-size:17px;font-weight:500}
+.viz .vic{font:700 13px var(--mono);fill:#93a0a8}
+.viz .vtitle{font-size:24px;font-weight:700;fill:var(--ink)}
+.viz .vpct{font-size:72px;font-weight:700;fill:var(--ink);letter-spacing:-.03em}
+.viz .tx{font-size:19px;font-weight:500;fill:var(--ink)}
+.viz .tx.vsm{font-size:17px}
+.viz .ln{fill:none;stroke:#55606a;stroke-width:2.5}
+.viz .fl{fill:#1b2127}.viz .fl2{fill:rgba(142,214,255,.12)}.viz .panel{fill:rgba(16,21,27,.9)}
+.viz .pt{fill:#4a545c}
+.viz .lnk{fill:none;stroke:#4a545c;stroke-width:3}
+.viz .net{stroke:#8ED6FF;opacity:.5}
+.viz .waves{opacity:.4}
+.viz .sd{fill:none;stroke:#55606a;stroke-width:2.5}
+.viz .st-todo .ln{stroke-dasharray:6 5}.viz .st-todo .tx{fill:#7d8a93}
+.viz .st-now .ln,.viz .st-now .sd{stroke:var(--warn)}.viz .st-now .tx{fill:#ffd9ad}
+.viz .st-now .sd{stroke-width:3;animation:blink 1.8s infinite}
+@keyframes blink{50%{stroke-opacity:.25}}
+.viz .st-done .ln{stroke:var(--ok)}.viz .st-done .sd{fill:var(--ok);stroke:var(--ok)}
 .info{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px 56px;padding-top:48px;padding-bottom:56px;align-items:start}
 .info h1{font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin-bottom:14px}
 .info h1 span{color:var(--sky)}
@@ -114,6 +138,7 @@ body.locked{overflow:hidden}
 .facts dd{font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
 .info a.full{display:inline-block;margin-top:16px;color:var(--sky);font-weight:600;text-decoration:none;font-size:15px}
 .info a.full:hover{text-decoration:underline}
+.info a.full[hidden]{display:none}
 @media (max-width:900px){.info{grid-template-columns:minmax(0,1fr);padding-top:32px}
   #fsText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bar .chip{display:none}
@@ -130,7 +155,81 @@ body.locked{overflow:hidden}
 <section class="hero" id="hero" aria-label="Live sky">
   <div class="pic">
     <img id="sky" alt="The whole sky over Gdynia, from the all-sky camera" hidden>
-    <div class="empty" id="empty">Waiting for the first picture from the camera…</div>
+    <div class="empty" id="empty" hidden>Waiting for the first picture from the camera…</div>
+    <div class="viz" id="viz" hidden>
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="vizT">
+        <title id="vizT">Drawing of the allsky station: a camera box on the flat roof, a cable to the attic, Wi-Fi to the flat, and pictures sent to alach.pl. Colours show what is built.</title>
+        <defs>
+          <linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b14"/><stop offset=".7" stop-color="#0d1622"/><stop offset="1" stop-color="#132131"/></linearGradient>
+          <radialGradient id="vFov" cx="640" cy="440" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8ED6FF" stop-opacity=".22"/><stop offset="1" stop-color="#8ED6FF" stop-opacity="0"/></radialGradient>
+          <radialGradient id="vMini" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d3550"/><stop offset=".85" stop-color="#0a1320"/><stop offset="1" stop-color="#000"/></radialGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#vSky)"/>
+        <g id="vStars" fill="#dfe8f0"></g>
+        <path d="M640 440 L222 477 A420 420 0 0 1 1058 477 Z" fill="url(#vFov)"/>
+        <path d="M222 477 A420 420 0 0 1 1058 477" fill="none" stroke="#8ED6FF" stroke-opacity=".25" stroke-dasharray="3 9"/>
+        <text x="640" y="56" class="vcap" text-anchor="middle">170° all-sky view</text>
+
+        <!-- building -->
+        <rect x="420" y="500" width="620" height="420" fill="#141a20" stroke="#2a3036"/>
+        <rect x="408" y="488" width="644" height="14" rx="2" fill="#1c232a" stroke="#2a3036"/>
+        <line x1="420" y1="610" x2="1040" y2="610" stroke="#2a3036" stroke-width="3"/>
+        <line x1="420" y1="770" x2="1040" y2="770" stroke="#2a3036" stroke-width="3"/>
+        <text x="440" y="534" class="vzone">ATTIC</text>
+        <text x="440" y="642" class="vzone">FLAT</text>
+        <rect x="960" y="640" width="58" height="86" rx="3" fill="#2a2416" stroke="#3a3324"/>
+        <g fill="#1b222a" stroke="#262d35"><rect x="470" y="800" width="58" height="70" rx="3"/><rect x="600" y="800" width="58" height="70" rx="3"/><rect x="730" y="800" width="58" height="70" rx="3"/><rect x="860" y="800" width="58" height="70" rx="3"/><rect x="960" y="800" width="58" height="70" rx="3"/></g>
+
+        <!-- roof box -->
+        <g data-k="box"><rect class="ln fl" x="600" y="444" width="80" height="44" rx="5"/></g>
+        <g data-k="dome"><path class="ln fl2" d="M612 444 A28 28 0 0 1 668 444 Z"/></g>
+        <g data-k="camera"><circle class="ln" cx="640" cy="462" r="9"/><circle cx="640" cy="462" r="3" class="pt"/></g>
+
+        <!-- cable roof -> attic -->
+        <g data-k="cable"><path class="ln" d="M640 488 V548" stroke-width="4"/><text x="650" y="540" class="vsm" fill="#93a0a8">Cat6</text></g>
+
+        <!-- attic -->
+        <g data-k="surge"><rect class="ln fl" x="486" y="552" width="54" height="30" rx="4"/><circle class="sd" cx="478" cy="600"/><text x="494" y="606" class="tx vsm">Surge</text></g>
+        <g data-k="injector"><rect class="ln fl" x="600" y="548" width="80" height="36" rx="4"/><text x="640" y="572" class="vic" text-anchor="middle">PoE</text><circle class="sd" cx="598" cy="600"/><text x="614" y="606" class="tx vsm">Injector</text></g>
+        <path d="M680 566 H880" class="lnk" stroke-dasharray="6 6"/>
+        <g data-k="bridge"><rect class="ln fl" x="880" y="552" width="64" height="32" rx="4"/><path class="ln" d="M896 552 V530 M928 552 V530"/><circle class="sd" cx="868" cy="600"/><text x="884" y="606" class="tx vsm">Wi-Fi bridge</text></g>
+
+        <!-- wifi waves -->
+        <g class="waves" fill="none" stroke="#8ED6FF" stroke-width="3" stroke-linecap="round"><path d="M893 624 q19 12 38 0"/><path d="M882 638 q30 18 60 0"/><path d="M871 652 q41 24 82 0" opacity=".6"/></g>
+
+        <!-- flat -->
+        <g data-k="router"><rect class="ln fl" x="864" y="690" width="76" height="24" rx="4"/><path class="ln" d="M876 690 V670 M928 690 V670"/><circle class="sd" cx="866" cy="742"/><text x="882" y="748" class="tx vsm">Router</text></g>
+        <g data-k="desk"><rect class="ln fl" x="560" y="660" width="104" height="58" rx="4"/><path class="ln" d="M612 718 V734 M536 736 H690"/><circle class="sd" cx="548" cy="760"/><text x="564" y="766" class="tx vsm">Desk test (Mac + camera)</text></g>
+
+        <!-- internet -->
+        <path d="M940 702 H1080 V420 H1130" class="lnk net" stroke-dasharray="2 10" stroke-width="4" stroke-linecap="round"/>
+        <text x="1092" y="600" class="vsm" fill="#93a0a8" transform="rotate(-90 1092 600)">Internet · FTP + TLS</text>
+
+        <!-- alach.pl -->
+        <g data-k="page"><rect class="ln fl" x="1130" y="250" width="400" height="320" rx="14"/><path d="M1130 290 H1530" class="ln"/><g fill="#4a545c"><circle cx="1152" cy="270" r="5"/><circle cx="1170" cy="270" r="5"/><circle cx="1188" cy="270" r="5"/></g><text x="1210" y="276" class="vsm" fill="#93a0a8">alach.pl/allsky</text></g>
+        <circle cx="1220" cy="400" r="64" fill="url(#vMini)" stroke="#2a3036"/>
+        <g fill="#cfe2f0"><circle cx="1196" cy="380" r="2"/><circle cx="1240" cy="372" r="1.6"/><circle cx="1228" cy="420" r="2.2"/><circle cx="1204" cy="430" r="1.4"/><circle cx="1252" cy="404" r="1.6"/></g>
+        <g data-k="page"><circle class="sd" cx="1310" cy="360"/><text x="1324" y="366" class="tx">Page</text></g>
+        <g data-k="live"><circle class="sd" cx="1310" cy="404"/><text x="1324" y="410" class="tx">Live sky</text></g>
+        <g data-k="nightly"><circle class="sd" cx="1310" cy="448"/><text x="1324" y="454" class="tx">Timelapse</text></g>
+        <text x="1160" y="528" class="vsm" fill="#93a0a8">Picture every minute</text>
+
+        <!-- camera box, enlarged -->
+        <path d="M384 380 L600 462" stroke="#4a545c" stroke-dasharray="4 6"/>
+        <g data-k="box"><rect class="ln panel" x="64" y="170" width="320" height="430" rx="16"/><text x="88" y="208" class="vtitle">Camera box</text><circle class="sd" cx="356" cy="202"/></g>
+        <g data-k="dome"><path class="ln fl2" d="M96 268 A22 22 0 0 1 140 268 Z"/><circle class="sd" cx="160" cy="260"/><text x="174" y="266" class="tx">Acrylic dome</text></g>
+        <g data-k="camera"><rect class="ln fl" x="98" y="292" width="40" height="34" rx="5"/><circle class="ln" cx="118" cy="309" r="9"/><circle class="sd" cx="160" cy="310"/><text x="174" y="316" class="tx">ASI178MM + lens</text></g>
+        <g data-k="pi"><rect class="ln fl" x="94" y="348" width="48" height="32" rx="3"/><path class="ln" d="M102 356 h10 M102 366 h18" /><circle class="sd" cx="160" cy="364"/><text x="174" y="370" class="tx">Raspberry Pi 4</text></g>
+        <g data-k="splitter"><rect class="ln fl" x="98" y="402" width="40" height="30" rx="4"/><text x="118" y="422" class="vic" text-anchor="middle">12V</text><circle class="sd" cx="160" cy="417"/><text x="174" y="423" class="tx">PoE splitter</text></g>
+        <g data-k="heater"><path class="ln" d="M96 466 q6 -14 12 0 t12 0 t12 0 t12 0"/><circle class="sd" cx="160" cy="466"/><text x="174" y="472" class="tx">Dew heater</text></g>
+        <g data-k="sensors"><circle class="ln fl" cx="118" cy="514" r="13"/><path class="ln" d="M118 507 v10"/><circle class="sd" cx="160" cy="514"/><text x="174" y="520" class="tx">Sensors</text></g>
+        <text x="88" y="570" class="vsm" fill="#93a0a8">Kradex box, desiccant, glands</text>
+
+        <!-- progress -->
+        <text x="1530" y="150" class="vpct" text-anchor="end" id="vizPct">0%</text>
+        <text x="1530" y="186" class="vcap" text-anchor="end" id="vizStage">built</text>
+      </svg>
+    </div>
   </div>
   <div class="bar">
     <div class="wrap">
@@ -224,38 +323,151 @@ body.locked{overflow:hidden}
 {
   "updated": "2026-12-21",
   "zones": [
-    {"id": "roof", "name": "Roof", "note": "Sealed camera box", "parts": [
-      {"name": "ASI178MM camera + 170° lens", "status": "done"},
-      {"name": "Acrylic dome", "status": "todo"},
-      {"name": "Raspberry Pi 4 (Allsky)", "status": "todo"},
-      {"name": "PoE splitter, 12 V and 5 V", "status": "todo"},
-      {"name": "Dew heater", "status": "todo"},
-      {"name": "Temperature and humidity sensors", "status": "todo"},
-      {"name": "Kradex box, desiccant, glands", "status": "todo"}
-    ]},
-    {"id": "attic", "name": "Attic", "note": "Power and network", "parts": [
-      {"name": "PoE injector on a smart plug", "status": "todo"},
-      {"name": "Wi-Fi bridge", "status": "todo"},
-      {"name": "Surge protection", "status": "todo"}
-    ]},
-    {"id": "flat", "name": "Flat", "note": "Home network", "parts": [
-      {"name": "Home router", "status": "done"},
-      {"name": "Desk test: Mac sends frames", "status": "now"}
-    ]},
-    {"id": "web", "name": "alach.pl", "note": "This page", "parts": [
-      {"name": "Allsky page", "status": "done"},
-      {"name": "Live picture every minute", "status": "now"},
-      {"name": "Nightly timelapse, keogram, star trails", "status": "todo"}
-    ]}
+    {
+      "id": "roof",
+      "name": "Roof",
+      "note": "Sealed camera box",
+      "parts": [
+        {
+          "name": "ASI178MM camera + 170° lens",
+          "status": "done",
+          "key": "camera"
+        },
+        {
+          "name": "Acrylic dome",
+          "status": "todo",
+          "key": "dome"
+        },
+        {
+          "name": "Raspberry Pi 4 (Allsky)",
+          "status": "todo",
+          "key": "pi"
+        },
+        {
+          "name": "PoE splitter, 12 V and 5 V",
+          "status": "todo",
+          "key": "splitter"
+        },
+        {
+          "name": "Dew heater",
+          "status": "todo",
+          "key": "heater"
+        },
+        {
+          "name": "Temperature and humidity sensors",
+          "status": "todo",
+          "key": "sensors"
+        },
+        {
+          "name": "Kradex box, desiccant, glands",
+          "status": "todo",
+          "key": "box"
+        }
+      ]
+    },
+    {
+      "id": "attic",
+      "name": "Attic",
+      "note": "Power and network",
+      "parts": [
+        {
+          "name": "Outdoor Cat6 to the roof box",
+          "status": "todo",
+          "key": "cable"
+        },
+        {
+          "name": "PoE injector on a smart plug",
+          "status": "todo",
+          "key": "injector"
+        },
+        {
+          "name": "Wi-Fi bridge",
+          "status": "todo",
+          "key": "bridge"
+        },
+        {
+          "name": "Surge protection",
+          "status": "todo",
+          "key": "surge"
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "name": "Flat",
+      "note": "Home network",
+      "parts": [
+        {
+          "name": "Home router",
+          "status": "done",
+          "key": "router"
+        },
+        {
+          "name": "Desk test: Mac sends frames",
+          "status": "now",
+          "key": "desk"
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "name": "alach.pl",
+      "note": "This page",
+      "parts": [
+        {
+          "name": "Allsky page",
+          "status": "done",
+          "key": "page"
+        },
+        {
+          "name": "Live picture every minute",
+          "status": "now",
+          "key": "live"
+        },
+        {
+          "name": "Nightly timelapse, keogram, star trails",
+          "status": "todo",
+          "key": "nightly"
+        }
+      ]
+    }
   ],
-  "links": ["Outdoor Cat6: power and data", "Wi-Fi", "Internet, FTP with TLS"],
+  "links": [
+    "Outdoor Cat6: power and data",
+    "Wi-Fi",
+    "Internet, FTP with TLS"
+  ],
   "stages": [
-    {"name": "Checks", "detail": "Wi-Fi speed in the attic, building consent, cable route", "status": "todo"},
-    {"name": "Desk test", "detail": "Camera works on the desk; then 3 nights without errors", "status": "now"},
-    {"name": "Website", "detail": "Page is live; next the picture every minute, then the nightly timelapse", "status": "now"},
-    {"name": "Camera box", "detail": "Built and left outside for a dry week", "status": "todo"},
-    {"name": "Attic and roof", "detail": "Box on the roof, cable to the attic, on a dry day", "status": "todo"},
-    {"name": "Tuning", "detail": "Two weeks without touching anything", "status": "todo"}
+    {
+      "name": "Checks",
+      "detail": "Wi-Fi speed in the attic, building consent, cable route",
+      "status": "todo"
+    },
+    {
+      "name": "Desk test",
+      "detail": "Camera works on the desk; then 3 nights without errors",
+      "status": "now"
+    },
+    {
+      "name": "Website",
+      "detail": "Page is live; next the picture every minute, then the nightly timelapse",
+      "status": "now"
+    },
+    {
+      "name": "Camera box",
+      "detail": "Built and left outside for a dry week",
+      "status": "todo"
+    },
+    {
+      "name": "Attic and roof",
+      "detail": "Box on the roof, cable to the attic, on a dry day",
+      "status": "todo"
+    },
+    {
+      "name": "Tuning",
+      "detail": "Two weeks without touching anything",
+      "status": "todo"
+    }
   ]
 }
 </script>
@@ -288,6 +500,9 @@ body.locked{overflow:hidden}
       }
     });
     $('schema').innerHTML = html;
+    const byKey = {}; parts.forEach(p => { if (p.key) byKey[p.key] = p.status; });
+    document.querySelectorAll('#viz [data-k]').forEach(g => g.setAttribute('class', byKey[g.dataset.k] ? 'st-' + byKey[g.dataset.k] : ''));
+    if ($('vizPct')) { $('vizPct').textContent = pct + '%'; $('vizStage').textContent = 'built · ' + $('stageNow').textContent; }
     $('stages').innerHTML = d.stages.map((s, i) =>
       `<li class="${s.status}"><span class="n"><i class="dot ${s.status}"></i>${i + 1} · ${word[s.status] || ''}</span><b>${esc(s.name)}</b><p>${esc(s.detail)}</p></li>`).join('');
     if (d.updated) {
@@ -295,6 +510,17 @@ body.locked{overflow:hidden}
       $('upd').textContent = 'Progress updated ' + t.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
     }
   }
+  const stars = $('vStars');
+  if (stars) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let s = '';
+    for (let i = 0; i < 170; i++) {
+      const x = rnd() * 1600, y = rnd() * 470, r = rnd() < .08 ? 2.2 : .6 + rnd() * 1.1;
+      s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" opacity="${(.35 + rnd() * .6).toFixed(2)}"/>`;
+    }
+    stars.innerHTML = s;
+  }
+  document.querySelectorAll('#viz .sd').forEach(c => c.setAttribute('r', 7));
   try { draw(JSON.parse($('stationData').textContent)); } catch (e) {}
   fetch('station.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => d && draw(d)).catch(() => {});
 })();
@@ -376,7 +602,18 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
   const $ = id => document.getElementById(id);
   const img = $('sky'), empty = $('empty'), stamp = $('stamp'), pill = $('pill');
   const fmt = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'});
-  let shown = '', takenAt = 0, nextAt = 0, demo = false;
+  let shown = '', takenAt = 0, nextAt = 0, demo = false, building = true;
+  const leadText = $('test').textContent;
+  function drawing(on) {
+    building = on;
+    $('viz').hidden = !on;
+    if (on) {
+      img.hidden = true; empty.hidden = true; stamp.hidden = true; $('chip').hidden = true; $('full').hidden = true;
+      $('test').hidden = false;
+      $('test').textContent = 'The camera is not on the roof yet. The drawing shows how far the station is built; the live sky replaces it once the camera sends pictures.';
+      $('fTaken').textContent = 'Not yet'; $('fAge').textContent = '–';
+    } else { $('full').hidden = false; $('test').textContent = leadText; }
+  }
 
   const ago = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' days';
 
@@ -389,6 +626,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
   function tick() {
     const now = Date.now();
     $('fNext').textContent = nextAt ? Math.max(0, Math.round((nextAt - now) / 1000)) + ' s' : '–';
+    if (building) { state('', 'Building the station · ' + $('pct').textContent); return; }
     if (!takenAt) return;
     const age = (now - takenAt) / 1000;
     $('fAge').textContent = ago(Math.max(0, age));
@@ -404,7 +642,9 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
       if (!r.ok) throw new Error(r.status);
       const s = await r.json();
       demo = s.source === 'demo';
-      takenAt = Date.parse(demo ? s.taken : s.time);
+      if (demo) { drawing(true); tick(); return; }
+      if (building) drawing(false);
+      takenAt = Date.parse(s.time);
       $('test').hidden = $('chip').hidden = !(s.source === 'test' || demo);
       if (demo) $('test').textContent = 'Preview with one sample picture from the desk camera. On alach.pl the picture changes every minute.';
       if (s.camera) $('fCam').textContent = String(s.camera);
@@ -422,7 +662,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
         shown = s.time;
       }
     } catch (e) {
-      if (!shown) state('', 'Waiting for the camera');
+      if (!shown) drawing(true);
     }
     tick();
   }
