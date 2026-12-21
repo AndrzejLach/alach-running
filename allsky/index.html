@@ -105,7 +105,7 @@ header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:linear-g
 body.locked{overflow:hidden}
 .viz{position:absolute;inset:0;background:#070b14}
 .viz[hidden]{display:none}
-.viz svg{display:block;width:100%;height:100%}
+.viz svg,.viz canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .viz text{font-family:var(--f)}
 .viz .vcap{font:500 18px var(--mono);fill:#93a0a8}
 .viz .vzone{font:600 15px var(--mono);fill:#5d6a73;letter-spacing:.12em}
@@ -163,18 +163,14 @@ body.locked{overflow:hidden}
     <img id="sky" alt="The whole sky over Gdynia, from the all-sky camera" hidden>
     <div class="empty" id="empty" hidden>Waiting for the first picture from the camera…</div>
     <div class="viz" id="viz" hidden>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="vizT">
-        <title id="vizT">Drawing of the allsky station: a camera box on the flat roof, a cable to the attic, Wi-Fi to the flat, and pictures sent to alach.pl. Colours show what is built.</title>
+      <canvas id="vizSky" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drawing of the allsky station: a camera box on the flat roof, a cable to the attic, Wi-Fi to the flat, and pictures sent to alach.pl. Colours show what is built.">
         <defs>
           <linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b14"/><stop offset=".7" stop-color="#0d1622"/><stop offset="1" stop-color="#132131"/></linearGradient>
           <radialGradient id="vFov" cx="640" cy="440" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8ED6FF" stop-opacity=".22"/><stop offset="1" stop-color="#8ED6FF" stop-opacity="0"/></radialGradient>
           <radialGradient id="vMini" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d3550"/><stop offset=".85" stop-color="#0a1320"/><stop offset="1" stop-color="#000"/></radialGradient>
         </defs>
-        <rect width="1600" height="900" fill="url(#vSky)"/>
-        <g id="vStars" fill="#dfe8f0"></g>
-        <rect x="0" y="488" width="1600" height="412" fill="#080b0f"/>
-        <line x1="0" y1="488" x2="1600" y2="488" stroke="#1f2830"/>
-        <path d="M640 440 L222 477 A420 420 0 0 1 1058 477 Z" fill="url(#vFov)"/>
+                <path d="M640 440 L222 477 A420 420 0 0 1 1058 477 Z" fill="url(#vFov)"/>
         <path d="M222 477 A420 420 0 0 1 1058 477" fill="none" stroke="#8ED6FF" stroke-opacity=".25" stroke-dasharray="3 9"/>
         <text x="640" y="56" class="vcap" text-anchor="middle" id="vizCap">Sky over Gdynia, looking south · 170° view</text>
 
@@ -518,11 +514,12 @@ body.locked{overflow:hidden}
       $('upd').textContent = 'Progress updated ' + t.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
     }
   }
-  // background: the real sky over Gdynia right now, from the AlachAstro star map, seen from the roof looking south
-  const stars = $('vStars');
-  if (stars) {
-    const LAT = 54.52, LON = 18.53, R = Math.PI / 180, HZ = 488;
-    const X = az => 800 + (az - 180) * 8, Y = alt => HZ - alt * (HZ - 20) / 90;
+  // background: the real sky over Gdynia, from the AlachAstro star map, seen from the roof looking south.
+  // It fills the whole hero, lines up with the drawing's horizon and turns with the Earth (15° an hour).
+  const cv = $('vizSky');
+  if (cv) {
+    const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
+    const ctx = cv.getContext('2d');
     function altaz(ra, dec, lst) {
       const H = (lst - ra) * R, d = dec * R, f = LAT * R;
       const alt = Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H));
@@ -534,33 +531,57 @@ body.locked{overflow:hidden}
       const lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, eps = (23.439 - 4e-7 * n) * R;
       return [(Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R + 360) % 360, Math.asin(Math.sin(eps) * Math.sin(lam)) / R];
     }
-    let map = null;
+    let map = null, lastCap = '';
     function paintSky() {
-      if (!map) return;
+      if (!map || $('viz').hidden) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // the drawing is 1600×900, scaled to fit and centred: its horizon (y 488) is where the sky meets the roof
+      const s = Math.min(w / 1600, h / 900), hz = (h - 900 * s) / 2 + 488 * s, kx = 8 * s, ky = (hz - 8) / 90;   // the zenith reaches the top edge
+      const X = az => w / 2 + (az - 180) * kx, Y = alt => hz - alt * ky;
+      const g = ctx.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, '#05080f'); g.addColorStop(.7, '#0b1420'); g.addColorStop(1, '#132131');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hz);
+      ctx.fillStyle = '#080b0f'; ctx.fillRect(0, hz, w, h - hz);
+      ctx.fillStyle = '#1f2830'; ctx.fillRect(0, hz, w, 1);
       const now = new Date(), jd = now.getTime() / 864e5 + 2440587.5;
-      const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360;
-      const pos = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); return alt < 0 || az < 78 || az > 282 ? null : [X(az), Y(alt), alt]; };
-      let s = '';
+      const lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360 + 360) % 360;
+      const span = Math.min(180, w / 2 / kx + 4);
+      const pos = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); return alt < 0 || Math.abs(az - 180) > span ? null : [X(az), Y(alt), alt]; };
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(143,165,255,.3)';
       for (const l of map.lines) {
-        let d = '', prev = null;
+        ctx.beginPath(); let prev = null;
         for (const [ra, dec] of l) { const p = pos(ra, dec);
-          if (p && prev && Math.abs(p[0] - prev[0]) < 400) d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-          else if (p) d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+          if (p && prev && Math.abs(p[0] - prev[0]) < w / 3) ctx.lineTo(p[0], p[1]); else if (p) ctx.moveTo(p[0], p[1]);
           prev = p; }
-        if (d.includes('L')) s += `<path d="${d}" class="cl"/>`;
+        ctx.stroke();
       }
+      const zs = Math.max(.6, Math.min(1.4, s * 1.6));
       for (const [ra, dec, m] of map.stars) { const p = pos(ra, dec); if (!p) continue;
-        s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${Math.max(.7, (5.4 - m) * .75).toFixed(2)}" opacity="${Math.min(1, .35 + (5 - m) * .16).toFixed(2)}"/>`; }
-      for (const [ra, dec, n] of map.cnames) { const p = pos(ra, dec); if (p && p[2] > 4) s += `<text x="${p[0].toFixed(0)}" y="${p[1].toFixed(0)}" class="cn" text-anchor="middle">${n.toUpperCase()}</text>`; }
-      for (const [ra, dec, n] of map.named) { const p = pos(ra, dec); if (p) s += `<text x="${(p[0] + 7).toFixed(0)}" y="${(p[1] - 6).toFixed(0)}" class="sn">${n}</text>`; }
+        ctx.globalAlpha = Math.min(1, .35 + (5 - m) * .16); ctx.fillStyle = '#dfe8f0';
+        ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(.6, (5.4 - m) * .75 * zs), 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      const fs = Math.max(9, Math.round(12 * zs));
+      ctx.font = `600 ${fs}px "Geist Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(143,165,255,.55)';
+      for (const [ra, dec, n] of map.cnames) { const p = pos(ra, dec); if (p && p[2] > 4) ctx.fillText(n.toUpperCase(), p[0], p[1]); }
+      ctx.font = `400 ${fs + 1}px Geist,system-ui,sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(220,226,240,.65)';
+      for (const [ra, dec, n] of map.named) { const p = pos(ra, dec); if (p) ctx.fillText(n, p[0] + 6, p[1] - 5); }
       const [sra, sdec] = sun(jd), sp = pos(sra, sdec);
-      if (sp) s += `<circle cx="${sp[0].toFixed(0)}" cy="${sp[1].toFixed(0)}" r="16" class="sun"/><text x="${(sp[0] + 24).toFixed(0)}" y="${(sp[1] + 6).toFixed(0)}" class="sn">Sun</text>`;
-      [['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270]].forEach(([t, az]) => { s += `<text x="${X(az)}" y="${HZ - 10}" class="cp" text-anchor="middle">${t}</text>`; });
-      stars.innerHTML = s;
-      const hm = now.toLocaleTimeString('en-GB', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit'});
-      if ($('vizCap')) $('vizCap').textContent = `Sky over Gdynia at ${hm}, looking south · 170° view`;
+      if (sp) { ctx.fillStyle = 'rgba(255,214,107,.9)'; ctx.beginPath(); ctx.arc(sp[0], sp[1], 14 * zs, 0, 7); ctx.fill(); ctx.fillText('Sun', sp[0] + 20 * zs, sp[1] + 5); }
+      ctx.font = `600 ${fs + 2}px "Geist Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#5d6a73';
+      [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315], ['N', 360]].forEach(([t, az]) => {
+        if (Math.abs(az - 180) <= span) ctx.fillText(t, X(az), hz - 8); });
+      const cap = 'Sky over Gdynia at ' + now.toLocaleTimeString('en-GB', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit'}) + ', looking south · turning with the Earth';
+      if (cap !== lastCap && $('vizCap')) { $('vizCap').textContent = cap; lastCap = cap; }
     }
-    fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => { map = d; paintSky(); setInterval(paintSky, 60000); }).catch(() => {});
+    fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => {
+      if (!d) return; map = d; paintSky();
+      setInterval(paintSky, 1000);   // 15° an hour is about a pixel every few seconds: redrawn each second, it moves smoothly
+      new ResizeObserver(paintSky).observe(cv);
+      document.addEventListener('fullscreenchange', () => setTimeout(paintSky, 50));
+    }).catch(() => {});
   }
   document.querySelectorAll('#viz .sd').forEach(c => c.setAttribute('r', 7));
   try { draw(JSON.parse($('stationData').textContent)); } catch (e) {}
