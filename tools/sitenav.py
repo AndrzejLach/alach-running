@@ -98,7 +98,10 @@ def menu(key: str, absolute: bool) -> str:
     for k, label, path, line, dot in PAGES:
         cur = ' aria-current="page"' if k == key else ""
         here = ""
+        if k == "running":
+            rows.append("<hr>")   # groups: home | astro pages | running | work
         rows.append(f'<a href="{link(path, absolute)}"{cur} style="--c:{dot}"><i></i><b>{label}</b><small>{line}</small>{here}</a>')
+    rows.append("<hr>")
     rows.append(f'<a href="{WORK}" target="_blank" rel="noopener" style="--c:#CBD5E1"><i></i><b>Work</b><small>LinkedIn</small>'
                 '<em aria-label="opens in a new tab">↗</em></a>')
     return f'<nav class="sn-menu" id="snMenu" aria-label="alach.pl pages" hidden>{"".join(rows)}</nav>\n{SCRIPT}'
