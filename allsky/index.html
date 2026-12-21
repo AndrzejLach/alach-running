@@ -532,6 +532,20 @@ body.locked{overflow:hidden}
       for (let i = 0; i < id.data.length; i += 4) { const v = Math.max(0, Math.min(255, 128 + (rnd() + rnd() + rnd() - 1.5) * 60)); id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
       n.putImageData(id, 0, 0); }
     const hot = Array.from({length: 26}, () => [rnd() * W0, rnd() * H0, .4 + rnd() * .6]);
+    // Milky Way: soft glows scattered along the galactic plane, brighter towards Cygnus and Sagittarius
+    const gauss = () => { let u = 0; for (let i = 0; i < 4; i++) u += rnd(); return (u - 2) / .58; };
+    const galaxy = [];
+    { const ra0 = 192.85948 * R, de0 = 27.12825 * R, l0 = 122.93192 * R;
+      for (let i = 0; i < 4200; i++) {
+        const l = rnd() * 360, near = Math.cos(l * R);                      // l 0° is the centre, in Sagittarius
+        const b = gauss() * (4.5 + 3.5 * Math.max(0, near)) + (Math.abs(((l + 180) % 360) - 180) < 40 ? (rnd() < .5 ? -1 : 1) * 1.2 : 0);
+        const wgt = .45 + .55 * Math.max(0, near) + .35 * Math.exp(-Math.pow((l - 78) / 18, 2)) - .25 * Math.exp(-Math.pow(b / 1.2, 2)) * (Math.abs(((l + 180) % 360) - 180) < 60 ? 1 : 0);
+        const L = l * R, B = b * R;
+        const sd = Math.sin(B) * Math.sin(de0) + Math.cos(B) * Math.cos(de0) * Math.cos(l0 - L);
+        const dec = Math.asin(sd);
+        const ra = (ra0 + Math.atan2(Math.cos(B) * Math.sin(l0 - L), Math.sin(B) * Math.cos(de0) - Math.cos(B) * Math.sin(de0) * Math.cos(l0 - L))) / R;
+        galaxy.push([(ra + 360) % 360, dec / R, Math.max(.05, wgt)]);
+      } }
     let map = null;
     const mw = {};
     const PAGE_BG = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim() || '#0b0e12';
@@ -557,10 +571,10 @@ body.locked{overflow:hidden}
         mw.rt = Date.now();
         mw.c = mw.c || document.createElement('canvas'); mw.t = +now; const q = 4; mw.c.width = Math.ceil(W0 / q); mw.c.height = Math.ceil(H0 / q);
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
-        (map.mw || []).forEach((lvl, k) => { m.fillStyle = `rgba(255,255,255,${[.05, .05, .055, .065, .075][k] || .05})`; m.beginPath();
-          for (const ring of lvl) { const pts = ring.map(([ra, dec]) => altaz(ra, dec, lst)); if (pts.some(([al]) => al < -70)) continue;
-            pts.forEach(([al, az], i) => { const [x, y] = P(al, az); i ? m.lineTo(x, y) : m.moveTo(x, y); }); m.closePath(); }
-          m.fill('evenodd'); });
+        const size = LR * .085;
+        for (const [ra, dec, wg] of galaxy) { const [al, az] = altaz(ra, dec, lst); if (al < 2) continue;
+          const [x, y] = P(al, az); m.globalAlpha = .028 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
+        m.globalAlpha = 1;
       }
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
@@ -585,7 +599,7 @@ body.locked{overflow:hidden}
       o.drawImage(noise, (Date.now() / 400 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       o.fillStyle = '#fff'; for (const [x, y, a] of hot) { o.globalAlpha = a * vis; o.fillRect(x | 0, y | 0, 1, 1); } o.globalAlpha = 1;
       // around the lens circle: the page's own background, so the hero blends into the page
-      o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.arc(LCX, LCY, LR, 0, 7, true); o.fill('evenodd');
+      o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.moveTo(LCX + LR, LCY); o.arc(LCX, LCY, LR, 0, Math.PI * 2, true); o.closePath(); o.fill('evenodd');
       return day;
     }
     function paintSky() {
