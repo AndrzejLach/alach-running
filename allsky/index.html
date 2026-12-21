@@ -503,7 +503,7 @@ body.locked{overflow:hidden}
     const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
     const ctx = cv.getContext('2d');
     const W0 = 1548, H0 = 1040;                      // working frame, half the sensor's 3096×2080
-    const SPEED = 48, T0 = Date.now();               // the sky's clock runs 48× faster than real time, from now
+    const SPEED = 188, T0 = Date.now();              // the sky's clock runs 188× faster than real time, from now
     const simNow = () => new Date(T0 + (Date.now() - T0) * SPEED);
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
     { const c = spr.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -553,7 +553,8 @@ body.locked{overflow:hidden}
       o.fillStyle = town; o.fillRect(0, 0, W0, H0);
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // Milky Way (refreshed every 30 s)
-      if (!mw.c || Math.abs(now - mw.t) > 1500 * SPEED) {   // every ~1.5 s of real time
+      if (!mw.c || Date.now() - mw.rt > 400) {   // every 0.4 s of real time
+        mw.rt = Date.now();
         mw.c = mw.c || document.createElement('canvas'); mw.t = +now; const q = 4; mw.c.width = Math.ceil(W0 / q); mw.c.height = Math.ceil(H0 / q);
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
         (map.mw || []).forEach((lvl, k) => { m.fillStyle = `rgba(255,255,255,${[.05, .05, .055, .065, .075][k] || .05})`; m.beginPath();
