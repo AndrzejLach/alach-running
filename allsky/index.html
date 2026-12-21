@@ -539,17 +539,25 @@ body.locked{overflow:hidden}
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // the drawing is 1600×900, scaled to fit and centred: its horizon (y 488) is where the sky meets the roof
-      const s = Math.min(w / 1600, h / 900), hz = (h - 900 * s) / 2 + 488 * s, kx = 8 * s, ky = (hz - 8) / 90;   // the zenith reaches the top edge
-      const X = az => w / 2 + (az - 180) * kx, Y = alt => hz - alt * ky;
-      const g = ctx.createLinearGradient(0, 0, 0, hz);
-      g.addColorStop(0, '#05080f'); g.addColorStop(.7, '#0b1420'); g.addColorStop(1, '#132131');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hz);
-      ctx.fillStyle = '#080b0f'; ctx.fillRect(0, hz, w, h - hz);
-      ctx.fillStyle = '#1f2830'; ctx.fillRect(0, hz, w, 1);
+      const s = Math.min(w / 1600, h / 900), hz = (h - 900 * s) / 2 + 488 * s, kx = 8 * s;
+      // a curved horizon, like the Earth's limb: highest under the station, dipping towards both edges
+      const drop = Math.min(h * .16, w * .07), cx = w / 2 + 0 * s;
+      const HZ = x => hz + drop * Math.pow((x - cx) / (w / 2), 2);
+      const X = az => w / 2 + (az - 180) * kx;
+      const Y = (alt, x) => { const b = HZ(x); return b - alt * (b - 8) / 90; };   // the zenith reaches the top edge
+      const g = ctx.createLinearGradient(0, 0, 0, hz + drop);
+      g.addColorStop(0, '#05080f'); g.addColorStop(.7, '#0b1420'); g.addColorStop(1, '#16273a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const curve = () => { ctx.moveTo(0, HZ(0)); for (let x = 8; x <= w + 8; x += 8) ctx.lineTo(x, HZ(x)); };
+      const gr = ctx.createLinearGradient(0, hz, 0, h);
+      gr.addColorStop(0, '#0e151d'); gr.addColorStop(.35, '#080b0f'); gr.addColorStop(1, '#050709');
+      ctx.beginPath(); curve(); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
+      ctx.save(); ctx.shadowColor = 'rgba(142,214,255,.55)'; ctx.shadowBlur = 18 * Math.max(.5, s);
+      ctx.beginPath(); curve(); ctx.strokeStyle = 'rgba(142,214,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
       const now = new Date(), jd = now.getTime() / 864e5 + 2440587.5;
       const lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360 + 360) % 360;
       const span = Math.min(180, w / 2 / kx + 4);
-      const pos = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); return alt < 0 || Math.abs(az - 180) > span ? null : [X(az), Y(alt), alt]; };
+      const pos = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); if (alt < 0 || Math.abs(az - 180) > span) return null; const x = X(az); return [x, Y(alt, x), alt]; };
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(143,165,255,.3)';
       for (const l of map.lines) {
         ctx.beginPath(); let prev = null;
@@ -572,7 +580,7 @@ body.locked{overflow:hidden}
       if (sp) { ctx.fillStyle = 'rgba(255,214,107,.9)'; ctx.beginPath(); ctx.arc(sp[0], sp[1], 14 * zs, 0, 7); ctx.fill(); ctx.fillText('Sun', sp[0] + 20 * zs, sp[1] + 5); }
       ctx.font = `600 ${fs + 2}px "Geist Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#5d6a73';
       [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315], ['N', 360]].forEach(([t, az]) => {
-        if (Math.abs(az - 180) <= span) ctx.fillText(t, X(az), hz - 8); });
+        if (Math.abs(az - 180) <= span) ctx.fillText(t, X(az), HZ(X(az)) - 8); });
       const cap = 'Sky over Gdynia at ' + now.toLocaleTimeString('en-GB', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit'}) + ', looking south · turning with the Earth';
       if (cap !== lastCap && $('vizCap')) { $('vizCap').textContent = cap; lastCap = cap; }
     }
