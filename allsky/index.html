@@ -121,6 +121,12 @@ body.locked{overflow:hidden}
 .viz .lnk{fill:none;stroke:#4a545c;stroke-width:3}
 .viz .net{stroke:#8ED6FF;opacity:.5}
 .viz .waves{opacity:.4}
+.viz .cl{fill:none;stroke:#8fa5ff;stroke-opacity:.3;stroke-width:1.2}
+.viz .cn{font:600 12px var(--mono);fill:#8fa5ff;fill-opacity:.55;letter-spacing:.08em}
+.viz .sn{font-size:13px;fill:#dce2f0;fill-opacity:.65}
+.viz .cp{font:600 14px var(--mono);fill:#5d6a73}
+.viz .sun{fill:#ffd66b;fill-opacity:.85}
+.viz .vpct,.viz .vcap{paint-order:stroke;stroke:#070b14;stroke-width:10px;stroke-linejoin:round}
 .viz .sd{fill:none;stroke:#55606a;stroke-width:2.5}
 .viz .st-todo .ln{stroke-dasharray:6 5}.viz .st-todo .tx{fill:#7d8a93}
 .viz .st-now .ln,.viz .st-now .sd{stroke:var(--warn)}.viz .st-now .tx{fill:#ffd9ad}
@@ -166,9 +172,11 @@ body.locked{overflow:hidden}
         </defs>
         <rect width="1600" height="900" fill="url(#vSky)"/>
         <g id="vStars" fill="#dfe8f0"></g>
+        <rect x="0" y="488" width="1600" height="412" fill="#080b0f"/>
+        <line x1="0" y1="488" x2="1600" y2="488" stroke="#1f2830"/>
         <path d="M640 440 L222 477 A420 420 0 0 1 1058 477 Z" fill="url(#vFov)"/>
         <path d="M222 477 A420 420 0 0 1 1058 477" fill="none" stroke="#8ED6FF" stroke-opacity=".25" stroke-dasharray="3 9"/>
-        <text x="640" y="56" class="vcap" text-anchor="middle">170° all-sky view</text>
+        <text x="640" y="56" class="vcap" text-anchor="middle" id="vizCap">Sky over Gdynia, looking south · 170° view</text>
 
         <!-- building -->
         <rect x="420" y="500" width="620" height="420" fill="#141a20" stroke="#2a3036"/>
@@ -510,15 +518,49 @@ body.locked{overflow:hidden}
       $('upd').textContent = 'Progress updated ' + t.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
     }
   }
+  // background: the real sky over Gdynia right now, from the AlachAstro star map, seen from the roof looking south
   const stars = $('vStars');
   if (stars) {
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let s = '';
-    for (let i = 0; i < 170; i++) {
-      const x = rnd() * 1600, y = rnd() * 470, r = rnd() < .08 ? 2.2 : .6 + rnd() * 1.1;
-      s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" opacity="${(.35 + rnd() * .6).toFixed(2)}"/>`;
+    const LAT = 54.52, LON = 18.53, R = Math.PI / 180, HZ = 488;
+    const X = az => 800 + (az - 180) * 8, Y = alt => HZ - alt * (HZ - 20) / 90;
+    function altaz(ra, dec, lst) {
+      const H = (lst - ra) * R, d = dec * R, f = LAT * R;
+      const alt = Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H));
+      const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(d) * Math.cos(f)) / R + 180;
+      return [alt / R, (az + 360) % 360];
     }
-    stars.innerHTML = s;
+    function sun(jd) {
+      const n = jd - 2451545, L = 280.46 + .9856474 * n, g = (357.528 + .9856003 * n) * R;
+      const lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, eps = (23.439 - 4e-7 * n) * R;
+      return [(Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R + 360) % 360, Math.asin(Math.sin(eps) * Math.sin(lam)) / R];
+    }
+    let map = null;
+    function paintSky() {
+      if (!map) return;
+      const now = new Date(), jd = now.getTime() / 864e5 + 2440587.5;
+      const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360;
+      const pos = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); return alt < 0 || az < 78 || az > 282 ? null : [X(az), Y(alt), alt]; };
+      let s = '';
+      for (const l of map.lines) {
+        let d = '', prev = null;
+        for (const [ra, dec] of l) { const p = pos(ra, dec);
+          if (p && prev && Math.abs(p[0] - prev[0]) < 400) d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+          else if (p) d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+          prev = p; }
+        if (d.includes('L')) s += `<path d="${d}" class="cl"/>`;
+      }
+      for (const [ra, dec, m] of map.stars) { const p = pos(ra, dec); if (!p) continue;
+        s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${Math.max(.7, (5.4 - m) * .75).toFixed(2)}" opacity="${Math.min(1, .35 + (5 - m) * .16).toFixed(2)}"/>`; }
+      for (const [ra, dec, n] of map.cnames) { const p = pos(ra, dec); if (p && p[2] > 4) s += `<text x="${p[0].toFixed(0)}" y="${p[1].toFixed(0)}" class="cn" text-anchor="middle">${n.toUpperCase()}</text>`; }
+      for (const [ra, dec, n] of map.named) { const p = pos(ra, dec); if (p) s += `<text x="${(p[0] + 7).toFixed(0)}" y="${(p[1] - 6).toFixed(0)}" class="sn">${n}</text>`; }
+      const [sra, sdec] = sun(jd), sp = pos(sra, sdec);
+      if (sp) s += `<circle cx="${sp[0].toFixed(0)}" cy="${sp[1].toFixed(0)}" r="16" class="sun"/><text x="${(sp[0] + 24).toFixed(0)}" y="${(sp[1] + 6).toFixed(0)}" class="sn">Sun</text>`;
+      [['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270]].forEach(([t, az]) => { s += `<text x="${X(az)}" y="${HZ - 10}" class="cp" text-anchor="middle">${t}</text>`; });
+      stars.innerHTML = s;
+      const hm = now.toLocaleTimeString('en-GB', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit'});
+      if ($('vizCap')) $('vizCap').textContent = `Sky over Gdynia at ${hm}, looking south · 170° view`;
+    }
+    fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => { map = d; paintSky(); setInterval(paintSky, 60000); }).catch(() => {});
   }
   document.querySelectorAll('#viz .sd').forEach(c => c.setAttribute('r', 7));
   try { draw(JSON.parse($('stationData').textContent)); } catch (e) {}
