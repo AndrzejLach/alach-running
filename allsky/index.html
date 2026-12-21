@@ -84,7 +84,7 @@ header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:none;tex
 .hero img.dim{opacity:.35;filter:grayscale(1)}
 .hero .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);font-size:16px}
 .hero .empty[hidden]{display:none}
-.bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0;bottom:calc(var(--overlap) + 8px);background:none}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0;bottom:calc(var(--overlap) - 82px);background:none}   /* just above the build log's heading */
 .hero.max .bar,.hero:fullscreen .bar{bottom:0;padding:60px 0 max(22px,env(safe-area-inset-bottom,0px))}
 .bar .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
 .pill{display:inline-flex;align-items:center;gap:9px;padding:0;background:none;font-weight:500;font-size:14px;color:var(--ink);text-shadow:0 1px 8px rgba(0,0,0,.8)}
