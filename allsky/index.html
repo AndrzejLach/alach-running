@@ -481,6 +481,44 @@ body.locked{overflow:hidden}
       } }
     let map = null;
     const mw = {};
+    // the horizon around the roof: rooftops, chimneys, antennas and trees, low and flat to the east where the sea is.
+    // Heights are altitudes in degrees, one per half degree of azimuth; fixed to the ground, so the stars move past them.
+    const SKY_LINE = new Float32Array(720), LIT = [], MASTS = [];
+    { let az = 0;
+      const sea = a => a > 45 && a < 140;                          // the Gulf of Gdańsk
+      const put = (a, h) => { const i = Math.round(((a % 360) + 360) % 360 * 2) % 720; SKY_LINE[i] = Math.max(SKY_LINE[i], h); };
+      for (let i = 0; i < 720; i++) SKY_LINE[i] = 5.4 + rnd() * .5;
+      while (az < 360) {
+        const town = 1 + .6 * Math.exp(-Math.pow((((az - 225) + 540) % 360 - 180) / 50, 2));   // taller towards the city centre
+        if (sea(az)) {                                               // far shore and a ship or two
+          const wd = 3 + rnd() * 10; for (let a = az; a < az + wd; a += .5) put(a, 5.7 + rnd() * .5);
+          if (rnd() < .25) LIT.push([5.9, az + rnd() * wd, .5]); az += wd; continue; }
+        const kind = rnd();
+        if (kind < .45) {                                            // a building, flat roof, maybe a chimney
+          const wd = 4 + rnd() * 14, h = (7.5 + rnd() * 7) * town;
+          for (let a = az; a < az + wd; a += .5) put(a, h);
+          if (rnd() < .6) { const c = az + rnd() * wd; for (let a = c; a < c + .8; a += .5) put(a, h + 1 + rnd() * 1.5); }
+          for (let k = 0, n = Math.floor(rnd() * 4); k < n; k++) LIT.push([6 + rnd() * (h - 7), az + .5 + rnd() * (wd - 1), .35 + rnd() * .4]);
+          if (rnd() < .18) { const c = az + wd * (.2 + rnd() * .6); for (let a = c; a < c + .5; a += .5) put(a, h + 6 + rnd() * 5); MASTS.push([c, h + 9]); }
+          az += wd;
+        } else if (kind < .8) {                                      // trees: a soft, uneven line
+          const wd = 8 + rnd() * 22, h = 7 + rnd() * 5;
+          for (let a = az; a < az + wd; a += .5) put(a, h + Math.sin(a * 1.7) * .9 + Math.sin(a * 4.3) * .6 + rnd() * .8);
+          az += wd;
+        } else { az += 2 + rnd() * 8; }                               // a gap: the far horizon shows
+      } }
+    function drawLand(o, vis) {
+      o.beginPath();
+      for (let i = 0; i <= 720; i++) { const [x, y] = P(SKY_LINE[i % 720], i / 2); i ? o.lineTo(x, y) : o.moveTo(x, y); }
+      for (let i = 720; i >= 0; i--) { const [x, y] = P(-6, i / 2); o.lineTo(x, y); }
+      o.closePath(); o.fillStyle = '#050506'; o.fill();
+      o.fillStyle = '#fff';
+      for (const [al, az, a] of LIT) { const [x, y] = P(al, az); o.globalAlpha = a * (.6 + .4 * vis); o.fillRect(x - 1, y - 1, 2.2, 2.2); }
+      const on = (Date.now() / 900 | 0) % 2;                         // aviation lights blink
+      for (const [az, al] of MASTS) { const [x, y] = P(al, az); o.globalAlpha = on ? .95 : .25; o.beginPath(); o.arc(x, y, 2.2, 0, 7); o.fill(); }
+      o.globalAlpha = 1;
+    }
+
     const PAGE_BG = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim() || '#0b0e12';
     const TINT = (() => { const m = PAGE_BG.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if (!m) return '#fff';
       const c = m.slice(1).map(h => parseInt(h, 16)), k = 255 / Math.max(...c, 1); return `rgb(${c.map(v => Math.round(v * k)).join(',')})`; })();
@@ -523,6 +561,7 @@ body.locked{overflow:hidden}
       if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
         sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
         o.fillStyle = sg; o.beginPath(); o.arc(x, y, LR * .45, 0, 7); o.fill(); }
+      drawLand(o, vis);
       // lens fall-off towards the edge of the circle
       const lens = o.createRadialGradient(LCX, LCY, LR * .55, LCX, LCY, LR); lens.addColorStop(0, 'rgba(0,0,0,0)'); lens.addColorStop(1, 'rgba(0,0,0,.55)');
       o.fillStyle = lens; o.fillRect(0, 0, W0, H0);
