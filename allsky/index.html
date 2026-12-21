@@ -540,16 +540,16 @@ body.locked{overflow:hidden}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // the drawing is 1600×900, scaled to fit and centred: its horizon (y 488) is where the sky meets the roof
       const s = Math.min(w / 1600, h / 900), hz = (h - 900 * s) / 2 + 488 * s, kx = 8 * s;
-      // a curved horizon, like the Earth's limb: highest under the station, dipping towards both edges
+      // a curved horizon: lowest under the station, rising towards both edges
       const drop = Math.min(h * .16, w * .07), cx = w / 2 + 0 * s;
-      const HZ = x => hz + drop * Math.pow((x - cx) / (w / 2), 2);
+      const HZ = x => hz - drop * Math.pow((x - cx) / (w / 2), 2);
       const X = az => w / 2 + (az - 180) * kx;
       const Y = (alt, x) => { const b = HZ(x); return b - alt * (b - 8) / 90; };   // the zenith reaches the top edge
-      const g = ctx.createLinearGradient(0, 0, 0, hz + drop);
+      const g = ctx.createLinearGradient(0, 0, 0, hz);
       g.addColorStop(0, '#05080f'); g.addColorStop(.7, '#0b1420'); g.addColorStop(1, '#16273a');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       const curve = () => { ctx.moveTo(0, HZ(0)); for (let x = 8; x <= w + 8; x += 8) ctx.lineTo(x, HZ(x)); };
-      const gr = ctx.createLinearGradient(0, hz, 0, h);
+      const gr = ctx.createLinearGradient(0, hz - drop, 0, h);
       gr.addColorStop(0, '#0e151d'); gr.addColorStop(.35, '#080b0f'); gr.addColorStop(1, '#050709');
       ctx.beginPath(); curve(); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
       ctx.save(); ctx.shadowColor = 'rgba(142,214,255,.55)'; ctx.shadowBlur = 18 * Math.max(.5, s);
