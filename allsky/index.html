@@ -428,7 +428,12 @@ body.locked{overflow:hidden}
     const ctx = cv.getContext('2d');
     const W0 = 1548, H0 = 1040;                      // working frame, half the sensor's 3096×2080
     const SPEED = 188, T0 = Date.now();              // the sky's clock runs 188× faster than real time, from now
-    const simNow = () => new Date(T0 + (Date.now() - T0) * SPEED);
+    // it loops through one night, 18:00 to 06:00 in Gdynia, so the frame always shows a dark sky
+    const NIGHT = 12 * 3600e3;
+    const nightStart = (() => { const n = new Date(T0), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17));   // 18:00 CET
+      if (n - d < -6 * 3600e3) d.setUTCDate(d.getUTCDate() - 1); return +d; })();   // before 12:00 → the night that began yesterday
+    const into = Math.min(Math.max(T0 - nightStart, 0), NIGHT - 1);
+    const simNow = () => new Date(nightStart + (into + (Date.now() - T0) * SPEED) % NIGHT);
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
     { const c = spr.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.2, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -473,6 +478,8 @@ body.locked{overflow:hidden}
     let map = null;
     const mw = {};
     const PAGE_BG = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim() || '#0b0e12';
+    const TINT = (() => { const m = PAGE_BG.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if (!m) return '#fff';
+      const c = m.slice(1).map(h => parseInt(h, 16)), k = 255 / Math.max(...c, 1); return `rgb(${c.map(v => Math.round(v * k)).join(',')})`; })();
     function frame(now) {
       const jd = now.getTime() / 864e5 + 2440587.5;
       const lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360 + 360) % 360;
@@ -522,6 +529,8 @@ body.locked{overflow:hidden}
       o.globalCompositeOperation = 'overlay'; o.globalAlpha = .16 + .06 * vis;
       o.drawImage(noise, (Date.now() / 400 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       o.fillStyle = '#fff'; for (const [x, y, a] of hot) { o.globalAlpha = a * vis; o.fillRect(x | 0, y | 0, 1, 1); } o.globalAlpha = 1;
+      // tint the whole frame with the page's tone: multiply by the background colour scaled to full brightness
+      o.globalCompositeOperation = 'multiply'; o.fillStyle = TINT; o.fillRect(0, 0, W0, H0); o.globalCompositeOperation = 'source-over';
       // around the lens circle: the page's own background, so the hero blends into the page
       o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.moveTo(LCX + LR, LCY); o.arc(LCX, LCY, LR, 0, Math.PI * 2, true); o.closePath(); o.fill('evenodd');
       return day;
