@@ -105,7 +105,9 @@ header.mast{position:absolute;top:0;left:0;right:0;z-index:4;background:linear-g
 body.locked{overflow:hidden}
 .viz{position:absolute;inset:0;background:#070b14}
 .viz[hidden]{display:none}
-.viz svg,.viz canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.viz canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.viz svg{position:absolute;right:max(20px,3vw);bottom:86px;width:min(40vw,720px);height:auto;aspect-ratio:1500/740;display:block;background:rgba(9,12,17,.72);border:1px solid var(--line);border-radius:18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media (max-width:900px){.viz svg{display:none}}
 .viz text{font-family:var(--f)}
 .viz .vcap{font:500 18px var(--mono);fill:#93a0a8}
 .viz .vzone{font:600 15px var(--mono);fill:#5d6a73;letter-spacing:.12em}
@@ -164,7 +166,7 @@ body.locked{overflow:hidden}
     <div class="empty" id="empty" hidden>Waiting for the first picture from the camera…</div>
     <div class="viz" id="viz" hidden>
       <canvas id="vizSky" aria-hidden="true"></canvas>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drawing of the allsky station: a camera box on the flat roof, a cable to the attic, Wi-Fi to the flat, and pictures sent to alach.pl. Colours show what is built.">
+      <svg viewBox="50 160 1500 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drawing of the allsky station: a camera box on the flat roof, a cable to the attic, Wi-Fi to the flat, and pictures sent to alach.pl. Colours show what is built.">
         <defs>
           <linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b14"/><stop offset=".7" stop-color="#0d1622"/><stop offset="1" stop-color="#132131"/></linearGradient>
           <radialGradient id="vFov" cx="640" cy="440" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8ED6FF" stop-opacity=".22"/><stop offset="1" stop-color="#8ED6FF" stop-opacity="0"/></radialGradient>
@@ -172,9 +174,6 @@ body.locked{overflow:hidden}
           <radialGradient id="vLit" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity=".12"/></radialGradient>
           <radialGradient id="vMini" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d3550"/><stop offset=".85" stop-color="#0a1320"/><stop offset="1" stop-color="#000"/></radialGradient>
         </defs>
-                <path d="M640 440 L222 477 A420 420 0 0 1 1058 477 Z" fill="url(#vFov)"/>
-        <path d="M222 477 A420 420 0 0 1 1058 477" fill="none" stroke="#8ED6FF" stroke-opacity=".25" stroke-dasharray="3 9"/>
-        <text x="640" y="56" class="vcap" text-anchor="middle" id="vizCap">Sky over Gdynia, looking south · 170° view</text>
 
         <!-- building -->
         <rect x="420" y="500" width="620" height="420" fill="url(#vBld)" stroke="#2a3036"/>
@@ -231,10 +230,6 @@ body.locked{overflow:hidden}
         <g data-k="heater"><path class="ln" d="M96 466 q6 -14 12 0 t12 0 t12 0 t12 0"/><circle class="sd" cx="160" cy="466"/><text x="174" y="472" class="tx">Dew heater</text></g>
         <g data-k="sensors"><circle class="ln fl" cx="118" cy="514" r="13"/><path class="ln" d="M118 507 v10"/><circle class="sd" cx="160" cy="514"/><text x="174" y="520" class="tx">Sensors</text></g>
         <text x="88" y="570" class="vsm" fill="#93a0a8">Kradex box, desiccant, glands</text>
-
-        <!-- progress -->
-        <text x="1530" y="150" class="vpct" text-anchor="end" id="vizPct">0%</text>
-        <text x="1530" y="186" class="vcap" text-anchor="end" id="vizStage">built</text>
       </svg>
     </div>
   </div>
@@ -249,23 +244,6 @@ body.locked{overflow:hidden}
   </div>
 </section>
 
-<section class="wrap info">
-  <div>
-    <h1>The sky over <span>Gdynia</span>, right now</h1>
-    <p class="lead">A fisheye camera on a roof photographs the whole sky every minute, long exposures at night and
-      short ones by day. This page fetches each new picture by itself.</p>
-    <p id="test" hidden>Test feed: pictures come from a desk camera, not the roof, while the station is being built.</p>
-  </div>
-  <div>
-    <dl class="facts">
-      <dt>Taken</dt><dd id="fTaken">–</dd>
-      <dt>Age</dt><dd id="fAge">–</dd>
-      <dt>Next check</dt><dd id="fNext">–</dd>
-      <dt>Camera</dt><dd id="fCam">ZWO ASI178MM</dd>
-    </dl>
-    <a class="full" id="full" href="live/image.jpg" target="_blank" rel="noopener">Open the picture on its own ↗</a>
-  </div>
-</section>
 
 <style>
 .build{padding:44px 0 64px;border-top:1px solid var(--line);background:linear-gradient(#0d1117,#0b0e12 40%)}
@@ -517,13 +495,12 @@ body.locked{overflow:hidden}
       $('upd').textContent = 'Progress updated ' + t.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
     }
   }
-  // background: the real sky over Gdynia, from the AlachAstro star map, seen from the roof looking south.
-  // It fills the whole hero, lines up with the drawing's horizon and turns with the Earth (15° an hour).
+  // background: the real sky over Gdynia from the AlachAstro star map, drawn the way the allsky camera
+  // will see it: a 180° circle, zenith in the middle, north up, east on the left, in grey like the mono ASI178MM.
   const cv = $('vizSky');
   if (cv) {
     const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
     const ctx = cv.getContext('2d');
-    const bvColor = bv => bv < 0 ? '#AFC6FF' : bv < .3 ? '#DCE6FF' : bv < .6 ? '#F6F4EC' : bv < 1 ? '#FFE6B8' : bv < 1.4 ? '#FFC98E' : '#FFAE7A';
     function altaz(ra, dec, lst) {
       const H = (lst - ra) * R, d = dec * R, f = LAT * R;
       const alt = Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H));
@@ -535,9 +512,7 @@ body.locked{overflow:hidden}
       const lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, eps = (23.439 - 4e-7 * n) * R;
       return [(Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R + 360) % 360, Math.asin(Math.sin(eps) * Math.sin(lam)) / R];
     }
-    // parts of the drawing that labels must not run under (drawing units, 1600×900)
-    const BLOCK = [[64, 170, 320, 430], [1130, 250, 400, 320], [1170, 80, 380, 120], [320, 28, 640, 40], [400, 430, 660, 470]];
-    let map = null, lastCap = '';
+    let map = null;
     const mw = {};
     function paintSky() {
       if (!map || $('viz').hidden) return;
@@ -545,114 +520,100 @@ body.locked{overflow:hidden}
       if (!w || !h) return;
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // the drawing is 1600×900, scaled to fit and centred: its horizon (y 488) is where the sky meets the roof
-      const s = Math.min(w / 1600, h / 900), ox = (w - 1600 * s) / 2, oy = (h - 900 * s) / 2, hz = oy + 488 * s, kx = 8 * s;
-      // a curved horizon: lowest under the station, rising towards both edges
-      const drop = Math.min(h * .16, w * .07), cx = w / 2;
-      const HZ = x => hz - drop * Math.pow((x - cx) / (w / 2), 2);
-      const X = az => w / 2 + (az - 180) * kx;
-      const Y = (alt, x) => { const b = HZ(x); return b - alt * (b - 8) / 90; };   // the zenith reaches the top edge
-      const curve = () => { ctx.moveTo(-8, HZ(-8)); for (let x = 0; x <= w + 16; x += 8) ctx.lineTo(x, HZ(x)); };
-      // sky: deep blue overhead, lighter towards the horizon, with the town's glow low in the south
-      const g = ctx.createLinearGradient(0, 0, 0, hz);
-      g.addColorStop(0, '#04060d'); g.addColorStop(.55, '#081120'); g.addColorStop(.85, '#0f1d30'); g.addColorStop(1, '#1a2c42');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      const glow = ctx.createRadialGradient(cx, hz, 0, cx, hz, Math.max(w, h) * .55);
-      glow.addColorStop(0, 'rgba(255,190,120,.10)'); glow.addColorStop(.4, 'rgba(120,150,200,.05)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, hz);
-
+      // where the circle goes: beside the station drawing on wide screens, centred when the drawing is hidden
+      const svg = document.querySelector('#viz svg'), side = !!svg && svg.getBoundingClientRect().width > 0;
+      const Rr = side ? Math.min(h * .4, w * .29) : Math.min(h * .42, w * .44);
+      let cx = side ? Math.max(Rr + w * .05, w * .36) : w / 2; const cy = h / 2 + (side ? 0 : 6);
+      if (side) { const cardLeft = svg.getBoundingClientRect().left - cv.getBoundingClientRect().left; cx = Math.max(Rr + 24, Math.min(cx, cardLeft - 32 - Rr)); }
+      const P = (alt, az) => { const r = (90 - alt) / 90 * Rr, a = az * R; return [cx - r * Math.sin(a), cy - r * Math.cos(a)]; };
       const now = new Date(), jd = now.getTime() / 864e5 + 2440587.5;
       const lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360 + 360) % 360;
-      const span = Math.min(180, w / 2 / kx + 6);
-      const raw = (ra, dec) => { const [alt, az] = altaz(ra, dec, lst); return [alt, az]; };
-      const pos = (ra, dec) => { const [alt, az] = raw(ra, dec); if (alt < 0 || Math.abs(az - 180) > span) return null; const x = X(az); return [x, Y(alt, x), alt]; };
-      // a path through sky points, with azimuth kept continuous so nothing jumps across the screen at north
-      function traceOn(c, pts) {
-        let prevAz = null, first = true;
-        for (const [ra, dec] of pts) {
-          let [alt, az] = raw(ra, dec);
-          if (prevAz !== null) { while (az - prevAz > 180) az -= 360; while (az - prevAz < -180) az += 360; }
-          prevAz = az;
-          const x = X(az), y = Y(Math.max(alt, -30), x);
-          first ? c.moveTo(x, y) : c.lineTo(x, y); first = false;
-        }
-        c.closePath();
-      }
+      const [sra, sdec] = sun(jd), [salt, saz] = altaz(sra, sdec, lst);
+      // around the circle: the dark of the camera frame
+      ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h);
+      const vg = ctx.createRadialGradient(cx, cy, Rr, cx, cy, Rr * 1.6);
+      vg.addColorStop(0, 'rgba(40,52,66,.35)'); vg.addColorStop(1, 'rgba(5,7,11,0)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
       ctx.save();
-      ctx.beginPath(); curve(); ctx.lineTo(w + 16, -10); ctx.lineTo(-8, -10); ctx.closePath(); ctx.clip();
-      // Milky Way: five nested brightness levels, drawn at quarter size every 30 s and scaled up, which softens it
+      ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.clip();
+      // the sky: brighter towards the horizon, with the town's glow low in the south; daylight and twilight lift it all
+      const day = Math.max(0, Math.min(1, (salt + 12) / 18));   // 0 at night (Sun below −12°), 1 once it is 6° up
+      const sk = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rr);
+      const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * day));
+      const c0 = mix([10, 12, 16], [150, 160, 170]), c1 = mix([22, 26, 32], [185, 192, 198]);
+      sk.addColorStop(0, `rgb(${c0})`); sk.addColorStop(.75, `rgb(${mix([14, 17, 22], [165, 173, 182])})`); sk.addColorStop(1, `rgb(${c1})`);
+      ctx.fillStyle = sk; ctx.fillRect(cx - Rr, cy - Rr, Rr * 2, Rr * 2);
+      const [tx, ty] = P(-8, 195);
+      const town = ctx.createRadialGradient(tx, ty, 0, tx, ty, Rr * .9);
+      town.addColorStop(0, `rgba(190,190,180,${.22 * (1 - day)})`); town.addColorStop(1, 'rgba(190,190,180,0)');
+      ctx.fillStyle = town; ctx.fillRect(cx - Rr, cy - Rr, Rr * 2, Rr * 2);
+      const starFade = 1 - day * .95;
+      // Milky Way, drawn at quarter size every 30 s and scaled up, which softens it
       const t = Date.now();
       if (!mw.c || mw.w !== w || mw.h !== h || t - mw.t > 30000) {
         mw.c = mw.c || document.createElement('canvas'); mw.w = w; mw.h = h; mw.t = t;
         const q = 4; mw.c.width = Math.ceil(w / q); mw.c.height = Math.ceil(h / q);
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, w, h);
-        const keep = ctx; (map.mw || []).forEach((lvl, k) => {
-          m.fillStyle = `rgba(165,182,235,${[.07, .065, .07, .08, .09][k] || .07})`;
-          for (const ring of lvl) { m.beginPath(); traceOn(m, ring); m.fill(); }
+        (map.mw || []).forEach((lvl, k) => {
+          m.fillStyle = `rgba(205,210,215,${[.06, .055, .06, .07, .08][k] || .06})`;
+          m.beginPath();   // one shape per level, filled even-odd, so the band between its edges is what lights up
+          for (const ring of lvl) { const pts = ring.map(([ra, dec]) => altaz(ra, dec, lst)); if (pts.some(([al]) => al < -70)) continue;
+            pts.forEach(([al, az], i) => { const [x, y] = P(al, az); i ? m.lineTo(x, y) : m.moveTo(x, y); }); m.closePath(); }
+          m.fill('evenodd');
         });
       }
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(mw.c, 0, 0, w, h);
-      // constellation lines
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(143,165,255,.26)';
+      ctx.globalAlpha = starFade; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(mw.c, 0, 0, w, h); ctx.globalAlpha = 1;
+      // constellation lines, faint, as the allsky software overlays them
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(160,185,255,${.22 * starFade + .05})`;
       for (const l of map.lines) {
-        ctx.beginPath(); let prev = null;
-        for (const [ra, dec] of l) { const p = pos(ra, dec);
-          if (p && prev && Math.abs(p[0] - prev[0]) < w / 3) ctx.lineTo(p[0], p[1]); else if (p) ctx.moveTo(p[0], p[1]);
-          prev = p; }
+        ctx.beginPath(); let pen = false;
+        for (const [ra, dec] of l) { const [al, az] = altaz(ra, dec, lst);
+          if (al < -3) { pen = false; continue; } const [x, y] = P(al, az); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
         ctx.stroke();
       }
-      // stars, in their own colours; the brightest get a soft halo
-      const zs = Math.max(.6, Math.min(1.4, s * 1.6));
-      for (const [ra, dec, m, bv] of map.stars) { const p = pos(ra, dec); if (!p) continue;
-        const r = Math.max(.6, (5.4 - m) * .72 * zs), col = bvColor(bv);
-        const fade = Math.min(1, .25 + p[2] / 12);   // dimmer in the murk just above the horizon
-        if (m < 1.6) { const hg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 4.5);
-          hg.addColorStop(0, col + '55'); hg.addColorStop(1, col + '00'); ctx.globalAlpha = fade; ctx.fillStyle = hg;
-          ctx.beginPath(); ctx.arc(p[0], p[1], r * 4.5, 0, 7); ctx.fill(); }
-        ctx.globalAlpha = Math.min(1, .35 + (5 - m) * .17) * fade; ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }
+      // stars, grey like the mono camera; dimmer low in the murk
+      const zs = Math.max(.6, Math.min(1.5, Rr / 380));
+      ctx.fillStyle = '#eef1f4';
+      for (const [ra, dec, m] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al < 0) continue;
+        const [x, y] = P(al, az), r = Math.max(.55, (5.4 - m) * .62 * zs), fade = Math.min(1, .2 + al / 15) * starFade;
+        if (m < 1.5) { const hg = ctx.createRadialGradient(x, y, 0, x, y, r * 4); hg.addColorStop(0, `rgba(238,241,244,${.35 * fade})`); hg.addColorStop(1, 'rgba(238,241,244,0)');
+          ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 7); ctx.fill(); ctx.fillStyle = '#eef1f4'; }
+        ctx.globalAlpha = Math.min(1, .3 + (5 - m) * .17) * fade; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1;
-      // the Sun, when it is up
-      const [sra, sdec] = sun(jd), sp = pos(sra, sdec);
-      if (sp) { const sg = ctx.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], 60 * zs);
-        sg.addColorStop(0, 'rgba(255,214,107,.95)'); sg.addColorStop(.25, 'rgba(255,190,90,.5)'); sg.addColorStop(1, 'rgba(255,170,80,0)');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sp[0], sp[1], 60 * zs, 0, 7); ctx.fill(); }
-      ctx.restore();
-      // horizon: a thin line of light
-      ctx.save(); ctx.shadowColor = 'rgba(142,214,255,.6)'; ctx.shadowBlur = 20 * Math.max(.5, s);
-      ctx.beginPath(); curve(); ctx.strokeStyle = 'rgba(160,220,255,.4)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-      const gr = ctx.createLinearGradient(0, hz - drop, 0, h);
-      gr.addColorStop(0, '#0d141c'); gr.addColorStop(.3, '#080b10'); gr.addColorStop(1, '#040609');
-      ctx.beginPath(); curve(); ctx.lineTo(w + 16, h); ctx.lineTo(-8, h); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
-
-      // labels: skipped where they would run into each other or under the drawing's panels
-      const taken = BLOCK.map(([x, y, bw, bh]) => [ox + x * s, oy + y * s, bw * s, bh * s]);
-      const free = (x, y, tw, th) => { if (x < 4 || x + tw > w - 4 || y < 4) return false;
+      if (salt > -1) { const [x, y] = P(salt, saz), sg = ctx.createRadialGradient(x, y, 0, x, y, Rr * .22);
+        sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.12, 'rgba(255,255,255,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, Rr * .22, 0, 7); ctx.fill(); }
+      // a slight lens fall-off at the edge
+      const lens = ctx.createRadialGradient(cx, cy, Rr * .7, cx, cy, Rr);
+      lens.addColorStop(0, 'rgba(0,0,0,0)'); lens.addColorStop(1, 'rgba(0,0,0,.35)');
+      ctx.fillStyle = lens; ctx.fillRect(cx - Rr, cy - Rr, Rr * 2, Rr * 2);
+      // labels: skipped where they would run into each other, the drawing or the page header
+      const taken = [[0, 0, 340, 96]];
+      if (side) { const a = svg.getBoundingClientRect(), b = cv.getBoundingClientRect(); taken.push([a.left - b.left, a.top - b.top, a.width, a.height]); }
+      const free = (x, y, tw, th) => { if (Math.hypot(x + tw / 2 - cx, y + th / 2 - cy) > Rr - 12) return false;
         for (const [a, b, c, d] of taken) if (x < a + c && x + tw > a && y < b + d && y + th > b) return false;
         taken.push([x - 4, y - 3, tw + 8, th + 6]); return true; };
-      const fs = Math.max(9, Math.round(11.5 * zs));
+      const fs = Math.max(9, Math.round(11 * zs));
       ctx.textBaseline = 'top';
-      ctx.font = `600 ${fs}px "Geist Mono",ui-monospace,monospace`; ctx.fillStyle = 'rgba(150,170,255,.5)';
-      for (const [ra, dec, n] of map.cnames) { const p = pos(ra, dec); if (!p || p[2] < 5) continue;
-        const tx = n.toUpperCase(), tw = ctx.measureText(tx).width;
-        if (free(p[0] - tw / 2, p[1] - fs / 2, tw, fs)) ctx.fillText(tx, p[0] - tw / 2, p[1] - fs / 2); }
-      ctx.font = `500 ${fs + 1}px Geist,system-ui,sans-serif`; ctx.fillStyle = 'rgba(225,232,245,.72)';
-      for (const [ra, dec, n] of map.named) { const p = pos(ra, dec); if (!p) continue;
-        const tw = ctx.measureText(n).width;
-        if (free(p[0] + 7, p[1] - fs - 4, tw, fs + 1)) ctx.fillText(n, p[0] + 7, p[1] - fs - 4); }
-      if (sp) { const tw = ctx.measureText('Sun').width; if (free(sp[0] + 18 * zs, sp[1] - fs / 2, tw, fs)) { ctx.fillStyle = '#ffd66b'; ctx.fillText('Sun', sp[0] + 18 * zs, sp[1] - fs / 2); } }
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = `600 ${fs + 1}px "Geist Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(150,175,195,.55)';
-      [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315], ['N', 360]].forEach(([t, az]) => {
-        const x = X(az); if (Math.abs(az - 180) > span) return; const tw = ctx.measureText(t).width;
-        if (free(x - tw / 2, HZ(x) - fs - 10, tw, fs)) ctx.fillText(t, x, HZ(x) - 10); });
-      ctx.textAlign = 'left';
-      const cap = 'Sky over Gdynia at ' + now.toLocaleTimeString('en-GB', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit'}) + ', looking south · turning with the Earth';
-      if (cap !== lastCap && $('vizCap')) { $('vizCap').textContent = cap; lastCap = cap; }
+      ctx.font = `600 ${fs}px "Geist Mono",ui-monospace,monospace`; ctx.fillStyle = `rgba(165,185,255,${.5 * starFade + .1})`;
+      for (const [ra, dec, n] of Rr > 230 ? map.cnames : []) { const [al, az] = altaz(ra, dec, lst); if (al < 8) continue; const [x, y] = P(al, az);
+        const tx2 = n.toUpperCase(), tw = ctx.measureText(tx2).width; if (free(x - tw / 2, y - fs / 2, tw, fs)) ctx.fillText(tx2, x - tw / 2, y - fs / 2); }
+      ctx.font = `500 ${fs + 1}px Geist,system-ui,sans-serif`; ctx.fillStyle = `rgba(230,235,242,${.7 * starFade + .1})`;
+      for (const [ra, dec, n] of map.named) { const [al, az] = altaz(ra, dec, lst); if (al < 3) continue; const [x, y] = P(al, az);
+        const tw = ctx.measureText(n).width; if (free(x + 7, y - fs - 4, tw, fs + 1)) ctx.fillText(n, x + 7, y - fs - 4); }
+      ctx.restore();
+      // the horizon ring, with ticks every 30° and the compass outside it
+      ctx.strokeStyle = 'rgba(142,214,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(142,214,255,.22)'; ctx.lineWidth = 1;
+      for (let a = 0; a < 360; a += 10) { const [x1, y1] = P(0, a), k = a % 30 ? 5 : 10, [x2, y2] = [cx + (x1 - cx) * (1 + k / Rr), cy + (y1 - cy) * (1 + k / Rr)];
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+      ctx.font = `600 ${Math.max(11, Math.round(14 * zs))}px "Geist Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([n, a]) => { const [x, y] = P(-11, a); ctx.fillStyle = n === 'N' ? '#8ED6FF' : 'rgba(150,175,195,.7)'; ctx.fillText(n, x, y); });
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     }
     fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => {
       if (!d) return; map = d; paintSky();
-      setInterval(paintSky, 1000);   // 15° an hour is about a pixel every few seconds: redrawn each second, it moves smoothly
+      setInterval(paintSky, 1000);   // turns with the Earth: 15° an hour, redrawn each second
       new ResizeObserver(paintSky).observe(cv);
       document.addEventListener('fullscreenchange', () => setTimeout(paintSky, 50));
     }).catch(() => {});
@@ -663,56 +624,6 @@ body.locked{overflow:hidden}
 })();
 </script>
 
-<style>
-.night{padding:44px 0 64px;border-top:1px solid var(--line)}
-.night h2,.how h2{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
-.night>.wrap>p,.how>.wrap>p{color:var(--muted);margin-bottom:24px;max-width:68ch}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.card .media{aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 100%,#132033,#070a10);display:grid;place-items:center;position:relative}
-.card .media>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.card .media .wait{position:static;width:auto;height:auto;color:var(--muted);font-size:13px;padding:8px 14px;text-align:center;border:1px dashed #33404c;border-radius:999px;background:rgba(10,14,20,.6)}
-.card{transition:border-color .2s,transform .2s}.card:hover{border-color:#3a4652;transform:translateY(-2px)}
-.card h3{font-size:17px;padding:14px 16px 2px}
-.card p{color:var(--muted);font-size:14px;padding:0 16px 16px}
-@media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="night" id="night">
-  <div class="wrap">
-    <h2>Last night</h2>
-    <p>Made each morning from the night's pictures.</p>
-    <div class="cards">
-      <article class="card"><div class="media" data-file="timelapse.mp4" data-kind="video"><span class="wait">Appears after the first night on the roof</span></div>
-        <h3>Timelapse</h3><p>The whole night in under a minute.</p></article>
-      <article class="card"><div class="media" data-file="keogram.jpg" data-kind="img"><span class="wait">Appears after the first night on the roof</span></div>
-        <h3>Keogram</h3><p>One north–south strip per picture, dusk on the left, dawn on the right: clouds and aurora at a glance.</p></article>
-      <article class="card"><div class="media" data-file="startrails.jpg" data-kind="img"><span class="wait">Appears after the first night on the roof</span></div>
-        <h3>Star trails</h3><p>Every clear picture of the night stacked, so stars draw arcs around the pole.</p></article>
-    </div>
-  </div>
-</section>
-
-<style>
-.how{padding:44px 0 64px;border-top:1px solid var(--line)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding-top:52px!important}
-.steps li::before{content:counter(s);position:absolute;top:16px;left:18px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);color:#0b0e12;background:var(--sky)}
-.steps li{list-style:none;padding:18px 18px 18px 18px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
-.steps b{display:block;font-size:17px;margin-bottom:4px}
-.steps span{color:var(--muted);font-size:14px}
-@media (max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="how">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p>Each picture takes about a minute from the camera to this page.</p>
-    <ol class="steps">
-      <li><b>Camera</b><span>A ZWO ASI178MM with a 170° lens under a heated acrylic dome.</span></li>
-      <li><b>Raspberry Pi</b><span>Runs Allsky, chooses the exposure and makes the nightly timelapse.</span></li>
-      <li><b>alach.pl</b><span>Each picture is uploaded over FTP with TLS, replacing the last.</span></li>
-    </ol>
-  </div>
-</section>
 </main>
 
 <!--sitenav:footer--><footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-consent-open>Cookie settings</a></span><script>document.querySelectorAll('.sn-y').forEach(e=>e.textContent=new Date().getFullYear())</script></footer><!--/sitenav:footer-->
@@ -739,7 +650,7 @@ addEventListener('resize',()=>close());addEventListener('scroll',()=>{if(cur&&in
 <script>
 {
   const LIVE = 'live/', CHECK = 60, STALE = 10 * 60;   // seconds
-  const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id) || document.createElement('i');   // some page parts are optional
   const img = $('sky'), empty = $('empty'), stamp = $('stamp'), pill = $('pill');
   const fmt = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'});
   let shown = '', takenAt = 0, nextAt = 0, demo = false, building = true;
