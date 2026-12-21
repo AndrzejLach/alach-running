@@ -502,7 +502,13 @@ body.locked{overflow:hidden}
   if (cv) {
     const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
     const ctx = cv.getContext('2d');
-    const W0 = 1032, H0 = 693;                       // working frame, 1/3 of the sensor
+    const W0 = 1548, H0 = 1040;                      // working frame, half the sensor's 3096×2080
+    const SPEED = 24, T0 = Date.now();               // the sky's clock runs 24× faster than real time, from now
+    const simNow = () => new Date(T0 + (Date.now() - T0) * SPEED);
+    const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
+    { const c = spr.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.2, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
     const off = document.createElement('canvas'); off.width = W0; off.height = H0;
     const o = off.getContext('2d');
     const LCX = W0 / 2, LCY = H0 / 2, LR = W0 * 6.7 / 7.4 / 2;   // image circle 6.7 mm on a 7.4 mm wide sensor
@@ -546,8 +552,8 @@ body.locked{overflow:hidden}
       o.fillStyle = town; o.fillRect(0, 0, W0, H0);
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // Milky Way (refreshed every 30 s)
-      if (!mw.c || now - mw.t > 30000) {
-        mw.c = mw.c || document.createElement('canvas'); mw.t = +now; const q = 3; mw.c.width = Math.ceil(W0 / q); mw.c.height = Math.ceil(H0 / q);
+      if (!mw.c || Math.abs(now - mw.t) > 1500 * SPEED) {   // every ~1.5 s of real time
+        mw.c = mw.c || document.createElement('canvas'); mw.t = +now; const q = 4; mw.c.width = Math.ceil(W0 / q); mw.c.height = Math.ceil(H0 / q);
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
         (map.mw || []).forEach((lvl, k) => { m.fillStyle = `rgba(255,255,255,${[.05, .05, .055, .065, .075][k] || .05})`; m.beginPath();
           for (const ring of lvl) { const pts = ring.map(([ra, dec]) => altaz(ra, dec, lst)); if (pts.some(([al]) => al < -70)) continue;
@@ -557,11 +563,11 @@ body.locked{overflow:hidden}
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
       const dot = (x, y, m, al) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
-        const r = .55 + Math.min(3.2, Math.sqrt(fl) * 1.25), a = Math.min(1, .12 + fl * 1.1);
-        const sg = o.createRadialGradient(x, y, 0, x, y, r * 2.2); sg.addColorStop(0, `rgba(255,255,255,${a})`); sg.addColorStop(.45, `rgba(255,255,255,${a * .55})`); sg.addColorStop(1, 'rgba(255,255,255,0)');
-        o.fillStyle = sg; o.beginPath(); o.arc(x, y, r * 2.2, 0, 7); o.fill(); };
+        const r = 1.2 + Math.min(4.2, Math.sqrt(fl) * 1.5), a = Math.min(1, .2 + fl * 1.4);
+        const d = r * (fl > 1 ? 3.4 : 2.6); o.globalAlpha = a; o.drawImage(spr, x - d / 2, y - d / 2, d, d); };
       for (const [ra, dec, m] of faint) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
       for (const [ra, dec, m] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
+      o.globalAlpha = 1;
       // the Sun: a burnt-out disc with a glare around it
       if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
         sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
@@ -574,7 +580,7 @@ body.locked{overflow:hidden}
       const amp = o.createRadialGradient(W0, H0, 0, W0, H0, W0 * .22); amp.addColorStop(0, `rgba(255,255,255,${.1 * vis})`); amp.addColorStop(1, 'rgba(255,255,255,0)');
       o.fillStyle = amp; o.fillRect(0, 0, W0, H0);
       o.globalCompositeOperation = 'overlay'; o.globalAlpha = .16 + .06 * vis;
-      o.drawImage(noise, (now / 1000 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
+      o.drawImage(noise, (Date.now() / 400 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       o.fillStyle = '#fff'; for (const [x, y, a] of hot) { o.globalAlpha = a * vis; o.fillRect(x | 0, y | 0, 1, 1); } o.globalAlpha = 1;
       return day;
     }
@@ -584,7 +590,7 @@ body.locked{overflow:hidden}
       if (!w || !h) return;
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const now = new Date(), day = frame(now);
+      const now = simNow(), day = frame(now);
       // the frame fills the hero, cropped like a cover photo; the station card floats over it
       const sc = Math.max(w / W0, h / H0), fx = (w - W0 * sc) / 2, fy = (h - H0 * sc) / 2;
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, fx, fy, W0 * sc, H0 * sc);
@@ -596,7 +602,7 @@ body.locked{overflow:hidden}
       ctx.font = `600 ${Math.round(17 * k)}px "Geist Mono",ui-monospace,monospace`; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText(ts, rx, 30);
       ctx.font = `500 ${Math.round(13 * k)}px "Geist Mono",ui-monospace,monospace`; ctx.fillStyle = 'rgba(255,255,255,.7)';
       ctx.fillText(`Exposure ${exp} · Gain ${day > .6 ? 0 : 200} · ASI178MM`, rx, 30 + 24 * k);
-      ctx.fillStyle = 'rgba(142,214,255,.9)'; ctx.fillText('SIMULATED · real sky, no camera yet', rx, 30 + 44 * k);
+      ctx.fillStyle = 'rgba(142,214,255,.9)'; ctx.fillText(`SIMULATED · real sky at ${SPEED}× speed · no camera yet`, rx, 30 + 44 * k);
       ctx.font = `700 ${Math.round(16 * k)}px "Geist Mono",ui-monospace,monospace`; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lx = fx + LCX * sc, ly = fy + LCY * sc, lr = LR * sc;
       ctx.fillText('N', lx, Math.max(fy + (LCY - LR) * sc + 24, 40)); ctx.fillText('S', lx, Math.min(fy + (LCY + LR) * sc - 24, h - 40));
@@ -605,7 +611,8 @@ body.locked{overflow:hidden}
     }
     fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => {
       if (!d) return; map = d; paintSky();
-      setInterval(paintSky, 1000);   // turns with the Earth: 15° an hour, redrawn each second
+      let last = 0; const loop = t => { if (t - last > 66) { last = t; paintSky(); } requestAnimationFrame(loop); };   // about 15 frames a second
+      requestAnimationFrame(loop);
       new ResizeObserver(paintSky).observe(cv);
       document.addEventListener('fullscreenchange', () => setTimeout(paintSky, 50));
     }).catch(() => {});
