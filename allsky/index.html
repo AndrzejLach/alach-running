@@ -157,7 +157,7 @@ body.locked{overflow:hidden}
   .bar .chip{display:none}
   header.mast{position:static;background:none}
   .hero{height:auto;min-height:0;overflow:visible}
-  .pic{position:relative;aspect-ratio:1/1}
+  .pic{position:relative;aspect-ratio:3/2}
   .bar{position:static;padding:12px 0 14px;background:var(--bg)}
   .bar .stamp{font-size:12px}
   .fs{min-height:40px;padding:0 12px}
@@ -187,7 +187,7 @@ body.locked{overflow:hidden}
 
 <style>
 /* the build log: hairline rules, one accent (sky = in progress), ink = done, muted = to do */
-.log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:calc(var(--overlap) - 180px + 56px) 0 72px;background:linear-gradient(rgba(18,21,24,0),var(--bg) calc(var(--overlap) - 40px))}
+.log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:28px 0 72px;background:linear-gradient(rgba(18,21,24,0),var(--bg) calc(var(--overlap) - 40px))}
 .log h2{font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.08}
 .log .lead{margin-top:10px;font-size:17px;line-height:1.5;color:var(--ink);max-width:62ch}
 .log .lead em{font-style:normal;color:var(--sky)}
@@ -546,9 +546,18 @@ body.locked{overflow:hidden}
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const now = simNow(), day = frame(now);
-      // the frame fills the hero, cropped like a cover photo; the station card floats over it
-      const sc = Math.max(w / W0, h / H0), fx = (w - W0 * sc) / 2, fy = (h - H0 * sc) / 2;
+      // the whole frame stays in view: scaled to fit above the build log's fade, on the page background
+      const hero = $('hero'), full = !!document.fullscreenElement || (hero && hero.classList.contains('max'));
+      const ov = full ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--overlap')) || 0;
+      const room = h - ov * .75, sc = Math.min(w / W0, room / H0), fx = (w - W0 * sc) / 2, fy = Math.max(0, (room - H0 * sc) / 2);
+      ctx.fillStyle = PAGE_BG; ctx.fillRect(0, 0, w, h);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, fx, fy, W0 * sc, H0 * sc);
+      // the sensor cuts the circle top and bottom: fade those straight edges into the page
+      const fh = H0 * sc, e = Math.min(90, fh * .14), bgT = PAGE_BG + '00';
+      let gtop = ctx.createLinearGradient(0, fy, 0, fy + e); gtop.addColorStop(0, PAGE_BG); gtop.addColorStop(1, bgT);
+      ctx.fillStyle = gtop; ctx.fillRect(0, fy - 1, w, e + 1);
+      let gbot = ctx.createLinearGradient(0, fy + fh - e, 0, fy + fh); gbot.addColorStop(0, bgT); gbot.addColorStop(1, PAGE_BG);
+      ctx.fillStyle = gbot; ctx.fillRect(0, fy + fh - e, w, e + 1);
       // Allsky's text overlay, kept on screen: time and exposure top right, cardinal points at the edges
       const ts = now.toLocaleString('en-GB', {timeZone: 'Europe/Warsaw', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'});
       const exp = day > .6 ? '0.32 ms' : day > .2 ? '2.5 s' : '30 s', k = 1, narrow = w < 560;   // fixed, small text
@@ -560,7 +569,7 @@ body.locked{overflow:hidden}
       ctx.fillStyle = 'rgba(142,214,255,.9)'; ctx.fillText(narrow ? `SIMULATED · ${SPEED}× speed` : `SIMULATED · real sky at ${SPEED}× speed · no camera yet`, rx, narrow ? 30 + 18 : 30 + 35);
       ctx.font = '700 12px "Geist Mono",ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lx = fx + LCX * sc, ly = fy + LCY * sc, lr = LR * sc;
-      ctx.fillText('N', lx, Math.max(fy + (LCY - LR) * sc + 24, narrow ? 72 : 40)); ctx.fillText('S', lx, Math.min(fy + (LCY + LR) * sc - 24, h - 40));
+      ctx.fillText('N', lx, Math.max(fy + (LCY - LR) * sc + 24, narrow ? 72 : 40)); ctx.fillText('S', lx, Math.min(fy + (LCY + LR) * sc - 24, fy + H0 * sc - 30, room - 30));
       ctx.fillText('E', Math.max(lx - lr + 24, 24), ly); ctx.fillText('W', Math.min(lx + lr - 24, w - 24), ly);
       ctx.shadowBlur = 0; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     }
