@@ -511,7 +511,7 @@ body.locked{overflow:hidden}
       o.beginPath();
       for (let i = 0; i <= 720; i++) { const [x, y] = P(SKY_LINE[i % 720], i / 2); i ? o.lineTo(x, y) : o.moveTo(x, y); }
       for (let i = 720; i >= 0; i--) { const [x, y] = P(-6, i / 2); o.lineTo(x, y); }
-      o.closePath(); o.fillStyle = '#050506'; o.fill();
+      o.closePath(); o.fillStyle = PAGE_BG; o.fill();   // the page's own colour: the land merges with the page
       o.fillStyle = '#fff';
       for (const [al, az, a] of LIT) { const [x, y] = P(al, az); o.globalAlpha = a * (.6 + .4 * vis); o.fillRect(x - 1, y - 1, 2.2, 2.2); }
       const on = (Date.now() / 900 | 0) % 2;                         // aviation lights blink
@@ -561,7 +561,6 @@ body.locked{overflow:hidden}
       if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
         sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
         o.fillStyle = sg; o.beginPath(); o.arc(x, y, LR * .45, 0, 7); o.fill(); }
-      drawLand(o, vis);
       // lens fall-off towards the edge of the circle
       const lens = o.createRadialGradient(LCX, LCY, LR * .55, LCX, LCY, LR); lens.addColorStop(0, 'rgba(0,0,0,0)'); lens.addColorStop(1, 'rgba(0,0,0,.55)');
       o.fillStyle = lens; o.fillRect(0, 0, W0, H0);
@@ -576,6 +575,7 @@ body.locked{overflow:hidden}
       o.globalCompositeOperation = 'multiply'; o.fillStyle = TINT; o.fillRect(0, 0, W0, H0); o.globalCompositeOperation = 'source-over';
       // around the lens circle: the page's own background, so the hero blends into the page
       o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.moveTo(LCX + LR, LCY); o.arc(LCX, LCY, LR, 0, Math.PI * 2, true); o.closePath(); o.fill('evenodd');
+      drawLand(o, 1 - day);   // last, so its colour is exactly the page's
       return day;
     }
     function paintSky() {
