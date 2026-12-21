@@ -430,7 +430,7 @@ body.locked{overflow:hidden}
   if (cv) {
     const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
     const ctx = cv.getContext('2d');
-    const W0 = 1480, H0 = 1480;                      // working frame: the whole lens circle, at about half the sensor's scale
+    const W0 = 1800, H0 = 1800;                      // working frame: the whole lens circle, sharp on retina screens
     const SPEED = 188, T0 = Date.now();              // the sky's clock runs 188× faster than real time, from now
     // it loops through one night, 18:00 to 06:00 in Gdynia, so the frame always shows a dark sky
     const NIGHT = 12 * 3600e3;
@@ -440,7 +440,7 @@ body.locked{overflow:hidden}
     const simNow = () => new Date(nightStart + (into + (Date.now() - T0) * SPEED) % NIGHT);
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
     { const c = spr.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.2, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.14, 'rgba(255,255,255,.95)'); g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(.55, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
     const off = document.createElement('canvas'); off.width = W0; off.height = H0;
     const o = off.getContext('2d');
@@ -495,10 +495,10 @@ body.locked{overflow:hidden}
       // sky background: darkest overhead, brighter low down, the town glow strongest to the south-west
       const g = o.createRadialGradient(LCX, LCY, 0, LCX, LCY, LR);
       const v = (a, b) => Math.round(a + (b - a) * day);
-      g.addColorStop(0, `rgb(${v(20, 205)},${v(20, 205)},${v(20, 205)})`); g.addColorStop(.7, `rgb(${v(28, 220)},${v(28, 220)},${v(28, 220)})`); g.addColorStop(1, `rgb(${v(52, 235)},${v(52, 235)},${v(52, 235)})`);
+      g.addColorStop(0, `rgb(${v(8, 205)},${v(8, 205)},${v(8, 205)})`); g.addColorStop(.7, `rgb(${v(13, 220)},${v(13, 220)},${v(13, 220)})`); g.addColorStop(1, `rgb(${v(30, 235)},${v(30, 235)},${v(30, 235)})`);
       o.fillStyle = g; o.fillRect(0, 0, W0, H0);
       const [tx, ty] = P(-5, 205), town = o.createRadialGradient(tx, ty, 0, tx, ty, LR * 1.1);
-      town.addColorStop(0, `rgba(255,255,255,${.28 * (1 - day)})`); town.addColorStop(1, 'rgba(255,255,255,0)');
+      town.addColorStop(0, `rgba(255,255,255,${.16 * (1 - day)})`); town.addColorStop(1, 'rgba(255,255,255,0)');
       o.fillStyle = town; o.fillRect(0, 0, W0, H0);
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // Milky Way (refreshed every 30 s)
@@ -514,8 +514,8 @@ body.locked{overflow:hidden}
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
       const dot = (x, y, m, al) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
-        const r = 1.2 + Math.min(4.2, Math.sqrt(fl) * 1.5), a = Math.min(1, .2 + fl * 1.4);
-        const d = r * (fl > 1 ? 3.4 : 2.6); o.globalAlpha = a; o.drawImage(spr, x - d / 2, y - d / 2, d, d); };
+        const r = 1.0 + Math.min(3.6, Math.sqrt(fl) * 1.25), a = Math.min(1, .34 + fl * 1.6);
+        const d = r * (fl > 2 ? 3.2 : 2.3); o.globalAlpha = a; o.drawImage(spr, x - d / 2, y - d / 2, d, d); };
       for (const [ra, dec, m] of faint) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
       for (const [ra, dec, m] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
       o.globalAlpha = 1;
@@ -530,7 +530,7 @@ body.locked{overflow:hidden}
       // sensor: a little amp glow in one corner, noise and hot pixels over the whole frame
       const amp = o.createRadialGradient(W0, H0, 0, W0, H0, W0 * .22); amp.addColorStop(0, `rgba(255,255,255,${.1 * vis})`); amp.addColorStop(1, 'rgba(255,255,255,0)');
       o.fillStyle = amp; o.fillRect(0, 0, W0, H0);
-      o.globalCompositeOperation = 'overlay'; o.globalAlpha = .16 + .06 * vis;
+      o.globalCompositeOperation = 'overlay'; o.globalAlpha = .08 + .04 * vis;
       o.drawImage(noise, (Date.now() / 400 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       o.fillStyle = '#fff'; for (const [x, y, a] of hot) { o.globalAlpha = a * vis; o.fillRect(x | 0, y | 0, 1, 1); } o.globalAlpha = 1;
       // tint the whole frame with the page's tone: multiply by the background colour scaled to full brightness
