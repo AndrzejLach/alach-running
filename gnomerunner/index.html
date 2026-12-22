@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gnome Runner</title>
-<meta name="description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. Ten levels, free, in the browser on a computer or phone.">
+<meta name="description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. Twelve levels, free, in the browser on a computer or phone.">
 <meta name="theme-color" content="#14257c">
 <link rel="canonical" href="https://www.alach.pl/gnomerunner/">
 <link rel="icon" type="image/png" href="index.icon.png">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="alach.pl">
 <meta property="og:title" content="Gnome Runner">
-<meta property="og:description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. Ten levels, free, in the browser on a computer or phone.">
+<meta property="og:description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. Twelve levels, free, in the browser on a computer or phone.">
 <meta property="og:url" content="https://www.alach.pl/gnomerunner/">
 <meta property="og:image" content="https://www.alach.pl/gnomerunner/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -147,7 +147,7 @@ const plainFetch = window.fetch;
 window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=ff9a6dd128', 'application/wasm') : plainFetch(what, ...rest);
 
 async function loadPacked(onProgress) {
-  const reader = (await unpacked('game.bin?v=9e89cdaba8', 'application/octet-stream')).body.getReader();
+  const reader = (await unpacked('game.bin?v=e2c614a1c2', 'application/octet-stream')).body.getReader();
   const parts = [];
   for (let loaded = 0; ;) {
     const { done, value } = await reader.read();
@@ -314,7 +314,7 @@ async function main() {
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15350304,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21876912,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };
