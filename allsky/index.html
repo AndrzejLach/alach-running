@@ -433,7 +433,7 @@ body.locked{overflow:hidden}
     const LAT = 54.52, LON = 18.53, R = Math.PI / 180;
     const ctx = cv.getContext('2d');
     const W0 = 1800, H0 = 1800;                      // working frame: the whole lens circle, sharp on retina screens
-    const SPEED = 188, T0 = Date.now();              // the sky's clock runs 188× faster than real time, from now
+    const SPEED = 376, T0 = Date.now();              // the sky's clock runs 376× faster than real time, from now
     // it loops through one night, 18:00 to 06:00 in Gdynia, so the frame always shows a dark sky
     const NIGHT = 12 * 3600e3;
     const nightStart = (() => { const n = new Date(T0), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17));   // 18:00 CET
