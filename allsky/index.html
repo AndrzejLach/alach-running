@@ -546,6 +546,14 @@ body.locked{overflow:hidden}
       town.addColorStop(0, `rgba(255,255,255,${.16 * (1 - day)})`); town.addColorStop(1, 'rgba(255,255,255,0)');
       o.fillStyle = town; o.fillRect(0, 0, W0, H0);
       o.globalCompositeOperation = 'multiply'; o.fillStyle = TINT; o.fillRect(0, 0, W0, H0); o.globalCompositeOperation = 'source-over';   // page tone on the sky only
+      // horizon glow: the air low down scatters the town's light, so the sky brightens towards the skyline all round,
+      // warmer and stronger towards the city centre (south-west), cooler over the sea (east)
+      { const ring = o.createRadialGradient(LCX, LCY, LR * .62, LCX, LCY, LR);
+        ring.addColorStop(0, 'rgba(150,170,210,0)'); ring.addColorStop(.7, `rgba(150,170,210,${.07 * (1 - day)})`); ring.addColorStop(1, `rgba(170,185,215,${.16 * (1 - day)})`);
+        o.fillStyle = ring; o.fillRect(0, 0, W0, H0);
+        const [gx, gy] = P(-12, 225), warm = o.createRadialGradient(gx, gy, 0, gx, gy, LR * .85);
+        warm.addColorStop(0, `rgba(255,178,110,${.22 * (1 - day)})`); warm.addColorStop(.5, `rgba(255,170,110,${.07 * (1 - day)})`); warm.addColorStop(1, 'rgba(255,170,110,0)');
+        o.fillStyle = warm; o.fillRect(0, 0, W0, H0); }
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // Milky Way (refreshed every 30 s)
       if (!mw.c || Date.now() - mw.rt > 400) {   // every 0.4 s of real time
@@ -554,7 +562,7 @@ body.locked{overflow:hidden}
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
         const size = LR * .085;
         for (const [ra, dec, wg] of galaxy) { const [al, az] = altaz(ra, dec, lst); if (al < 2) continue;
-          const [x, y] = P(al, az); m.globalAlpha = .028 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
+          const [x, y] = P(al, az); m.globalAlpha = .016 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
         m.globalAlpha = 1;
       }
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
