@@ -190,6 +190,7 @@ body.locked{overflow:hidden}
 .log{position:relative;z-index:3;margin-top:calc(-1 * var(--overlap));padding:96px 0 72px;background:linear-gradient(transparent var(--overlap),var(--bg) var(--overlap))}
 .log h2,.log .lead,.log .built,.timeline b,.timeline p,.timeline small{text-shadow:0 1px 12px rgba(0,0,0,.75)}
 .log h2{font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1.04}
+.log h2 span{color:var(--sky)}
 .log .lead{margin-top:12px;font-size:21px;line-height:1.45;color:var(--ink);max-width:62ch}
 .log .lead em{font-style:normal;color:var(--sky)}
 .log .built{margin-top:26px;display:flex;align-items:baseline;gap:12px;color:var(--muted);font-size:17px}
@@ -231,7 +232,7 @@ body.locked{overflow:hidden}
 </style>
 <section class="log" id="build">
   <div class="wrap">
-    <h2>Building the station</h2>
+    <h2>Building <span>the station</span></h2>
     <p class="lead" id="stageNow"></p>
     <p class="built"><b id="pct">0%</b>of the parts and stages done</p>
     <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
@@ -514,6 +515,33 @@ body.locked{overflow:hidden}
           az += wd;
         } else { az += 2 + rnd() * 8; }                               // a gap: the far horizon shows
       } }
+    // shooting stars: mostly Ursids (peak 22 December), streaking away from their radiant near Kochab, plus a few random ones
+    const meteors = []; let nextMeteor = Date.now() + 1500;
+    function drawMeteors(o, lst, vis) {
+      const t = Date.now();
+      if (t > nextMeteor && vis > .3) {
+        nextMeteor = t + 2500 + Math.random() * 6500;
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * LR * .8;
+        const x = LCX + Math.cos(a) * r, y = LCY + Math.sin(a) * r;
+        const [ral, raz] = altaz(217, 76, lst);                    // the Ursid radiant
+        let dx, dy;
+        if (ral > 5 && Math.random() < .8) { const [rx, ry] = P(ral, raz); dx = x - rx; dy = y - ry; }
+        else { const b = Math.random() * Math.PI * 2; dx = Math.cos(b); dy = Math.sin(b); }
+        const n = Math.hypot(dx, dy) || 1, bright = Math.random() < .12;
+        meteors.push({x, y, dx: dx / n, dy: dy / n, len: LR * (.12 + Math.random() * (bright ? .3 : .18)), t0: t, dur: 350 + Math.random() * (bright ? 700 : 450),
+                      w: bright ? 3.2 : 1.6 + Math.random(), green: Math.random() < .3});
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i], p = (t - m.t0) / m.dur;
+        if (p >= 1) { meteors.splice(i, 1); continue; }
+        const hx = m.x + m.dx * m.len * p, hy = m.y + m.dy * m.len * p, tl = m.len * Math.min(p, .45) * 1.2;
+        const tx = hx - m.dx * tl, ty = hy - m.dy * tl, fade = Math.sin(Math.PI * p) * vis;
+        const col = m.green ? '190,255,215' : '255,255,255';
+        const g = o.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${.95 * fade})`);
+        o.strokeStyle = g; o.lineCap = 'round'; o.lineWidth = m.w; o.beginPath(); o.moveTo(tx, ty); o.lineTo(hx, hy); o.stroke();
+        o.globalAlpha = fade; o.drawImage(spr, hx - m.w * 3, hy - m.w * 3, m.w * 6, m.w * 6); o.globalAlpha = 1;
+      }
+    }
     function drawLand(o, vis) {
       o.beginPath();
       for (let i = 0; i <= 720; i++) { const [x, y] = P(SKY_LINE[i % 720], i / 2); i ? o.lineTo(x, y) : o.moveTo(x, y); }
@@ -566,6 +594,7 @@ body.locked{overflow:hidden}
       if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
         sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
         o.fillStyle = sg; o.beginPath(); o.arc(x, y, LR * .45, 0, 7); o.fill(); }
+      drawMeteors(o, lst, vis);
       // lens fall-off towards the edge of the circle
       const lens = o.createRadialGradient(LCX, LCY, LR * .55, LCX, LCY, LR); lens.addColorStop(0, 'rgba(0,0,0,0)'); lens.addColorStop(1, 'rgba(0,0,0,.55)');
       o.fillStyle = lens; o.fillRect(0, 0, W0, H0);
@@ -613,7 +642,7 @@ body.locked{overflow:hidden}
     }
     fetch('skymap.json').then(r => r.ok ? r.json() : null).then(d => {
       if (!d) return; map = d; paintSky();
-      let last = 0; const loop = t => { if (t - last > 66) { last = t; paintSky(); } requestAnimationFrame(loop); };   // about 15 frames a second
+      let last = 0; const loop = t => { if (t - last > (meteors.length ? 30 : 66)) { last = t; paintSky(); } requestAnimationFrame(loop); };   // 15 frames a second, 30 while a meteor flies
       requestAnimationFrame(loop);
       new ResizeObserver(paintSky).observe(cv);
       document.addEventListener('fullscreenchange', () => setTimeout(paintSky, 50));
