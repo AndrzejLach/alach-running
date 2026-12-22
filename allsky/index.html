@@ -555,17 +555,6 @@ body.locked{overflow:hidden}
         warm.addColorStop(0, `rgba(255,178,110,${.22 * (1 - day)})`); warm.addColorStop(.5, `rgba(255,170,110,${.07 * (1 - day)})`); warm.addColorStop(1, 'rgba(255,170,110,0)');
         o.fillStyle = warm; o.fillRect(0, 0, W0, H0); }
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
-      // Milky Way (refreshed every 30 s)
-      if (!mw.c || Date.now() - mw.rt > 400) {   // every 0.4 s of real time
-        mw.rt = Date.now();
-        mw.c = mw.c || document.createElement('canvas'); mw.t = +now; const q = 4; mw.c.width = Math.ceil(W0 / q); mw.c.height = Math.ceil(H0 / q);
-        const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
-        const size = LR * .085;
-        for (const [ra, dec, wg] of galaxy) { const [al, az] = altaz(ra, dec, lst); if (al < 2) continue;
-          const [x, y] = P(al, az); m.globalAlpha = .005 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
-        m.globalAlpha = 1;
-      }
-      o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
       const dot = (x, y, m, al, bv) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
         const r = 1.0 + Math.min(3.6, Math.sqrt(fl) * 1.25), a = Math.min(1, .34 + fl * 1.6);
