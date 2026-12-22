@@ -562,7 +562,7 @@ body.locked{overflow:hidden}
         const m = mw.c.getContext('2d'); m.setTransform(1 / q, 0, 0, 1 / q, 0, 0); m.clearRect(0, 0, W0, H0);
         const size = LR * .085;
         for (const [ra, dec, wg] of galaxy) { const [al, az] = altaz(ra, dec, lst); if (al < 2) continue;
-          const [x, y] = P(al, az); m.globalAlpha = .009 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
+          const [x, y] = P(al, az); m.globalAlpha = .005 * wg * Math.min(1, al / 20); m.drawImage(spr, x - size, y - size, size * 2, size * 2); }
         m.globalAlpha = 1;
       }
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
