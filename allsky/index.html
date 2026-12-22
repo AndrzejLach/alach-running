@@ -435,12 +435,8 @@ body.locked{overflow:hidden}
     const ctx = cv.getContext('2d');
     const W0 = 1800, H0 = 1800;                      // working frame: the whole lens circle, sharp on retina screens
     const SPEED = 376, T0 = Date.now();              // the sky's clock runs 376× faster than real time, from now
-    // it loops through one night, 18:00 to 06:00 in Gdynia, so the frame always shows a dark sky
-    const NIGHT = 12 * 3600e3;
-    const nightStart = (() => { const n = new Date(T0), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17));   // 18:00 CET
-      if (n - d < -6 * 3600e3) d.setUTCDate(d.getUTCDate() - 1); return +d; })();   // before 12:00 → the night that began yesterday
-    const into = Math.min(Math.max(T0 - nightStart, 0), NIGHT - 1);
-    const simNow = () => new Date(nightStart + (into + (Date.now() - T0) * SPEED) % NIGHT);
+    // day and night: the sky's clock runs on from now through whole days, dawn, daylight, dusk and night
+    const simNow = () => new Date(T0 + (Date.now() - T0) * SPEED);
     const STAR_COLS = [[130,165,255],[185,205,255],[250,247,236],[255,214,140],[255,165,90],[255,120,70]];   // B-V classes, blue to red
     const bvClass = bv => bv < 0 ? 0 : bv < .3 ? 1 : bv < .6 ? 2 : bv < 1 ? 3 : bv < 1.4 ? 4 : 5;
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
@@ -569,7 +565,8 @@ body.locked{overflow:hidden}
       // sky background: darkest overhead, brighter low down, the town glow strongest to the south-west
       const g = o.createRadialGradient(LCX, LCY, 0, LCX, LCY, LR);
       const v = (a, b) => Math.round(a + (b - a) * day);
-      g.addColorStop(0, `rgb(${v(8, 205)},${v(8, 205)},${v(8, 205)})`); g.addColorStop(.7, `rgb(${v(13, 220)},${v(13, 220)},${v(13, 220)})`); g.addColorStop(1, `rgb(${v(30, 235)},${v(30, 235)},${v(30, 235)})`);
+      const mixc = (n, d) => n.map((x, i) => Math.round(x + (d[i] - x) * day)).join(',');   // night colour → day colour
+      g.addColorStop(0, `rgb(${mixc([8, 8, 9], [28, 70, 140])})`); g.addColorStop(.7, `rgb(${mixc([13, 13, 15], [48, 98, 170])})`); g.addColorStop(1, `rgb(${mixc([30, 30, 32], [110, 150, 200])})`);
       o.fillStyle = g; o.fillRect(0, 0, W0, H0);
       const [tx, ty] = P(-5, 205), town = o.createRadialGradient(tx, ty, 0, tx, ty, LR * 1.1);
       town.addColorStop(0, `rgba(255,255,255,${.16 * (1 - day)})`); town.addColorStop(1, 'rgba(255,255,255,0)');
@@ -583,18 +580,22 @@ body.locked{overflow:hidden}
         const [gx, gy] = P(-12, 225), warm = o.createRadialGradient(gx, gy, 0, gx, gy, LR * .85);
         warm.addColorStop(0, `rgba(255,178,110,${.22 * (1 - day)})`); warm.addColorStop(.5, `rgba(255,170,110,${.07 * (1 - day)})`); warm.addColorStop(1, 'rgba(255,170,110,0)');
         o.fillStyle = warm; o.fillRect(0, 0, W0, H0); }
+      { const tw = Math.max(0, 1 - Math.abs(salt + 2) / 9);          // strongest just after sunset and before sunrise
+        if (tw > 0) { const [sx, sy] = P(Math.max(salt, -6), saz), dusk = o.createRadialGradient(sx, sy, 0, sx, sy, LR * 1.1);
+          dusk.addColorStop(0, `rgba(255,150,70,${.55 * tw})`); dusk.addColorStop(.35, `rgba(255,120,80,${.22 * tw})`); dusk.addColorStop(.7, `rgba(140,110,170,${.08 * tw})`); dusk.addColorStop(1, 'rgba(140,110,170,0)');
+          o.fillStyle = dusk; o.fillRect(0, 0, W0, H0); } }
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
-      const dot = (x, y, m, al, bv) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
-        const r = 1.0 + Math.min(3.6, Math.sqrt(fl) * 1.25), a = Math.min(1, .34 + fl * 1.6);
-        const d = r * (fl > 2 ? 3.2 : 2.3); o.globalAlpha = a; o.drawImage(SPRS[bvClass(bv)], x - d / 2, y - d / 2, d, d); };
+      const dot = (x, y, m, al, bv) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .012) return;
+        const r = 1.35 + Math.min(4, Math.sqrt(fl) * 1.45), a = Math.min(1, .5 + fl * 1.9);
+        const d = r * (fl > 2 ? 3.4 : 2.6); o.globalAlpha = a; o.drawImage(SPRS[bvClass(bv)], x - d / 2, y - d / 2, d, d); };
       for (const [ra, dec, m, bv] of faint) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al, bv); } }
       for (const [ra, dec, m, bv] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al, bv); } }
       o.globalAlpha = 1;
       // the Sun: a burnt-out disc with a glare around it
-      if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
-        sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-        o.fillStyle = sg; o.beginPath(); o.arc(x, y, LR * .45, 0, 7); o.fill(); }
+      if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .26);
+        sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.08, 'rgba(255,255,255,1)'); sg.addColorStop(.3, 'rgba(255,250,235,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+        o.fillStyle = sg; o.beginPath(); o.arc(x, y, LR * .26, 0, 7); o.fill(); }
       drawMeteors(o, lst, vis);
       // lens fall-off towards the edge of the circle
       const lens = o.createRadialGradient(LCX, LCY, LR * .55, LCX, LCY, LR); lens.addColorStop(0, 'rgba(0,0,0,0)'); lens.addColorStop(1, 'rgba(0,0,0,.55)');
