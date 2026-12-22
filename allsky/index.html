@@ -539,6 +539,21 @@ body.locked{overflow:hidden}
         o.globalAlpha = fade; o.drawImage(spr, hx - m.w * 3, hy - m.w * 3, m.w * 6, m.w * 6); o.globalAlpha = 1;
       }
     }
+    // a subtle compass grid: altitude rings at 30° and 60°, bearing spokes every 45°, ticks and bearings round the rim
+    function drawGrid(o) {
+      o.save(); o.lineWidth = 1.2; o.strokeStyle = 'rgba(142,214,255,.10)';
+      for (const alt of [30, 60]) { const r = (90 - alt) / 85 * LR; o.beginPath(); o.arc(LCX, LCY, r, 0, 7); o.stroke(); }
+      o.setLineDash([3, 7]);
+      for (let az = 0; az < 360; az += 45) { const [x0, y0] = P(87, az), [x1, y1] = P(8, az); o.beginPath(); o.moveTo(x0, y0); o.lineTo(x1, y1); o.stroke(); }
+      o.setLineDash([]); o.strokeStyle = 'rgba(142,214,255,.22)';
+      for (let az = 0; az < 360; az += 10) { const long = az % 30 === 0, [x0, y0] = P(5.2, az), [x1, y1] = P(long ? 8.5 : 6.8, az);
+        o.beginPath(); o.moveTo(x0, y0); o.lineTo(x1, y1); o.stroke(); }
+      o.font = '500 17px "Geist Mono",ui-monospace,monospace'; o.fillStyle = 'rgba(190,215,240,.38)'; o.textAlign = 'center'; o.textBaseline = 'middle';
+      for (let az = 30; az < 360; az += 30) { if (az % 90 === 0) continue; const [x, y] = P(11.5, az); o.fillText(az + '°', x, y); }
+      o.font = '500 15px "Geist Mono",ui-monospace,monospace'; o.fillStyle = 'rgba(190,215,240,.3)';
+      for (const alt of [30, 60]) { const [x, y] = P(alt + 2.5, 135); o.fillText(alt + '°', x, y); }
+      o.restore();
+    }
     function drawLand(o, vis) {
       o.beginPath();
       for (let i = 0; i <= 720; i++) { const [x, y] = P(SKY_LINE[i % 720], i / 2); i ? o.lineTo(x, y) : o.moveTo(x, y); }
@@ -611,6 +626,7 @@ body.locked{overflow:hidden}
       // around the lens circle: the page's own background, so the hero blends into the page
       o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.moveTo(LCX + LR, LCY); o.arc(LCX, LCY, LR, 0, Math.PI * 2, true); o.closePath(); o.fill('evenodd');
       drawLand(o, 1 - day);   // last, so its colour is exactly the page's
+      drawGrid(o);
       return day;
     }
     function paintSky() {
