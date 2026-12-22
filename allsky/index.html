@@ -439,10 +439,16 @@ body.locked{overflow:hidden}
       if (n - d < -6 * 3600e3) d.setUTCDate(d.getUTCDate() - 1); return +d; })();   // before 12:00 → the night that began yesterday
     const into = Math.min(Math.max(T0 - nightStart, 0), NIGHT - 1);
     const simNow = () => new Date(nightStart + (into + (Date.now() - T0) * SPEED) % NIGHT);
+    const STAR_COLS = [[130,165,255],[185,205,255],[250,247,236],[255,214,140],[255,165,90],[255,120,70]];   // B-V classes, blue to red
+    const bvClass = bv => bv < 0 ? 0 : bv < .3 ? 1 : bv < .6 ? 2 : bv < 1 ? 3 : bv < 1.4 ? 4 : 5;
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;   // one soft star, stamped at any size
     { const c = spr.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.14, 'rgba(255,255,255,.95)'); g.addColorStop(.3, 'rgba(255,255,255,.35)'); g.addColorStop(.55, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
+    const SPRS = STAR_COLS.map(([r, gg, b]) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      x.drawImage(spr, 0, 0); x.globalCompositeOperation = 'source-atop';
+      const t = x.createRadialGradient(32, 32, 0, 32, 32, 32); t.addColorStop(0, `rgb(${Math.round(r * .7 + 76)},${Math.round(gg * .7 + 76)},${Math.round(b * .7 + 76)})`); t.addColorStop(.12, `rgb(${r},${gg},${b})`); t.addColorStop(1, `rgb(${r},${gg},${b})`);
+      x.fillStyle = t; x.fillRect(0, 0, 64, 64); return c; });   // a white-hot core, coloured around it
     const off = document.createElement('canvas'); off.width = W0; off.height = H0;
     const o = off.getContext('2d');
     const LCX = W0 / 2, LCY = H0 / 2, LR = W0 / 2 - 6;            // the full 170° image circle
@@ -460,7 +466,7 @@ body.locked{overflow:hidden}
     }
     // fixed extras: faint background stars on the sky (seeded), sensor noise and a few hot pixels
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const faint = []; for (let i = 0; i < 2600; i++) { const ra = rnd() * 360, dec = Math.asin(2 * rnd() - 1) / R; faint.push([ra, dec, 5.3 + rnd() * 1.3]); }
+    const faint = []; for (let i = 0; i < 2600; i++) { const ra = rnd() * 360, dec = Math.asin(2 * rnd() - 1) / R; faint.push([ra, dec, 5.3 + rnd() * 1.3, [-.1, .2, .45, .7, 1.1, 1.5][Math.min(5, Math.floor(Math.pow(rnd(), .8) * 6))]]); }
     const noise = document.createElement('canvas'); noise.width = W0; noise.height = H0;
     { const n = noise.getContext('2d'), id = n.createImageData(W0, H0);
       for (let i = 0; i < id.data.length; i += 4) { const v = Math.max(0, Math.min(255, 128 + (rnd() + rnd() + rnd() - 1.5) * 60)); id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
@@ -539,6 +545,7 @@ body.locked{overflow:hidden}
       const [tx, ty] = P(-5, 205), town = o.createRadialGradient(tx, ty, 0, tx, ty, LR * 1.1);
       town.addColorStop(0, `rgba(255,255,255,${.16 * (1 - day)})`); town.addColorStop(1, 'rgba(255,255,255,0)');
       o.fillStyle = town; o.fillRect(0, 0, W0, H0);
+      o.globalCompositeOperation = 'multiply'; o.fillStyle = TINT; o.fillRect(0, 0, W0, H0); o.globalCompositeOperation = 'source-over';   // page tone on the sky only
       const vis = 1 - day;   // stars and the Milky Way fade out in twilight
       // Milky Way (refreshed every 30 s)
       if (!mw.c || Date.now() - mw.rt > 400) {   // every 0.4 s of real time
@@ -552,11 +559,11 @@ body.locked{overflow:hidden}
       }
       o.globalAlpha = vis; o.imageSmoothingEnabled = true; o.drawImage(mw.c, 0, 0, W0, H0); o.globalAlpha = 1;
       // stars: soft round points, brighter ones bigger; dimmed low down by the thicker air
-      const dot = (x, y, m, al) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
+      const dot = (x, y, m, al, bv) => { const fl = Math.pow(10, -.4 * (m - 2)) * Math.min(1, Math.max(.08, al / 25)) * vis; if (fl < .02) return;
         const r = 1.0 + Math.min(3.6, Math.sqrt(fl) * 1.25), a = Math.min(1, .34 + fl * 1.6);
-        const d = r * (fl > 2 ? 3.2 : 2.3); o.globalAlpha = a; o.drawImage(spr, x - d / 2, y - d / 2, d, d); };
-      for (const [ra, dec, m] of faint) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
-      for (const [ra, dec, m] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al); } }
+        const d = r * (fl > 2 ? 3.2 : 2.3); o.globalAlpha = a; o.drawImage(SPRS[bvClass(bv)], x - d / 2, y - d / 2, d, d); };
+      for (const [ra, dec, m, bv] of faint) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al, bv); } }
+      for (const [ra, dec, m, bv] of map.stars) { const [al, az] = altaz(ra, dec, lst); if (al > 4) { const [x, y] = P(al, az); dot(x, y, m, al, bv); } }
       o.globalAlpha = 1;
       // the Sun: a burnt-out disc with a glare around it
       if (salt > -2) { const [x, y] = P(salt, saz), sg = o.createRadialGradient(x, y, 0, x, y, LR * .45);
@@ -573,7 +580,6 @@ body.locked{overflow:hidden}
       o.drawImage(noise, (Date.now() / 400 | 0) % 2 ? 0 : -1, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       o.fillStyle = '#fff'; for (const [x, y, a] of hot) { o.globalAlpha = a * vis; o.fillRect(x | 0, y | 0, 1, 1); } o.globalAlpha = 1;
       // tint the whole frame with the page's tone: multiply by the background colour scaled to full brightness
-      o.globalCompositeOperation = 'multiply'; o.fillStyle = TINT; o.fillRect(0, 0, W0, H0); o.globalCompositeOperation = 'source-over';
       // around the lens circle: the page's own background, so the hero blends into the page
       o.fillStyle = PAGE_BG; o.beginPath(); o.rect(0, 0, W0, H0); o.moveTo(LCX + LR, LCY); o.arc(LCX, LCY, LR, 0, Math.PI * 2, true); o.closePath(); o.fill('evenodd');
       drawLand(o, 1 - day);   // last, so its colour is exactly the page's
@@ -598,8 +604,7 @@ body.locked{overflow:hidden}
       const rx = w - Math.max(16, w * .03);
       ctx.font = '600 13px "Geist Mono",ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(ts, rx, 30);
       ctx.font = '500 11px "Geist Mono",ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,255,255,.65)';
-      if (!narrow) ctx.fillText(`Exposure ${exp} · Gain ${day > .6 ? 0 : 200} · ASI178MM`, rx, 30 + 19);
-      ctx.fillStyle = 'rgba(142,214,255,.9)'; ctx.fillText(narrow ? `SIMULATED · ${SPEED}× speed` : `SIMULATED · real sky at ${SPEED}× speed · no camera yet`, rx, narrow ? 30 + 18 : 30 + 35);
+      ctx.fillStyle = 'rgba(142,214,255,.9)'; ctx.fillText(narrow ? `SIMULATED · ${SPEED}× speed` : `SIMULATED · real sky at ${SPEED}× speed · no camera yet`, rx, 30 + 18);
       ctx.font = '700 12px "Geist Mono",ui-monospace,monospace'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lx = fx + LCX * sc, ly = fy + LCY * sc, lr = LR * sc;
       ctx.fillText('N', lx, Math.max(fy + (LCY - LR) * sc + 24, narrow ? 72 : 40)); const hero = $('hero'), full = !!document.fullscreenElement || (hero && hero.classList.contains('max'));
