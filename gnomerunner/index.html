@@ -147,7 +147,7 @@ const plainFetch = window.fetch;
 window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=ff9a6dd128', 'application/wasm') : plainFetch(what, ...rest);
 
 async function loadPacked(onProgress) {
-  const reader = (await unpacked('game.bin?v=ccd7d6be94', 'application/octet-stream')).body.getReader();
+  const reader = (await unpacked('game.bin?v=f19224dbb0', 'application/octet-stream')).body.getReader();
   const parts = [];
   for (let loaded = 0; ;) {
     const { done, value } = await reader.read();
@@ -314,7 +314,7 @@ async function main() {
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21885968,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21890384,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };
