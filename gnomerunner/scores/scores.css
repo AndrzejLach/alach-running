@@ -8,7 +8,8 @@
   width: min(96vw, 34em); max-height: 98vh; max-height: 98dvh; font-size: var(--s); color: #3a2519;
   border: solid transparent; border-width: 2.6em 3.2em 2.4em; border-image: url(panel.webp) 210 290 200 290 fill / 2.9em 4em 2.75em; padding: 0 .5em .1em; }
 #scores .ink { position: relative; z-index: 0; font-family: "Gnome Gothic", Georgia, serif; font-weight: normal; }
-#scores .ink::before { content: attr(data-text); content: attr(data-text) / ""; position: absolute; z-index: -1; inset: 0; padding: inherit; box-sizing: border-box; color: #d8432b;
+/* The red paint under the capitals. Without its font it would show another letter beside the ink, so scores.js waits for it. */
+#scores.painted .ink::before { content: attr(data-text); content: attr(data-text) / ""; position: absolute; z-index: -1; inset: 0; padding: inherit; box-sizing: border-box; color: #d8432b;
   font-family: "Gnome Gothic Paint", Georgia, serif; pointer-events: none; white-space: inherit; overflow: inherit; text-overflow: inherit; }
 #scores h2 { margin: 0; font-size: 1.75em; line-height: 1.15; text-align: center; }
 #scores .note { margin: 0; line-height: 1.15; text-align: center; }

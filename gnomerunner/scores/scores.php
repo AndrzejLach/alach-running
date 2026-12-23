@@ -1,61 +1,86 @@
 <?php
 /**
- * The shared score board of Gnome Runner. It needs only PHP 7.4 or newer and a folder it may write to: the scores are kept
- * in scores-data.php next to it. To take a run off the board, delete it from "runs" in that file.
+ * The shared score board of Gnome Runner. It needs only PHP and a folder it may write to: the scores are kept in
+ * scores-data.php next to it. To take a run off the board, delete it from "runs" in that file.
+ * Written without newer syntax or functions on purpose: the server runs an old PHP. It works from 5.2 to 8.
  *
  * GET gives the best runs. POST takes JSON: {"do": "begin"} gives a ticket for a run that starts now, and
  * {"do": "save", "ticket", "name", "time", "coins", "enemies"} puts the finished run on the board.
  * A browser can always be made to lie. The ticket and the limits only keep out what nobody could have played.
  */
-const FILE = __DIR__ . '/scores-data.php';
-const GUARD = "<?php http_response_code(404); exit; ?>\n"; // Whoever opens the file in a browser sees nothing.
-const POINTS = ['time' => 1, 'coins' => 1, 'enemies' => 5]; // As in scripts/runner_rules.gd.
-const ORDERS = ['score', 'time', 'coins', 'enemies'];
-const SHOWN = 10;
-const KEPT = 100; // For each order.
-const NAME_LENGTH = 14;
-const LONGEST = 4 * 3600; // Seconds.
-const MOST_A_MINUTE = 60; // Runs saved by all players together.
+ini_set('display_errors', '0'); // Nothing may stand before the JSON.
+define('DATA_FILE', dirname(__FILE__) . '/scores-data.php');
+define('GUARD', "<?php header('HTTP/1.0 404 Not Found'); exit; ?>\n"); // Whoever opens the file in a browser sees nothing.
+define('POINTS_FOR_ENEMY', 5); // As in scripts/runner_rules.gd. A second and a coin give one point.
+define('SHOWN', 10);
+define('KEPT', 100); // For each order.
+define('NAME_LENGTH', 14);
+define('LONGEST', 14400); // Seconds.
+define('MOST_A_MINUTE', 60); // Runs saved by all players together.
+$ORDERS = array('score', 'time', 'coins', 'enemies');
 
-function answer(array $data, int $status = 200): void {
-    http_response_code($status);
+function answer($data, $status = 200) {
+    $names = array(200 => 'OK', 400 => 'Bad Request', 403 => 'Forbidden', 405 => 'Method Not Allowed',
+        415 => 'Unsupported Media Type', 429 => 'Too Many Requests', 500 => 'Internal Server Error');
+    header('HTTP/1.1 ' . $status . ' ' . $names[$status], true, $status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    header('X-LiteSpeed-Cache-Control: no-cache');
     header('X-Content-Type-Options: nosniff');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data);
     exit;
 }
 
-/** Changes the stored data while nobody else can. $change gets it by reference. */
-function change(callable $change) {
-    $lock = @fopen(FILE . '.lock', 'c');
-    if (!$lock || !flock($lock, LOCK_EX)) answer(['error' => 'storage'], 500);
-    $data = read();
-    $before = $data;
-    $result = $change($data);
-    if ($data !== $before) {
-        $text = GUARD . json_encode($data, JSON_UNESCAPED_UNICODE);
-        if (@file_put_contents(FILE . '.new', $text) !== strlen($text) || !rename(FILE . '.new', FILE)) answer(['error' => 'storage'], 500);
-    }
-    flock($lock, LOCK_UN);
-    return $result;
+/** An entry of an array, or $else where there is none. */
+function get($array, $key, $else) {
+    return isset($array[$key]) ? $array[$key] : $else;
 }
 
-function read(): array {
-    $empty = ['secret' => '', 'used' => [], 'runs' => []];
-    if (!is_file(FILE)) return $empty;
-    $data = json_decode(substr((string) file_get_contents(FILE), strlen(GUARD)), true);
-    if (!is_array($data)) answer(['error' => 'storage'], 500); // Never write over something that cannot be read.
+/** Nobody else can change the stored data until store() or the end of the script. */
+function lock() {
+    global $lock; // It must stay open.
+    $lock = @fopen(DATA_FILE . '.lock', 'c');
+    if (!$lock) $lock = @fopen(DATA_FILE . '.lock', 'a'); // Before PHP 5.2.6.
+    if (!$lock || !flock($lock, LOCK_EX)) answer(array('error' => 'storage'), 500);
+}
+
+function store($data) {
+    global $lock;
+    $text = GUARD . json_encode($data);
+    if (@file_put_contents(DATA_FILE . '.new', $text) !== strlen($text) || !@rename(DATA_FILE . '.new', DATA_FILE)) {
+        answer(array('error' => 'storage'), 500);
+    }
+    flock($lock, LOCK_UN);
+}
+
+function read_data() {
+    $empty = array('secret' => '', 'used' => array(), 'runs' => array());
+    clearstatcache();
+    if (!is_file(DATA_FILE)) return $empty;
+    $text = (string) @file_get_contents(DATA_FILE);
+    $data = json_decode(substr($text, (int) strpos($text, "\n")), true); // The first line is the guard.
+    if (!is_array($data)) answer(array('error' => 'storage'), 500); // Never write over something that cannot be read.
     return $data + $empty;
 }
 
+/** Best first. With the same result, the higher score, and then the earlier run. */
+function compare_runs($a, $b) {
+    global $order_now;
+    if ($a[$order_now] != $b[$order_now]) return $a[$order_now] > $b[$order_now] ? -1 : 1;
+    if ($a['score'] != $b['score']) return $a['score'] > $b['score'] ? -1 : 1;
+    if ($a['at'] != $b['at']) return $a['at'] < $b['at'] ? -1 : 1;
+    return 0;
+}
+
 /** The best runs in one order. Each name is there once. */
-function best(array $runs, string $order, int $count): array {
-    usort($runs, fn($a, $b) => [$b[$order], $b['score'], $a['at']] <=> [$a[$order], $a['score'], $b['at']]);
-    $names = [];
-    $best = [];
+function best($runs, $order, $count) {
+    global $order_now;
+    $order_now = $order;
+    usort($runs, 'compare_runs');
+    $names = array();
+    $best = array();
     foreach ($runs as $run) {
-        $name = key_of($run['name']);
+        $name = 'n' . key_of($run['name']);
         if (isset($names[$name])) continue;
         $names[$name] = true;
         $best[] = $run;
@@ -64,79 +89,135 @@ function best(array $runs, string $order, int $count): array {
     return $best;
 }
 
-function key_of(string $name): string {
+function key_of($name) {
     return function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
 }
 
-function boards(array $runs): array {
-    $boards = [];
-    foreach (ORDERS as $order) {
-        $boards[$order] = array_map(fn($run) => ['id' => $run['id'], 'name' => $run['name'], 'score' => $run['score'],
-            'time' => $run['time'], 'coins' => $run['coins'], 'enemies' => $run['enemies']], best($runs, $order, SHOWN));
+function boards($runs) {
+    global $ORDERS;
+    $boards = array();
+    foreach ($ORDERS as $order) {
+        $boards[$order] = array();
+        foreach (best($runs, $order, SHOWN) as $run) {
+            unset($run['at']);
+            $boards[$order][] = $run;
+        }
     }
     return $boards;
 }
 
-function clean_name($name): string {
+function clean_name($name) {
     $name = is_string($name) && preg_match('//u', $name) ? $name : '';
-    $name = trim(preg_replace(['/[\p{C}\p{Z}\s]+/u', '/\p{M}{3,}/u'], [' ', ''], $name));
-    preg_match('/^.{0,' . NAME_LENGTH . '}/u', $name, $start);
-    return trim($start[0]) ?: 'Gnome';
+    $name = trim(preg_replace(array('/[\p{C}\p{Z}\s]+/u', '/\p{M}{3,}/u'), array(' ', ''), $name));
+    $name = preg_match('/^.{0,' . NAME_LENGTH . '}/u', $name, $start) ? trim($start[0]) : '';
+    return $name === '' ? 'Gnome' : $name;
 }
 
 /** Only whole numbers from 0 to $most. */
-function number(array $sent, string $key, int $most): int {
-    $value = $sent[$key] ?? null;
-    if (!is_int($value) || $value < 0 || $value > $most) answer(['error' => 'run'], 400);
+function number($sent, $key, $most) {
+    $value = get($sent, $key, null);
+    if (!is_int($value) || $value < 0 || $value > $most) answer(array('error' => 'run'), 400);
     return $value;
 }
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($method === 'GET') answer(['boards' => boards(read()['runs'])]);
-if ($method !== 'POST') answer(['error' => 'method'], 405);
+/** $length random bytes as hexadecimal digits, from the best source this PHP has. */
+function random_hex($length) {
+    if (function_exists('random_bytes')) return bin2hex(random_bytes($length));
+    if (function_exists('openssl_random_pseudo_bytes')) {
+        $bytes = openssl_random_pseudo_bytes($length);
+        if (is_string($bytes) && strlen($bytes) === $length) return bin2hex($bytes);
+    }
+    $source = @fopen('/dev/urandom', 'rb');
+    if ($source) {
+        $bytes = fread($source, $length);
+        fclose($source);
+        if (is_string($bytes) && strlen($bytes) >= $length) return bin2hex(substr($bytes, 0, $length));
+    }
+    $text = '';
+    for ($i = 0; $i < 20; $i++) $text .= mt_rand() . uniqid('', true) . microtime();
+    return substr(hash('sha256', $text), 0, $length * 2);
+}
+
+/** Compares without telling by the time it takes how much was right. */
+function same($known, $given) {
+    if (strlen($known) !== strlen($given)) return false;
+    $wrong = 0;
+    for ($i = 0; $i < strlen($known); $i++) $wrong |= ord($known[$i]) ^ ord($given[$i]);
+    return $wrong === 0;
+}
+
+function sign($id, $begun, $secret) {
+    return hash_hmac('sha256', $id . '.' . $begun, $secret);
+}
+
+foreach (array('json_encode', 'hash_hmac', 'preg_match') as $needed) {
+    if (!function_exists($needed)) {
+        header('Content-Type: application/json; charset=utf-8', true, 500);
+        echo '{"error": "server", "missing": "' . $needed . '"}';
+        exit;
+    }
+}
+$method = get($_SERVER, 'REQUEST_METHOD', 'GET');
+if ($method === 'GET') {
+    $data = read_data();
+    answer(array('boards' => boards($data['runs'])));
+}
+if ($method !== 'POST') answer(array('error' => 'method'), 405);
 
 // Only the game's own page may write. Others would have to ask the browser first, because of the JSON.
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && parse_url($origin, PHP_URL_HOST) !== explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]) answer(['error' => 'origin'], 403);
-if (strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) answer(['error' => 'type'], 415);
-$sent = json_decode((string) file_get_contents('php://input', false, null, 0, 2000), true);
-if (!is_array($sent)) answer(['error' => 'json'], 400);
+$origin = get($_SERVER, 'HTTP_ORIGIN', '');
+$host = explode(':', get($_SERVER, 'HTTP_HOST', ''));
+if ($origin !== '' && @parse_url($origin, PHP_URL_HOST) !== $host[0]) answer(array('error' => 'origin'), 403);
+if (strpos(get($_SERVER, 'CONTENT_TYPE', ''), 'application/json') !== 0) answer(array('error' => 'type'), 415);
+$sent = json_decode(substr((string) file_get_contents('php://input'), 0, 2000), true);
+if (!is_array($sent)) answer(array('error' => 'json'), 400);
 $now = time();
 
-$secret = read()['secret'] ?: change(function (array &$data) {
-    return $data['secret'] = $data['secret'] ?: bin2hex(random_bytes(32));
-});
-$sign = fn(string $id, string $begun) => hash_hmac('sha256', "$id.$begun", $secret);
-
-if (($sent['do'] ?? '') === 'begin') {
-    $id = bin2hex(random_bytes(8));
-    answer(['ticket' => "$id.$now." . $sign($id, (string) $now)]);
+$data = read_data();
+if ($data['secret'] === '') {
+    lock();
+    $data = read_data();
+    if ($data['secret'] === '') $data['secret'] = random_hex(32);
+    store($data);
 }
-if (($sent['do'] ?? '') !== 'save') answer(['error' => 'do'], 400);
+$secret = $data['secret'];
 
-$parts = explode('.', is_string($sent['ticket'] ?? null) ? $sent['ticket'] : '');
-if (count($parts) !== 3 || !hash_equals($sign($parts[0], $parts[1]), $parts[2])) answer(['error' => 'ticket'], 400);
-[$id, $begun] = $parts;
-$passed = $now - (int) $begun;
+if (get($sent, 'do', '') === 'begin') {
+    $id = random_hex(8);
+    answer(array('ticket' => $id . '.' . $now . '.' . sign($id, $now, $secret)));
+}
+if (get($sent, 'do', '') !== 'save') answer(array('error' => 'do'), 400);
+
+$ticket = get($sent, 'ticket', '');
+$parts = explode('.', is_string($ticket) ? $ticket : '');
+if (count($parts) !== 3 || !same(sign($parts[0], $parts[1], $secret), $parts[2])) answer(array('error' => 'ticket'), 400);
+$passed = $now - (int) $parts[1];
 $time = number($sent, 'time', LONGEST);
 // The bot, which misses nothing, gets about 0.75 coins and 0.2 enemies a second.
 $coins = number($sent, 'coins', 30 + 3 * $time);
 $enemies = number($sent, 'enemies', 10 + $time);
-if ($time > $passed + 10 || $passed > 2 * 86400) answer(['error' => 'time'], 400); // The ticket can arrive a little after the start.
+if ($time > $passed + 10 || $passed > 2 * 86400) answer(array('error' => 'time'), 400); // The ticket can arrive a little after the start.
 
-$run = ['id' => substr(hash('sha256', $id), 0, 12), 'name' => clean_name($sent['name'] ?? ''),
-    'score' => $time * POINTS['time'] + $coins * POINTS['coins'] + $enemies * POINTS['enemies'],
-    'time' => $time, 'coins' => $coins, 'enemies' => $enemies, 'at' => $now];
-$runs = change(function (array &$data) use ($run, $now) {
-    $data['used'] = array_filter($data['used'], fn($at) => $at > $now - 3 * 86400);
-    if (isset($data['used'][$run['id']])) return $data['runs']; // Sent twice: the first one counts.
-    if (count(array_filter($data['used'], fn($at) => $at > $now - 60)) >= MOST_A_MINUTE) answer(['error' => 'busy'], 429);
-    $data['used'][$run['id']] = $now;
+$run = array('id' => substr(hash('sha256', $parts[0]), 0, 12), 'name' => clean_name(get($sent, 'name', '')),
+    'score' => $time + $coins + $enemies * POINTS_FOR_ENEMY, 'time' => $time, 'coins' => $coins, 'enemies' => $enemies, 'at' => $now);
+lock();
+$data = read_data();
+$used = array();
+$lately = 0;
+foreach ($data['used'] as $id => $at) {
+    if ($at > $now - 3 * 86400) $used[$id] = $at;
+    if ($at > $now - 60) $lately++;
+}
+if (!isset($used[$run['id']])) { // Sent twice: the first one counts.
+    if ($lately >= MOST_A_MINUTE) answer(array('error' => 'busy'), 429);
+    $used[$run['id']] = $now;
+    $data['used'] = $used;
     $data['runs'][] = $run;
-    $kept = [];
-    foreach (ORDERS as $order) {
-        foreach (best($data['runs'], $order, KEPT) as $good) $kept[$good['id']] = $good;
+    $kept = array();
+    foreach ($ORDERS as $order) {
+        foreach (best($data['runs'], $order, KEPT) as $good) $kept['r' . $good['id']] = $good;
     }
-    return $data['runs'] = array_values($kept);
-});
-answer(['id' => $run['id'], 'boards' => boards($runs)]);
+    $data['runs'] = array_values($kept);
+    store($data);
+}
+answer(array('id' => $run['id'], 'boards' => boards($data['runs'])));

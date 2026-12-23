@@ -98,7 +98,18 @@ window.gnomeScores = (() => {
     write(note, text);
     note.hidden = !text;
   }
+  /** The red paint only fits the letters of its own two fonts. */
+  async function paint() {
+    try {
+      const fonts = await Promise.all(['1em "Gnome Gothic"', '1em "Gnome Gothic Paint"'].map((font) => document.fonts.load(font)));
+      layer.classList.toggle('painted', fonts.every((found) => found.length > 0));
+    } catch (error) {
+      console.warn('A font of the score board is missing.', error);
+      layer.classList.remove('painted');
+    }
+  }
   function show(heading, asking) {
+    paint();
     write(title, heading);
     form.hidden = !asking;
     layer.classList.toggle('asking', asking);
