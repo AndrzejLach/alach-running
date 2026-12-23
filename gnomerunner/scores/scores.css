@@ -1,0 +1,47 @@
+/* The score board over the game: the same parchment, signs and lettering as scripts/interface.gd draws.
+   The pictures and fonts come from tools/cut_scores.py. */
+@font-face { font-family: "Gnome Gothic"; src: url(ink.ttf); }
+@font-face { font-family: "Gnome Gothic Paint"; src: url(paint.ttf); }
+#scores { position: fixed; inset: 0; display: grid; place-items: center; background: #1a172699; user-select: none; -webkit-user-select: none; touch-action: auto; }
+#scores[hidden], #scores [hidden] { display: none; }
+#scores .paper { --s: clamp(15px, min(4.1vw, 3.3vh), 27px); position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+  width: min(96vw, 34em); max-height: 98vh; max-height: 98dvh; font-size: var(--s); color: #3a2519;
+  border: solid transparent; border-width: 2.6em 3.2em 2.4em; border-image: url(panel.webp) 210 290 200 290 fill / 2.9em 4em 2.75em; padding: 0 .5em .1em; }
+#scores .ink { position: relative; z-index: 0; font-family: "Gnome Gothic", Georgia, serif; font-weight: normal; }
+#scores .ink::before { content: attr(data-text); content: attr(data-text) / ""; position: absolute; z-index: -1; inset: 0; padding: inherit; box-sizing: border-box; color: #d8432b;
+  font-family: "Gnome Gothic Paint", Georgia, serif; pointer-events: none; white-space: inherit; overflow: inherit; text-overflow: inherit; }
+#scores h2 { margin: 0; font-size: 1.75em; line-height: 1.15; text-align: center; }
+#scores .note { margin: 0; line-height: 1.15; text-align: center; }
+#scores form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5em; align-items: center; width: 100%; margin: .2em 0; }
+#scores input { box-sizing: border-box; width: 100%; min-width: 0; height: 2em; padding: 0 .5em; font: max(1em, 16px)/1.2 "Gnome Gothic", Georgia, serif; color: #3a2519;
+  background: #fff6da; border: 2px solid #3a2519; border-radius: .3em; user-select: text; -webkit-user-select: text; }
+#scores .list { width: 100%; min-height: 0; overflow: auto; }
+#scores table { width: 100%; border-collapse: collapse; line-height: 1.32; table-layout: fixed; }
+#scores th, #scores td { padding: 0 .15em; text-align: right; white-space: nowrap; }
+#scores th:first-child { width: 1.5em; }
+#scores th.name { width: 34%; padding-top: .25em; vertical-align: top; }
+#scores .name { text-align: left; padding-left: .5em; }
+#scores td.name { overflow: hidden; text-overflow: ellipsis; }
+#scores thead button { padding: .25em .1em; font-size: 1em; color: inherit; background: none; border: 0; border-bottom: .12em solid transparent; cursor: pointer; }
+#scores [aria-sort=descending] button { border-color: #d8432b; }
+#scores tbody tr { border-top: 1px solid #3a251933; }
+#scores .chosen { background: #ef9d4540; }
+#scores .mine { background: #ef9d4570; }
+#scores .foot { display: flex; gap: 1em; margin-top: .3em; flex: none; }
+#scores .sign { flex: none; min-width: 6.2em; height: 2.35em; padding: 0; color: #3a2519; font-size: 1.1em; background: url(sign.webp) center / 100% 100%; border: 0; cursor: pointer; }
+#scores form .sign { min-width: 4.6em; font-size: 1em; }
+#scores .sign:hover { filter: brightness(1.08); }
+#scores .sign:active { filter: brightness(.88); }
+#scores .sign:disabled { opacity: .5; }
+#scores :focus-visible { outline: 3px solid #14257c; outline-offset: 1px; border-radius: 4px; }
+@media (max-width: 520px) {
+  #scores .paper { border-width: 2.2em 2em 2em; border-image-width: 2.5em 3.4em 2.4em; }
+  #scores table { font-size: .93em; }
+  #scores .list { box-sizing: border-box; padding-right: .6em; }
+  #scores th.name { width: 32%; }
+  #scores form { grid-template-columns: minmax(0, 1fr) auto; }
+  #scores label { grid-column: 1 / -1; }
+}
+@media (max-height: 480px) {
+  #scores h2 { font-size: 1.3em; }
+}
