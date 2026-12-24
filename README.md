@@ -43,7 +43,8 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
 - **gnomerunner/** – Gnome Runner, a browser game made with Godot. Built files only: made by `tools/build_site.py` in the game's source
   and copied here as is. `engine.bin` and `game.bin` are gzip files that the page unpacks.
 - **gnomescape/** – the page about that game, The Great Gnomescape, with a Play link to `gnomerunner/` and the live top ten from its score
-  board. Built by `build.py` in the project files (`game-page/`) and copied here as is. No analytics, so no cookie banner.
+  board. Built by `build.py` in the project files (`game-page/`) and copied here as is. `consent.js` as on the other pages; the page makes
+  room for the banner so that it never covers the Play sign.
 - **home/** – the landing page: cards for Astro, Running and Work, footer links to
   Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
   `.htaccess`, added by the "Server .htaccess lines" workflow from `server/htaccess-lines.txt`), `sitemap.xml` and `robots.txt`.

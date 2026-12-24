@@ -48,15 +48,17 @@ h2{margin:0;font:400 clamp(38px,5.6vw,66px)/1.05 Gothic,Georgia,serif;text-wrap:
 .sign .g{top:-.03em}
 
 /* 1. Campfire */
-#top{position:relative;height:100svh;min-height:560px;max-height:1100px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center}
+/* --note is the height that the cookie banner takes from the bottom of the window while it would cover the Play sign. */
+#top{position:relative;height:calc(100svh - var(--note,0px));min-height:min(560px,100svh - var(--note,0px));max-height:1100px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center}
 #camp,#camp *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 #camp{height:calc(100% - 96px)}
 #camp video{opacity:0;transition:opacity .4s}#camp video.on{opacity:1}
 #top::after{content:"";position:absolute;inset:auto 0 0;height:300px;background:linear-gradient(#101a4e00,#101a4ecc 45%,var(--night) 70%)}
 #top>*{z-index:1}#top>#camp{z-index:0}
 #top h1{margin:clamp(12px,3.2svh,36px) 0 0;width:min(560px,86vw,62svh)}
+.noted #top h1{width:min(420px,62vw,40svh)}
 #go{padding:0 20px 26px;display:grid;justify-items:center;gap:8px}
-#go p{font-size:clamp(20px,2vw,26px);line-height:1.25;text-shadow:0 1px 8px #0a1138}
+#go p{font-size:clamp(20px,1.7vw,24px);line-height:1.25;text-shadow:0 1px 8px #0a1138}
 #go small{font-size:17px;opacity:.9}
 .still{position:absolute;right:14px;bottom:14px;z-index:2}
 button.plain{min-height:44px;padding:0 16px;font:500 16px Alegreya,Georgia,serif;color:inherit;background:#0a1138a8;border:1.5px solid currentColor;border-radius:22px;cursor:pointer}
@@ -127,7 +129,7 @@ figcaption{margin-top:12px;max-width:32em}
 #dare{font-size:clamp(21px,2vw,26px);margin:28px auto 0;max-width:26em}
 footer{margin-top:64px;font-size:16px}footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
 footer a{display:inline-grid;align-items:center;min-height:44px}
-#bar{position:fixed;inset:auto 0 0;z-index:9;display:none;justify-content:center;padding:6px 0 max(8px,env(safe-area-inset-bottom));pointer-events:none;translate:0 130%;transition:translate .3s;visibility:hidden}
+#bar{position:fixed;inset:auto 0 var(--note,0px);z-index:9;display:none;justify-content:center;padding:6px 0 max(8px,env(safe-area-inset-bottom));pointer-events:none;translate:0 130%;transition:translate .3s;visibility:hidden}
 #bar .sign{pointer-events:auto;width:190px;height:73px;font-size:33px;filter:drop-shadow(0 3px 6px #0008)}
 #bar.on{translate:0;visibility:visible}
 
@@ -144,7 +146,8 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  .shop{gap:12px}.shop .t{padding-top:40px}.shop .t h3{font-size:25px}.shop .spr{zoom:.56}.world{height:230px}.you{grid-column:span 2}
  .board{border-width:44px 26px 40px;border-image-width:54px 70px 52px;font-size:17px}.board{padding:6px 30px}.board th{font-size:17px}.board tr>:nth-child(n+4){display:none}.board th,.board td{padding-inline:2px}
 }
-@media(max-height:520px){#top{min-height:420px}#top h1{width:min(300px,40vw)}#go .sign{width:180px;height:69px;font-size:32px}#go{padding-bottom:12px;gap:2px}}
+@media(max-height:520px){#top{min-height:420px}#top h1{width:min(300px,40vw)}#go .sign{width:180px;height:69px;font-size:32px}#go{padding-bottom:12px;gap:2px}
+ .noted #top{height:100svh;min-height:0}.noted #go{align-self:flex-end;width:calc(100% - 424px)}.noted #go p{font-size:18px}.noted #go small{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.go .spr{animation:none}}
 </style>
 
@@ -206,7 +209,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  <div class="board"><table><thead><tr><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Time</th><th scope="col">Coins</th><th scope="col">Beaten</th></tr></thead><tbody id="runs"><tr><td colspan="5">Fetching the board…</td></tr></tbody></table></div>
  <p id="dare">Think you can run further?</p>
  <a class="sign play" id="again" href="/gnomerunner/"><span class="g" data-t="Run!">Run!</span></a>
- <footer><nav aria-label="alach.pl"><a href="/">alach.pl</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="/privacy/#game">Privacy</a></nav><p>© 2026 Andrzej Lach</p></footer>
+ <footer><nav aria-label="alach.pl"><a href="/">alach.pl</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="/privacy/#game">Privacy</a><a href="/privacy/#cookies" data-consent-open>Cookie settings</a></nav><p>© 2026 Andrzej Lach</p></footer>
 </div></section>
 </main>
 <div id="bar"><a class="sign play" href="/gnomerunner/"><span class="g" data-t="Play">Play</span></a></div>
@@ -285,6 +288,19 @@ $('hold').onclick=()=>{held=!film.paused;held?film.pause():play(film,`film/run-$
 const near=new Set,signs=new IntersectionObserver(es=>{es.forEach(e=>near[e.isIntersecting?'add':'delete'](e.target));$('bar').classList.toggle('on',!near.size)});
 signs.observe($('go'));signs.observe($('again'));
 
+/* The cookie banner of alach.pl (consent.js) puts itself over the bottom of the window. The first picture and the Play sign move up while it is there. */
+const root=document.documentElement, makeRoom=()=>{const box=document.getElementById('ac-box'),r=box&&!box.hidden&&box.getBoundingClientRect();
+ const covers=r&&r.right>innerWidth/2-140;root.classList.toggle('noted',!!covers);root.style.setProperty('--note',covers?`${Math.ceil(innerHeight-r.top)}px`:'0px')};
+const roomy=new ResizeObserver(makeRoom);
+new MutationObserver((_,o)=>{const box=document.getElementById('ac-box');if(box){o.disconnect();roomy.observe(box);makeRoom()}}).observe(document.body,{childList:true});
+addEventListener('resize',makeRoom);
+
+/* What people use. alachTrack sends nothing until the visitor allows analytics. */
+const track=(name,more)=>window.alachTrack?.(name,more);
+document.addEventListener('click',e=>{const a=e.target.closest('a.play');if(a)track('play_click',{place:a.closest('#bar')?'phone_bar':a.closest('section').id})},true);
+$('cast').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.getAttribute('aria-expanded')==='true')track('open_enemy',{enemy:b.id.slice(4)})});
+$('hour').addEventListener('click',e=>track('lands_hour',{hour:e.target.getAttribute('aria-pressed')==='true'?'night':'day'}));
+
 const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const show=runs=>{const body=$('runs');body.textContent='';
  if(!runs.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Nobody yet. The first line is free.';return}
@@ -294,6 +310,6 @@ const none=()=>{const c=$('runs').rows[0].cells[0];c.textContent='The board is o
 /*SCORES*/fetch('/gnomerunner/scores/scores.php').then(r=>r.json()).then(d=>show(d.boards.score)).catch(none);/*END*/
 }
 </script>
-
+<script src="/consent.js?v=1" data-section="gnomescape" data-accent="#ffd25e" defer></script>
 </body>
 </html>
