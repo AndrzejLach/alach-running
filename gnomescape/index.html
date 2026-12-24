@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Great Gnomescape</title>
+<meta name="description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 99 levels, for computer and phone.">
+<link rel="canonical" href="https://www.alach.pl/gnomescape/">
+<link rel="icon" type="image/png" href="/gnomerunner/index.icon.png">
+<link rel="apple-touch-icon" href="/gnomerunner/index.apple-touch-icon.png">
+<meta name="theme-color" content="#101a4e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="alach.pl">
+<meta property="og:title" content="The Great Gnomescape">
+<meta property="og:description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 99 levels, for computer and phone.">
+<meta property="og:url" content="https://www.alach.pl/gnomescape/">
+<meta property="og:image" content="https://www.alach.pl/gnomerunner/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<style>
+@font-face{font-family:Gothic;src:url(font/ink.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Paint;src:url(font/paint.woff2) format("woff2");font-display:block}
+@font-face{font-family:Alegreya;src:url(font/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(font/alegreya-ext.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+:root{color-scheme:only light;--night:#101a4e;--violet:#3d3488;--paper:#f5e4b8;--ink:#2e1c12;--red:#d8432b;--earth:#4b2c1c;--gold:#ffd25e;--grass:#8fae45}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font:400 18px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+p{margin:0;text-wrap:pretty}
+.in{width:min(1200px,100% - 40px);margin-inline:auto}
+.band{padding-block:clamp(56px,8vw,112px);position:relative}
+.dark{color:#fdf1d0}
+h2{margin:0;font:400 clamp(38px,5.6vw,66px)/1.05 Gothic,Georgia,serif;text-wrap:balance}
+.lead{font-size:clamp(19px,1.7vw,22px);max-width:36em;margin-top:.7em}
+/* Two layers of lettering: the red paint of the capitals under the ink. */
+.g{position:relative;z-index:0;display:inline-block}
+.painted .g::before{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;z-index:-1;font-family:Paint;color:var(--red);pointer-events:none}
+.dark .g::before{color:#f0604a}
+/* Wooden sign */
+.sign{display:inline-grid;place-items:center;width:264px;height:101px;background:url(img/sign.webp) center/100% 100%;color:var(--ink);font:400 46px/1 Gothic,Georgia,serif;text-decoration:none;transition:scale .18s,filter .18s}
+.sign:hover{scale:1.04;filter:brightness(1.07)}.sign:active{scale:.98}
+.sign .g{top:-.03em}
+
+/* 1. Campfire */
+#top{position:relative;height:100svh;min-height:560px;max-height:1100px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center}
+#camp,#camp *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#camp{height:calc(100% - 96px)}
+#camp video{opacity:0;transition:opacity .4s}#camp video.on{opacity:1}
+#top::after{content:"";position:absolute;inset:auto 0 0;height:300px;background:linear-gradient(#101a4e00,#101a4ecc 45%,var(--night) 70%)}
+#top>*{z-index:1}#top>#camp{z-index:0}
+#top h1{margin:clamp(12px,3.2svh,36px) 0 0;width:min(560px,86vw,62svh)}
+#go{padding:0 20px 26px;display:grid;justify-items:center;gap:8px}
+#go p{font-size:clamp(20px,2vw,26px);line-height:1.25;text-shadow:0 1px 8px #0a1138}
+#go small{font-size:17px;opacity:.9}
+.still{position:absolute;right:14px;bottom:14px;z-index:2}
+button.plain{min-height:44px;padding:0 16px;font:500 16px Alegreya,Georgia,serif;color:inherit;background:#0a1138a8;border:1.5px solid currentColor;border-radius:22px;cursor:pointer}
+
+/* 2. The run */
+#run .in{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+.film{position:relative;border:5px solid var(--ink);border-radius:14px 10px 16px 9px;overflow:hidden;background:#24439a;aspect-ratio:16/9}
+.film video{width:100%;height:100%;object-fit:cover}
+.film button{position:absolute;right:10px;bottom:10px;color:#fdf1d0}
+dl{margin:26px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 20px}
+dt{font:400 25px/1.2 Gothic,Georgia,serif;color:var(--gold)}dd{margin:0;align-self:center;line-height:1.3}
+
+/* 3. Lands */
+#lands{background:var(--violet)}
+.row{display:flex;gap:16px 30px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.ways{display:flex;gap:10px;flex-wrap:wrap}
+.lands{margin:34px 0 0;padding:0 max(20px,(100vw - 1200px)/2);display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(20px,(100vw - 1200px)/2);scrollbar-width:none;list-style:none}
+.lands::-webkit-scrollbar{display:none}
+.lands li{flex:none;width:min(84vw,860px);scroll-snap-align:start}
+.lands .pic{position:relative;aspect-ratio:16/10;border:5px solid var(--ink);border-radius:12px 16px 10px 15px;overflow:hidden;background:#24439a}
+.lands img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lands .n{opacity:0;transition:opacity .7s}.night .lands .n{opacity:1}
+.lands h3{margin:14px 0 0;font:400 31px/1.15 Gothic,Georgia,serif}
+.lands p{max-width:34em}
+
+/* 4. Enemies */
+#foes{background:var(--paper)}
+.cast{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:34px 22px}
+.cast button,.cast a{text-decoration:none;display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 6px;font:inherit;line-height:1.35;gap:4px;color:inherit;text-align:center;background:none;border:0;cursor:pointer;align-items:center}
+.stage{height:190px;width:100%;display:grid;place-items:end center;border-bottom:3px solid var(--ink);margin-bottom:12px}
+.cast .air .stage{place-items:start center}
+.spr{display:block;width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);background:var(--src) 0 0/calc(var(--w)*var(--z)*var(--n)*1px) 100% no-repeat}
+@keyframes walk{to{background-position-x:calc(var(--w)*var(--z)*var(--n)*-1px)}}
+.go .spr{animation:walk var(--t) steps(var(--n)) infinite}
+.cast b{margin-bottom:2px}.cast b,.shop h3{font:400 27px/1.15 Gothic,Georgia,serif}
+.how{display:block;margin-top:auto;translate:0 4px;padding:5px 12px 6px;border-radius:9px 12px 8px 13px;background:#fff6da;border:2px solid var(--ink);font-weight:600}
+.how i{font-style:normal}.how .a{display:none}
+[aria-expanded=true] .how{background:var(--red);color:#fff}[aria-expanded=true] .q{display:none}[aria-expanded=true] .how .a{display:inline}
+
+/* 5. Merchants: on top of the turning world */
+#shop{background:linear-gradient(#1d489b,#2f68b5 45%,#9ccbd0 78%);padding-bottom:0;overflow:hidden}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:20px;position:relative;z-index:1;justify-items:center;text-align:center}
+.shop>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;justify-items:center}.shop .spr{align-self:end;grid-row:1}
+.shop .t{grid-row:2;padding:46px 0 70px;max-width:20em;color:#fdf1d0}
+.shop .t h3{margin:0;font-size:33px}
+.world{position:absolute;left:50%;bottom:0;width:max(170vw,1500px);height:206px;translate:-50%;background:var(--earth);border-radius:50% 50% 0 0/70px 70px 0 0;border-top:24px solid var(--grass);box-shadow:0 -4px 0 var(--ink)}
+
+/* 6. Paper to game */
+#paper{background:#fffdf6}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,4vw,56px);margin-top:44px}
+figure{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.pair img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.pair img+img{border:5px solid var(--ink);border-radius:12px 9px 14px 10px}
+figcaption{margin-top:12px;max-width:32em}
+.whole{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(26px,4vw,64px);align-items:center;margin-top:clamp(40px,6vw,80px)}
+.whole .t p+p{margin-top:.8em}
+
+/* 7. Best runs: under the ground */
+#best{background:var(--earth);text-align:center;padding-bottom:44px}
+.board{width:min(720px,100%);margin:34px auto 0;color:var(--ink);border:solid transparent;border-width:62px 62px 58px;border-image:url(img/panel.webp) 210 290 200 290 fill/72px 98px 68px;font-size:20px}
+.board{padding:0 30px}.board table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
+.board th{font:400 21px/1.2 Gothic,Georgia,serif}
+.board th,.board td{padding:6px 5px;text-align:right}.board tr>:first-child{text-align:left;overflow-wrap:anywhere}
+.board tbody tr{border-top:1.5px solid #3a251944}
+.board td:nth-child(2){font-weight:700}
+#best .sign{margin-top:38px}
+#dare{font-size:clamp(21px,2vw,26px);margin:28px auto 0;max-width:26em}
+footer{margin-top:64px;font-size:16px}footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+footer a{display:inline-grid;align-items:center;min-height:44px}
+#bar{position:fixed;inset:auto 0 0;z-index:9;display:none;justify-content:center;padding:6px 0 max(8px,env(safe-area-inset-bottom));pointer-events:none;translate:0 130%;transition:translate .3s;visibility:hidden}
+#bar .sign{pointer-events:auto;width:190px;height:73px;font-size:33px;filter:drop-shadow(0 3px 6px #0008)}
+#bar.on{translate:0;visibility:visible}
+
+@media(max-width:860px){
+ #run .in,.whole{grid-template-columns:minmax(0,1fr)}
+ .film{aspect-ratio:4/5;width:min(100%,540px);margin-inline:auto}
+ #bar{display:flex}
+}
+@media(max-width:640px){
+ body{font-size:17px}
+ .cast{grid-template-columns:1fr 1fr;gap:28px 14px}.stage{height:150px}.spr{zoom:.78}
+ .cast b{font-size:23px}.how{padding-inline:8px}
+ .pairs{grid-template-columns:minmax(0,1fr)}
+ .shop{gap:12px}.shop .t{padding-top:40px}.shop .t h3{font-size:25px}.shop .spr{zoom:.56}.world{height:230px}.you{grid-column:span 2}
+ .board{border-width:44px 26px 40px;border-image-width:54px 70px 52px;font-size:17px}.board{padding:6px 30px}.board th{font-size:17px}.board tr>:nth-child(n+4){display:none}.board th,.board td{padding-inline:2px}
+}
+@media(max-height:520px){#top{min-height:420px}#top h1{width:min(300px,40vw)}#go .sign{width:180px;height:69px;font-size:32px}#go{padding-bottom:12px;gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.go .spr{animation:none}}
+</style>
+
+<main>
+<section id="top" class="dark">
+ <div id="camp"><picture><source media="(max-aspect-ratio:2/3)" srcset="img/camp-tall.webp"><img src="img/camp-wide.webp" alt="A green gnome in a blue helmet laces a boot by a camp fire. A pig with an axe, a cow, a troll and many pairs of eyes watch from the bushes." fetchpriority="high"></picture></div>
+ <h1><img src="img/ribbon.webp" width="1549" height="497" alt="The Great Gnomescape"></h1>
+ <div id="go">
+  <a class="sign play" href="/gnomerunner/"><span class="g" data-t="Play">Play</span></a>
+  <p>Everyone in this forest wants a word with the gnome. Run.</p>
+  <small>Free, in your browser, on a computer or phone.</small>
+ </div>
+</section>
+
+<section id="run" class="band dark"><div class="in">
+ <div class="film"><video id="film" muted loop playsinline preload="none" aria-label="The gnome runs, jumps and ducks through meadow, swamp, cemetery, town and rocks"></video><button class="plain" id="hold" type="button">Pause</button></div>
+ <div>
+  <h2><span class="g" data-t="The world keeps turning">The world keeps turning</span></h2>
+  <p class="lead">Jump over it, duck under it, land on its head. Curl up and roll through a whole herd of pigs, as long as your breath lasts.</p>
+  <dl id="keys"></dl>
+ </div>
+</div></section>
+
+<section id="lands" class="band dark">
+ <div class="in row"><div><h2><span class="g" data-t="Eight lands, 99 levels">Eight lands, 99 levels</span></h2>
+ <p class="lead">All in one run without a stop. The whole way takes about 70 minutes. You have three hearts.</p></div>
+ <div class="ways"><button class="plain" id="hour" type="button" aria-pressed="false">Show them at night</button><button class="plain" id="prev" type="button" aria-label="Previous land">←</button><button class="plain" id="next" type="button" aria-label="Next land">→</button></div></div>
+ <ul class="lands" id="strip" tabindex="0" aria-label="The eight lands"></ul>
+</section>
+
+<section id="foes" class="band"><div class="in">
+ <h2><span class="g" data-t="Who is after you">Who is after you</span></h2>
+ <p class="lead">Fourteen of them, and each needs a different answer. Guess first, then tap.</p>
+ <ul class="cast" id="cast"></ul>
+</div></section>
+
+<section id="shop" class="band dark"><div class="in">
+ <h2><span class="g" data-t="Friends, for a price">Friends, for a price</span></h2>
+ <p class="lead">Jump into the bell and the world stops for a moment. They only take coins you picked up on the way. There is no other money in this game.</p>
+ <div class="shop" id="friends"></div></div><div class="world"></div>
+</section>
+
+<section id="paper" class="band"><div class="in">
+ <h2><span class="g" data-t="From paper to game">From paper to game</span></h2>
+ <div class="pairs">
+  <figure><div class="pair"><img src="img/drawing-balloon.webp" loading="lazy" alt="Pencil drawing of a yellow balloon creature with a dog’s head"><img src="img/game-sun.webp" loading="lazy" alt="The same creature as the sun in the game"></div><figcaption>A balloon creature on paper became the sun.</figcaption></figure>
+  <figure><div class="pair"><img src="img/drawing-moon.webp" loading="lazy" alt="Part of a drawing: a blue cat with a red nose on a purple moon"><img src="img/game-moon.webp" loading="lazy" alt="The cat on the moon in the game"></div><figcaption>The cat has always lived on the moon. Now it comes up every night.</figcaption></figure>
+ </div>
+ <div class="whole">
+  <img src="img/drawing-party.webp" loading="lazy" width="1044" height="1488" alt="Coloured pencil drawing of a night birthday party: a red pig, a bear, birds and other creatures in blue party hats under the moon">
+  <div class="t"><p class="lead" style="margin:0">Andrzej Lach draws strange animals in ink and coloured pencil. The first sketch of a runner on a turning world is from 2015.</p>
+  <p class="lead">The drawings set the style of the game: the lines, the pencil grain, the long noses. The pictures you see while playing were made from them with OpenArt, an AI drawing tool, then cut out and animated.</p>
+  <p class="lead">Look for the red pig in the party hat. In the game it has an axe.</p></div>
+ </div>
+</div></section>
+
+<section id="best" class="band dark"><div class="in">
+ <h2><span class="g" data-t="Best runs">Best runs</span></h2>
+ <div class="board"><table><thead><tr><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Time</th><th scope="col">Coins</th><th scope="col">Beaten</th></tr></thead><tbody id="runs"><tr><td colspan="5">Fetching the board…</td></tr></tbody></table></div>
+ <p id="dare">Think you can run further?</p>
+ <a class="sign play" id="again" href="/gnomerunner/"><span class="g" data-t="Run!">Run!</span></a>
+ <footer><nav aria-label="alach.pl"><a href="/">alach.pl</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="/privacy/#game">Privacy</a></nav><p>© 2026 Andrzej Lach</p></footer>
+</div></section>
+</main>
+<div id="bar"><a class="sign play" href="/gnomerunner/"><span class="g" data-t="Play">Play</span></a></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.fonts.load('20px Paint','P').then(f=>f.length&&document.documentElement.classList.add('painted')).catch(()=>{});
+
+const g=t=>`<span class="g" data-t="${t}">${t}</span>`;
+$('keys').innerHTML=[['Jump','swipe up, or ↑'],['Duck','swipe down, or ↓'],['Run','hold a swipe right, or →'],['Slow','hold a swipe left, or ←'],['Curl up','down and right together'],['Throw','tap, or X']]
+ .map(([a,b])=>`<dt>${g(a)}</dt><dd>${b}</dd>`).join('');
+
+$('strip').innerHTML=[
+ ['Gnome camp','The wood by the fire, where every run begins.'],
+ ['Poppy meadow','A windmill, flowers, and cows that charge.'],
+ ['Frog swamp','Creeks to jump over. Something runs on all fours.'],
+ ['Old cemetery','The ground is not as quiet as it looks.'],
+ ['Cobble town','Knights in the street and stones that roll.'],
+ ['Sand sea','Palms, bones, and a skeleton that likes bowling.'],
+ ['Gnome village','Home, more or less. Mind the flying cabbages.'],
+ ['Stony hills','If the ground shakes, that is the ogre.']]
+ .map(([n,t],i)=>`<li><div class="pic"><img src="img/land-${i+1}-day.webp" alt="${n} by day" loading="lazy"><img class="n" data-src="img/land-${i+1}-night.webp" alt=""></div><h3>${g(n)}</h3><p>${t}</p></li>`).join('');
+const strip=$('strip'), step=d=>strip.scrollBy({left:d*(strip.children[1].offsetLeft-strip.children[0].offsetLeft),behavior:calm?'auto':'smooth'});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+strip.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
+$('hour').onclick=e=>{const on=$('lands').classList.toggle('night');strip.querySelectorAll('[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});
+ e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Show them by day':'Show them at night'};
+
+/* Name, what they do, how to beat them, seconds for one round of the film. The sizes come from cast.json. */
+const SIZE={"pig":{"w":229,"h":171,"n":14,"units":[109,81],"frames":42},"beast":{"w":282,"h":258,"n":9,"units":[134,123],"frames":9},"cow":{"w":320,"h":251,"n":14,"units":[152,119],"frames":24},"bird":{"w":215,"h":240,"n":12,"units":[102,114],"frames":12},"troll":{"w":291,"h":300,"n":14,"units":[147,151],"frames":40},"skeleton":{"w":207,"h":245,"n":12,"units":[126,149],"frames":12},"drunkard":{"w":216,"h":218,"n":14,"units":[131,133],"frames":18},"peasant":{"w":203,"h":282,"n":13,"units":[124,172],"frames":13},"lancer":{"w":263,"h":205,"n":8,"units":[160,125],"frames":8},"shield":{"w":133,"h":238,"n":11,"units":[81,145],"frames":11},"necromancer":{"w":201,"h":300,"n":8,"units":[125,187],"frames":8},"ghoul":{"w":201,"h":154,"n":8,"units":[123,94],"frames":8},"zombie":{"w":196,"h":224,"n":14,"units":[120,136],"frames":16},"ogre":{"w":268,"h":300,"n":7,"units":[209,234],"frames":7},"woman":{"w":345,"h":229,"n":14,"units":[199,132],"frames":18},"dwarf":{"w":329,"h":300,"n":14,"units":[146,133],"frames":18},"gnome":{"w":222,"h":259,"n":14,"units":[106,123],"frames":51}};
+const FOES=[
+ ['pig','Pig','Brings an axe.','Jump on it, or curl up and roll.',.75],
+ ['beast','Balloon creature','Floats at head height and grins.','Duck.',1.1,'air'],
+ ['cow','Cow','Lowers the horns and charges.','Jump on it.',.6],
+ ['bird','Bird','Drops an egg on the path.','Jump over the egg. Only an axe reaches the bird.',.7,'air'],
+ ['troll','Troll','Throws a boot at your head.','Duck, then jump on him.',1.2],
+ ['skeleton','Skeleton','Bowls a spare skull at you.','Jump the skull, then jump on him.',.9],
+ ['drunkard','Drunkard','Staggers forwards. And backwards.','Wait for the right moment, then jump on him.',1.4],
+ ['peasant','Peasant','Flings a cabbage in a high arc.','Run under it, then jump on him.',.9],
+ ['lancer','Knight on a hobby horse','Charges with a lance.','Jump over the lance, onto his back.',.6],
+ ['shield','Knight with a shield','Holds it over his head. Jumps bounce off.','Curl up, or throw an axe.',.9],
+ ['necromancer','Necromancer','Calls the dead out of the ground.','Get past them, then jump on him.',1.3],
+ ['ghoul','Ghoul','Runs on all fours and leaps at your head.','Duck under it.',.55],
+ ['zombie','Zombie','Climbs out, slow, arms first.','Jump on him.',1.5],
+ ['ogre','Ogre','Hits the ground until it shakes.','Jump when the club lands, and come down on him.',1]];
+const spr=(k,t,z)=>{const s=SIZE[k];return `<span class="spr" style="--w:${s.w};--h:${s.h};--n:${s.n};--t:${t}s;--z:${z(s)};--src:url(cast/${k}.webp)"></span>`};
+/* Everybody keeps a share of the true size, but the small ones are drawn a little larger. */
+const size=s=>(Math.min(182,50+s.units[1]*.62,235*s.h/s.w)/s.h).toFixed(3);
+$('cast').innerHTML=FOES.map(([k,n,does,beat,t,air])=>`<li><button type="button" id="foe-${k}" class="${air||''}" aria-expanded="false"><span class="stage">${spr(k,t,size)}</span><b>${g(n)}</b><span>${does}</span><span class="how"><i class="q">How to beat it?</i><i class="a">${beat}</i></span></button></li>`).join('')+`<li class="you"><a class="play go" href="/gnomerunner/"><span class="stage">${spr('gnome',.6,size)}</span><b>${g('And this is you')}</b><span>Three hearts and a bad mood.</span><span class="how">Run!</span></a></li>`;
+$('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);b.classList.toggle('go',on)};
+$('cast').onpointerover=e=>{if(e.pointerType==='mouse')e.target.closest('button')?.classList.add('go')};
+$('cast').onpointerout=e=>{const b=e.target.closest('button');if(b&&!b.contains(e.relatedTarget)&&b.getAttribute('aria-expanded')!=='true')b.classList.remove('go')};
+
+$('friends').innerHTML=[['woman','The market woman','Sells hearts, and nothing else.',1.5],['dwarf','The dwarf','Sells axes. Good for birds, stones and shields.',1.5]]
+ .map(([k,n,t,s])=>`<div class="friend"><div class="t"><h3>${g(n)}</h3><p>${t}</p></div>${spr(k,s,s=>(s.units[1]*1.62/s.h).toFixed(3))}</div>`).join('');
+
+/* Films play only while they can be seen. */
+const upright=matchMedia('(max-aspect-ratio:2/3)'), campFilm=()=>`film/camp-${upright.matches?'tall':'wide'}.mp4`;
+const film=$('film');film.poster=`film/run-${innerWidth<=860?'tall':'wide'}.webp`;
+let held=calm;
+const camp=document.createElement('video');Object.assign(camp,{muted:true,loop:true,playsInline:true,preload:'none'});camp.setAttribute('aria-hidden','true');
+camp.onplaying=()=>camp.classList.add('on');
+if(!calm)$('camp').append(camp);
+upright.onchange=()=>{if(!camp.src)return;camp.classList.remove('on');camp.src=campFilm();camp.play().catch(()=>{})};
+const play=(v,src)=>{if(!v.getAttribute('src'))v.src=src;v.play().catch(()=>{})};
+const seen=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
+ if(t===film){if(on&&!held)play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`);else film.pause()}
+ else if(t===camp){if(on)play(camp,campFilm());else camp.pause()}
+ else t.classList.toggle('go',on&&!calm)}),{threshold:.2});
+seen.observe(film);if(!calm)seen.observe(camp);document.querySelectorAll('.friend').forEach(f=>seen.observe(f));
+const label=()=>$('hold').textContent=film.paused?'Play film':'Pause';film.onplay=film.onpause=label;label();
+$('hold').onclick=()=>{held=!film.paused;held?film.pause():play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`)};
+
+/* On a phone the Play sign comes along, except where the page has one of its own. */
+const near=new Set,signs=new IntersectionObserver(es=>{es.forEach(e=>near[e.isIntersecting?'add':'delete'](e.target));$('bar').classList.toggle('on',!near.size)});
+signs.observe($('go'));signs.observe($('again'));
+
+const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const show=runs=>{const body=$('runs');body.textContent='';
+ if(!runs.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Nobody yet. The first line is free.';return}
+ runs.slice(0,10).forEach(r=>{const row=body.insertRow();[r.name,r.score,clock(r.time),r.coins,r.enemies].forEach(v=>row.insertCell().textContent=v)});
+ $('dare').textContent=runs.length<10?`${runs.length===1?'Only one name':`Only ${runs.length} names`} so far. There is room for yours.`:'Think you can run further?'};
+const none=()=>{const c=$('runs').rows[0].cells[0];c.textContent='The board is out of reach right now. It is also in the game.'};
+/*SCORES*/fetch('/gnomerunner/scores/scores.php').then(r=>r.json()).then(d=>show(d.boards.score)).catch(none);/*END*/
+}
+</script>
+
+</body>
+</html>

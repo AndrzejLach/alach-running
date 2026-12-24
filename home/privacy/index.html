@@ -52,13 +52,14 @@ code{font:13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:var(--ink);wh
 <main>
   <a class="back" href="/">← alach.pl</a>
   <h1>Privacy and cookies</h1>
-  <p class="lead">alach.pl is my personal site: astrophotography, running and a few tools. Here is what it collects, why, and how you can change your mind.</p>
+  <p class="lead">alach.pl is my personal site: astrophotography, running, a game and a few tools. Here is what it collects, why, and how you can change your mind.</p>
 
   <h2 id="short">In short</h2>
   <ul>
     <li>There are no ads, no selling of data and no profiling.</li>
     <li>Google Analytics runs <strong>only if you allow it</strong> in the cookie banner. Until then nothing is sent to Google.</li>
     <li>The hosting server keeps standard access logs for security.</li>
+    <li>The Great Gnomescape, the game, has a public score board. Your name is on it only if you <a href="#game">save a run</a>.</li>
     <li>Fonts, photos, maps and data are served from alach.pl itself, not from other companies' servers.</li>
   </ul>
 
@@ -77,11 +78,22 @@ code{font:13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:var(--ink);wh
   </ul>
   <p>Read more in <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener">how Google uses data</a>.</p>
 
+  <h2 id="game">The game: The Great Gnomescape</h2>
+  <p>The game at <a href="/gnomerunner/">alach.pl/gnomerunner</a> and <a href="/gnomescape/">the page about it</a> have no analytics, no cookies and no accounts. The game does have a score board that all players share.</p>
+  <ul>
+    <li><strong>What is saved on the server:</strong> only if you press “Save” after a run: the name you type (up to 14 characters), your score, time, coins and enemies beaten, and when the run was saved. Your IP address is not stored with it.</li>
+    <li><strong>What others see:</strong> the board is public. It shows your name and your results. You don't need to use your real name; any nickname will do.</li>
+    <li><strong>If you don't save:</strong> the run stays in your browser. When a run starts, the game asks the server for a random ticket, so that made-up results are harder to send in. The ticket holds no information about you.</li>
+    <li><strong>How long:</strong> a run stays while it is among the best 100 for score, time, coins or enemies. After that it is deleted when newer runs are saved.</li>
+    <li><strong>Legal basis:</strong> your consent, given by pressing “Save” (Article 6(1)(a) GDPR). To take a name off the board, <a href="#who">write to me</a> with the name and the score, and I will delete the run.</li>
+    <li><strong>In your browser:</strong> your name, your own best runs and your sound and game settings are kept on your device, so they are there next time.</li>
+  </ul>
+
   <h2 id="logs">Server logs</h2>
   <p>Like every web server, alach.pl's host records each request: IP address, date and time, the address requested, the response, the referring address and the browser's user-agent. The site is hosted by <strong>cyber_Folks S.A.</strong> (Poznań, Poland), which processes these logs on my behalf. They are used only to keep the site running and secure, and are kept for a limited period set by the host. The legal basis is my legitimate interest in running a secure website (Article 6(1)(f) GDPR).</p>
 
   <h2 id="cookies">Cookies and browser storage</h2>
-  <p>Analytics cookies are set only after you allow them. The other items below are stored in your browser only to remember choices you make on the page; they never leave your device.</p>
+  <p>Analytics cookies are set only after you allow them. The other items below are stored in your browser only to remember choices you make on the page. They never leave your device, except for a game result that you save to the shared score board.</p>
   <div class="tw"><table>
     <thead><tr><th>Name</th><th>Where</th><th>Purpose</th><th>Kept for</th></tr></thead>
     <tbody>
@@ -90,6 +102,8 @@ code{font:13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:var(--ink);wh
       <tr><td><code>alachsky-…</code>, <code>astro.cmp…</code></td><td>Astro</td><td>Theme, viewer position and panel state, dismissed hints, comparison settings (local storage).</td><td>Until you clear it</td></tr>
       <tr><td><code>rm-theme</code></td><td>Running</td><td>Light or dark theme (local storage).</td><td>Until you clear it</td></tr>
       <tr><td><code>pt.…</code></td><td>Planets</td><td>Your settings and the location you enter, so the page can compute what is visible from where you are. The location stays in your browser.</td><td>Until you clear it</td></tr>
+      <tr><td><code>gnome-runner-scores</code></td><td>The game</td><td>The name you typed and your own best runs (local storage).</td><td>Until you clear it</td></tr>
+      <tr><td>Game settings</td><td>The game</td><td>Best score, sound and game settings (IndexedDB).</td><td>Until you clear it</td></tr>
       <tr><td>Offline cache</td><td>Planets</td><td>Stores the page's own files so it opens without a connection.</td><td>Until the next version or you clear it</td></tr>
     </tbody>
   </table></div>
@@ -109,7 +123,7 @@ code{font:13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:var(--ink);wh
   <p>You have the right to access your data, have it corrected or deleted, restrict its processing, object to processing based on legitimate interest, receive it in a portable format, and withdraw consent at any time. Because analytics data is pseudonymous, I may need the ID from your <code>_ga</code> cookie to find it. You can also lodge a complaint with the Polish supervisory authority, the President of the Personal Data Protection Office (<a href="https://uodo.gov.pl/en" target="_blank" rel="noopener">UODO</a>), ul. Stawki 2, 00-193 Warszawa.</p>
   <p>Providing data is voluntary. If you reject analytics, every page works exactly the same.</p>
 
-  <p class="upd">Last updated 21 December 2026.</p>
+  <p class="upd">Last updated 24 December 2026.</p>
 </main>
 <footer class="sn-foot"><span class="sn-wm">Alach</span><nav aria-label="alach.pl pages"><a href="/">Home</a><a href="/astro/">Astro</a><a href="/planets/">Planets</a><a href="/astrosoft/">AstroSoft</a><a href="/running/">Running</a><a href="https://www.linkedin.com/in/lachandrzej/" target="_blank" rel="noopener">Work ↗</a></nav><span class="sn-c">© <span class="sn-y">2026</span> Andrzej Lach · <a href="/privacy/" aria-current="page">Privacy</a> · <a href="/privacy/#cookies" data-consent-open>Cookie settings</a></span></footer>
 <script>
