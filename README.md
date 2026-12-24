@@ -41,7 +41,7 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
   `tools/allsky_upload.py`; later Allsky on the roof Pi) uploads `image.jpg` and `status.json` there over FTP.
   Unlisted and `noindex` until the station is on the roof.
 - **gnomerunner/** – Gnome Runner, a browser game made with Godot. Built files only: made by `tools/build_site.py` in the game's source
-  and copied here as is. `engine.bin` and `game.bin` are gzip files that the page unpacks.
+  and copied here as is. `engine.bin` and `game-1.bin` to `game-5.bin` are gzip files that the page unpacks.
 - **gnomescape/** – the page about that game, The Great Gnomescape, with a Play link to `gnomerunner/` and the live top ten from its score
   board. Built by `build.py` in the project files (`game-page/`) and copied here as is. `consent.js` as on the other pages; the page makes
   room for the banner so that it never covers the Play sign.
