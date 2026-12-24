@@ -53,6 +53,12 @@ h2{margin:0;font:400 clamp(38px,5.6vw,66px)/1.05 Gothic,Georgia,serif;text-wrap:
 .sign:hover{scale:1.04;filter:brightness(1.07)}.sign:active{scale:.98}
 .sign .g{top:-.03em}
 
+/* Loading: a small world that turns, from tools/spinner.svg. It shows only where something takes longer than a moment. */
+.wait{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-50 -50 100 100%22%3E%3Cstyle%3Eg{animation:t 2.4s linear infinite}@keyframes t{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){g{animation:none}}%3C/style%3E%3Cg stroke=%22%232e1c12%22 stroke-width=%223%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M-4-30v-9h8v9z%22 fill=%22%238a5a34%22/%3E%3Cpath d=%22M-11-36q11-22 22 0z%22 fill=%22%238fae45%22/%3E%3Cpath d=%22M22 19l9 2 1 9-10 1z%22 fill=%22%23f5e4b8%22 transform=%22translate(-1 -1)%22/%3E%3Cpath d=%22M-25 13l-14-1 8 13z%22 fill=%22%23d8432b%22/%3E%3Ccircle r=%2229%22 fill=%22%234b2c1c%22/%3E%3Ccircle r=%2226%22 fill=%22none%22 stroke=%22%238fae45%22 stroke-width=%226%22/%3E%3Cpath d=%22M-9-7h.1M8-2h.1M-3 10h.1%22 stroke=%22%23cdbfa6%22 stroke-width=%226%22/%3E%3C/g%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:50% 50%!important;background-size:72px 72px!important}
+.film::after{content:"";position:absolute;inset:0;pointer-events:none}.film.wait::after{background:inherit;background-color:#0a113866}
+#camp.wait{background-size:96px 96px!important}
+#runs .wait{height:96px;color:#0000}.friend.wait{background-position:50% 18%!important}
+
 /* 1. Campfire */
 /* --note is the height that the cookie banner takes from the bottom of the window while it would cover the Play sign. */
 #top{position:relative;height:calc(100svh - var(--note,0px));min-height:min(560px,100svh - var(--note,0px));max-height:1100px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center}
@@ -212,7 +218,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 
 <section id="best" class="band dark"><div class="in">
  <h2><span class="g" data-t="Best runs">Best runs</span></h2>
- <div class="board"><table><thead><tr><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Time</th><th scope="col">Coins</th><th scope="col">Beaten</th></tr></thead><tbody id="runs"><tr><td colspan="5">Fetching the board…</td></tr></tbody></table></div>
+ <div class="board"><table><thead><tr><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Time</th><th scope="col">Coins</th><th scope="col">Beaten</th></tr></thead><tbody id="runs"><tr><td colspan="5" class="wait">Fetching the board…</td></tr></tbody></table></div>
  <p id="dare">Think you can run further?</p>
  <a class="sign play" id="again" href="/gnomerunner/"><span class="g" data-t="Run!">Run!</span></a>
  <footer><nav aria-label="alach.pl"><a href="/">alach.pl</a><a href="/astro/">Astro</a><a href="/running/">Running</a><a href="/privacy/#game">Privacy</a><a href="/privacy/#cookies" data-consent-open>Cookie settings</a></nav><p>© 2026 Andrzej Lach</p></footer>
@@ -242,7 +248,7 @@ $('strip').innerHTML=[
 const strip=$('strip'), step=d=>strip.scrollBy({left:d*(strip.children[1].offsetLeft-strip.children[0].offsetLeft),behavior:calm?'auto':'smooth'});
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 strip.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
-$('hour').onclick=e=>{const on=$('lands').classList.toggle('night');strip.querySelectorAll('[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});
+$('hour').onclick=e=>{const on=$('lands').classList.toggle('night');strip.querySelectorAll('[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src');waiting(i,arrives(i))});
  e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Show them by day':'Show them at night'};
 
 /* Name, what they do, how to beat them, seconds for one round of the film. The sizes come from cast.json. */
@@ -273,13 +279,20 @@ $('cast').onpointerout=e=>{const b=e.target.closest('button');if(b&&!b.contains(
 $('friends').innerHTML=[['woman','The market woman','Sells hearts, and nothing else.',1.5],['dwarf','The dwarf','Sells axes. Good for birds, stones and shields.',1.5]]
  .map(([k,n,t,s])=>`<div class="friend"><div class="t"><h3>${g(n)}</h3><p>${t}</p></div>${spr(k,s,s=>(s.units[1]*1.62/s.h).toFixed(3))}</div>`).join('');
 
+/* Puts the turning world on a box until its picture is there. Nothing shows for the first quarter of a second. */
+const waiting=(box,ready)=>{let over=false;const t=setTimeout(()=>over||box.classList.add('wait'),250);const end=()=>{over=true;clearTimeout(t);box.classList.remove('wait')};ready.then(end,end)};
+const arrives=i=>i.complete&&i.currentSrc?Promise.resolve():new Promise(done=>{i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true})});
+const fetched=src=>{const i=new Image;i.src=src;return arrives(i)};
+waiting($('camp'),arrives($('camp').querySelector('img')));
+
 /* Pictures further down load when the visitor comes near them. */
 const loadNear=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
  if(!on)return;loadNear.unobserve(t);
  if(t===film)film.poster=`film/run-${innerWidth<=860?'tall':'wide'}.webp`;
  else if(t===$('best'))t.style.setProperty('--panel',`url("${new URL('img/panel.webp',document.baseURI)}")`);
- else if(t===strip)t.querySelectorAll('[data-day]').forEach(i=>i.src=i.dataset.day);
- else t.style.setProperty('--src',`url("${new URL(t.dataset.src,document.baseURI)}")`)}),{rootMargin:'700px 0px'});
+ else if(t===strip)t.querySelectorAll('[data-day]').forEach(i=>{i.src=i.dataset.day;waiting(i.parentElement,arrives(i))});
+ else if(t.tagName==='IMG')waiting(t,arrives(t));
+ else{const src=new URL(t.dataset.src,document.baseURI).href,there=fetched(src);waiting(t.parentElement,there);there.then(()=>t.style.setProperty('--src',`url("${src}")`))}}),{rootMargin:'700px 0px'});
 
 /* Films play only while they can be seen. The opening film waits until the page itself has loaded. */
 const upright=matchMedia('(max-aspect-ratio:2/3)'), campFilm=()=>`film/camp-${upright.matches?'tall':'wide'}.mp4`;
@@ -294,11 +307,12 @@ const seen=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on}
  if(t===film){if(on&&!held)play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`);else film.pause()}
  else if(t===camp){if(on)play(camp,campFilm());else camp.pause()}
  else t.classList.toggle('go',on&&!calm)}),{threshold:.4});
-[film,strip,$('best'),...document.querySelectorAll('.spr')].forEach(t=>loadNear.observe(t));
+[film,strip,$('best'),...document.querySelectorAll('.spr,#paper img')].forEach(t=>loadNear.observe(t));
 addEventListener('load',()=>{
  seen.observe(film);
  if(!calm&&!navigator.connection?.saveData)seen.observe(camp)});
 document.querySelectorAll('.friend').forEach(f=>seen.observe(f));
+film.addEventListener('waiting',()=>film.parentElement.classList.add('wait'));for(const e of ['playing','pause','error'])film.addEventListener(e,()=>film.parentElement.classList.remove('wait'));
 const label=()=>$('hold').textContent=film.paused?'Play film':'Pause';film.onplay=film.onpause=label;label();
 $('hold').onclick=()=>{held=!film.paused;held?film.pause():play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`)};
 
@@ -324,7 +338,7 @@ const show=runs=>{const body=$('runs');body.textContent='';
  if(!runs.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Nobody yet. The first line is free.';return}
  runs.slice(0,10).forEach(r=>{const row=body.insertRow();[r.name,r.score,clock(r.time),r.coins,r.enemies].forEach(v=>row.insertCell().textContent=v)});
  $('dare').textContent=runs.length<10?`${runs.length===1?'Only one name':`Only ${runs.length} names`} so far. There is room for yours.`:'Think you can run further?'};
-const none=()=>{const c=$('runs').rows[0].cells[0];c.textContent='The board is out of reach right now. It is also in the game.'};
+const none=()=>{const c=$('runs').rows[0].cells[0];c.className='';c.textContent='The board is out of reach right now. It is also in the game.'};
 /*SCORES*/fetch('/gnomerunner/scores/scores.php').then(r=>r.json()).then(d=>show(d.boards.score)).catch(none);/*END*/
 }
 </script>
