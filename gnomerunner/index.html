@@ -115,19 +115,20 @@ if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options)
   </div>
 </div>
 <script>
+const PACK_FILES = {"1": "game-1.bin?v=f83dd3d47c", "2": "game-2.bin?v=585e3c0fad", "3": "game-3.bin?v=9100567cb4", "4": "game-4.bin?v=302d6927b4", "5": "game-5.bin?v=f13003cd5a"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
   if (!window.DecompressionStream) throw new Error('This browser is too old for the game.');
-  const response = await fetch(file);
+  const response = await fetch(file, { priority: 'low' }); // The picture of the splash screen goes first.
   if (!response.ok) throw new Error(`${file}: ${response.status}`);
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
 }
 // Godot fetches its engine by itself.
 const plainFetch = window.fetch;
-window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=ff9a6dd128', 'application/wasm') : plainFetch(what, ...rest);
+window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=8225513323', 'application/wasm') : plainFetch(what, ...rest);
 
-async function loadPacked(onProgress) {
-  const reader = (await unpacked('game.bin?v=6a86e99e3a', 'application/octet-stream')).body.getReader();
+async function loadPacked(number, onProgress) {
+  const reader = (await unpacked(PACK_FILES[number], 'application/octet-stream')).body.getReader();
   const parts = [];
   for (let loaded = 0; ;) {
     const { done, value } = await reader.read();
@@ -137,7 +138,7 @@ async function loadPacked(onProgress) {
   }
 }
 </script>
-<script src="index.js?v=c430d0e8fb"></script>
+<script src="index.js?v=f42b535108"></script>
 <script>
 const $ = (name) => document.getElementById(name);
 const splash = $('splash');
@@ -202,22 +203,17 @@ function invite() {
 
 const bytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
 
-/** tools/build_web.sh stores the game data as text in these, because some hosts block .pck files or files over 32 MB. */
-const DATA_FILES = ['game-data-1.js', 'game-data-2.js'];
+/**
+ * The game data comes in several files. The first one has all that the title and the first level need, and the others arrive
+ * while the player is there already. tools/build_web.sh stores them as text in these, because some hosts block .pck files.
+ */
+const PACKS = 5; // As in tools/split_art.py.
 const GAME_DATA = []; // They fill it if they run as scripts.
+const packFile = (number) => `game-data-${number}.js`;
 
-async function loadData(onProgress) {
-  const loaded = DATA_FILES.map(() => 0);
-  const parts = await Promise.all(DATA_FILES.map((file, i) => loadPart(file, (current) => {
-    loaded[i] = current;
-    onProgress(loaded.reduce((sum, size) => sum + size));
-  })));
-  return new Blob(parts.flat()).arrayBuffer();
-}
-
-async function loadPart(file, onProgress) {
-  const response = await fetch(file);
-  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+async function loadPack(number, onProgress) {
+  const response = await fetch(packFile(number), { priority: 'low' }); // The picture of the splash screen goes first.
+  if (!response.ok) throw new Error(`${packFile(number)}: ${response.status}`);
   const reader = response.body.getReader();
   const letters = new TextDecoder();
   const parts = [];
@@ -239,33 +235,52 @@ async function loadPart(file, onProgress) {
     rest = rest.slice(whole);
     if (end >= 0) place = 2;
   }
-  if (place !== 2) throw new Error(`${file} is not complete.`);
-  return parts;
+  if (place !== 2) throw new Error(`${packFile(number)} is not complete.`);
+  return new Blob(parts).arrayBuffer();
 }
 
 /** For hosts that let a page run its scripts but not fetch them. */
-async function runData() {
-  await Promise.all(DATA_FILES.map((file) => new Promise((resolve, reject) => {
+async function runPack(number) {
+  await new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = file;
+    script.src = packFile(number);
     script.onload = resolve;
-    script.onerror = () => reject(new Error(`${file} did not load.`));
+    script.onerror = () => reject(new Error(`${packFile(number)} did not load.`));
     document.head.append(script);
-  })));
-  return new Blob(GAME_DATA.map(bytes)).arrayBuffer();
+  });
+  return bytes(GAME_DATA[number]).buffer;
+}
+
+/** Hands the other files to the running game, one after another. scripts/art.gd looks for them, and a run waits for those it needs. */
+async function loadRest(engine) {
+  for (let number = 2; number <= PACKS; number++) {
+    for (let pause = 1; ; pause = Math.min(pause * 2, 30)) {
+      try {
+        engine.copyToFS(`/pack-${number}.pck`, await loadPacked(number, () => {}));
+        break;
+      } catch (error) { // The connection may come back.
+        console.warn(error);
+        await new Promise((resolve) => setTimeout(resolve, pause * 1000));
+      }
+    }
+  }
+}
+
+/** The drawing of the splash screen, and then its film. */
+async function showSplash() {
+  const pictures = [...document.images].map((image) => image.decode().catch(() => {}));
+  await Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, 5000))]);
+  splash.classList.add('drawn');
+  startFilm();
 }
 
 async function main() {
-  // The picture first: it is small, and the game is thirty times larger.
-  const pictures = [...document.images].map((image) => image.decode().catch(() => {}));
-  await Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, 5000))]);
   show(0, 0);
-  splash.classList.add('drawn');
-  startFilm();
+  showSplash();
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":44458988,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17118256,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };
@@ -281,7 +296,7 @@ async function main() {
   config.onProgress = (current) => { loaded.engine = current; progress(); };
   const engine = new Engine(config);
   const [data] = await Promise.all([
-    loadPacked((current) => { loaded.data = current; progress(); }),
+    loadPacked(1, (current) => { loaded.data = current; progress(); }),
     Engine.load(config.executable, size('.wasm')), // Reports a failed download, which init() does not.
     engine.init(config.executable),
   ]);
@@ -292,6 +307,7 @@ async function main() {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   show(1, 0.6);
   setTimeout(invite, 600);
+  loadRest(engine);
 }
 main().catch((error) => fail(error.message || error));
 </script>
