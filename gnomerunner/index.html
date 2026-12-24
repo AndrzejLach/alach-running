@@ -2,7 +2,7 @@
 <html lang="en" data-scores="scores/scores.php">
 <head>
 <meta charset="utf-8">
-<title>Gnome Runner</title>
+<title>The Great Gnomescape</title>
 <meta name="description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. An endless run with a shared score board, free, in the browser on a computer or phone.">
 <meta name="theme-color" content="#14257c">
 <link rel="canonical" href="https://www.alach.pl/gnomerunner/">
@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="alach.pl">
-<meta property="og:title" content="Gnome Runner">
+<meta property="og:title" content="The Great Gnomescape">
 <meta property="og:description" content="Run, jump and curl up around a turning cartoon world with a grumpy gnome. An endless run with a shared score board, free, in the browser on a computer or phone.">
 <meta property="og:url" content="https://www.alach.pl/gnomerunner/">
 <meta property="og:image" content="https://www.alach.pl/gnomerunner/og.jpg">
@@ -22,38 +22,25 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #14257c; touch-action: none; }
 canvas { display: block; outline: none; }
 
-/* The splash screen: a little world turns under the gnome from night to morning while the game loads.
-   The pictures come from tools/cut_splash.py. --u is one unit of the game, so the ribbon hangs in the same place
-   as in the title. Only transform and opacity move, because they go on while the game starts up. */
-#splash { position: fixed; inset: 0; overflow: hidden; container-type: size; background: #14257c; user-select: none;
+/* The splash screen: the gnome ties a boot by the fire and the creatures watch from the bushes, while the game loads.
+   Two drawings, one for wide windows and one for tall ones; a silent film of the same drawing fades in over it when it
+   has arrived. The pictures come from tools/cut_splash.py. --u is one unit of the game, so the ribbon hangs in the same
+   place as in the title. */
+#splash { position: fixed; inset: 0; overflow: hidden; container-type: size; background: #0b2255; user-select: none;
   -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-#stage { --u: min(100cqw / 720, 100cqh / 900); --world-y: calc(551 * var(--u) + 21cqh);
-  position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+#stage { --u: min(100cqw / 720, 100cqh / 900); position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
 #splash.drawn #stage { opacity: 1; }
-#stage img, #stage div, #stage canvas { position: absolute; }
-#stage img { pointer-events: none; }
-.sky { inset: 0; background-size: 100% 100%; }
-#day { background-image: linear-gradient(#0a2a86, #2a5bb0b0 32%, #2a5bb000 72%), url(splash/sky-day.webp); }
-#night { background-image: url(splash/sky-night.webp); }
-#dawn { background: radial-gradient(120% 75% at 60% 100%, #ffd98a, #f79a6bd0 38%, #b8568c90 66%, #b8568c00); opacity: 0; }
-#night, #dawn, .night { transition: opacity 1s linear; }
-.star { width: calc(var(--size) * var(--u)); }
+#stage img, #stage div, #stage video { position: absolute; }
+#stage img, #stage video { pointer-events: none; }
+/* What stays in the picture when the window has another shape: the fire and the gnome. */
+#scene { inset: 0; transform-origin: 48% 72%; transition: transform .8s ease-in; }
+#scene img, #scene video { width: 100%; height: 100%; object-fit: cover; object-position: 52% 78%; }
+#scene video { opacity: 0; transition: opacity .6s; }
+#scene video.plays { opacity: 1; }
+/* Dark corners, so that the eye goes to the fire. The dark is the same ink as in scripts/vignette.gdshader. */
+#vignette { inset: 0; background: radial-gradient(farthest-corner at 50% 64%, #0c091800 26%, #0c09182e 38%, #0c09187a 52%, #0c0918bd 68%, #0c0918e6 84%, #0c0918f2); }
 
-/* Clouds stay level and sail past in straight lines, as in scripts/backdrop.gd: neighbours take turns high and low. */
-.clouds { inset: 0; }
-.clouds > * { left: 0; top: calc(160 * var(--u) + var(--level) * max(55 * var(--u), 62cqh - 490 * var(--u))); width: calc(var(--wide) * var(--u));
-  margin-left: calc(var(--wide) * -.5 * var(--u)); translate: 0 -50%; animation: drift 102s linear infinite; }
-
-/* The world. The middle of the planet's grass is not quite the middle of its picture. */
-.world { left: 50%; top: var(--world-y); width: 0; height: 0; }
-.planet { width: calc(1000 * var(--u)); left: calc(-492 * var(--u)); top: calc(-522 * var(--u)); transform-origin: 49.2% 52.2%;
-  animation: turn 7.5s linear infinite; }
-.shadow { width: calc(96 * var(--u)); height: calc(13 * var(--u)); left: calc(-50 * var(--u)); top: calc(-306 * var(--u));
-  border-radius: 50%; background: #21331466; }
-.gnome { width: calc(137.5 * var(--u)); height: calc(160 * var(--u)); left: calc(-71 * var(--u)); top: calc(-456 * var(--u)); overflow: hidden; }
-.gnome img, .gnome canvas { height: 100%; animation: film .72s steps(17) infinite; }
-
-#ribbon { width: calc(704 * var(--u)); left: 50%; top: calc(128.5 * var(--u)); translate: -50%; }
+#ribbon { width: calc(704 * var(--u)); left: 50%; top: calc(94.5 * var(--u)); translate: -50%; }
 #foot { left: 50%; top: calc(100cqh - (13cqh - 32 * var(--u))); width: 0; height: 0; }
 #bar { width: calc(536 * var(--u)); height: calc(99 * var(--u)); left: calc(-268 * var(--u)); top: calc(-50 * var(--u)); transition: opacity .3s, scale .3s; }
 #bar > img { width: 100%; }
@@ -74,28 +61,22 @@ canvas { display: block; outline: none; }
   animation: swing 2.4s .7s ease-in-out infinite alternate; }
 
 /* The way into the game: closer to the gnome, and through. */
-#sky, #world { left: 0; top: 0; width: 100%; height: 100%; }
-#world { transform-origin: 50% calc(var(--world-y) - 300 * var(--u)); transition: transform .8s ease-in; }
-.leave #world { transform: scale(1.7); }
+.leave #scene { transform: scale(1.7); }
 #splash.leave { background: none; pointer-events: none; }
 #splash.leave #stage { opacity: 0; transition: opacity .55s .25s; }
 
 #problem { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(420px, 80%); box-sizing: border-box; padding: 20px 24px;
   background: #fbe9bd; border: 4px solid #1f1b19; border-radius: 10px; color: #3a2519; font: 600 18px/1.45 Georgia, serif; text-align: center; }
 
-@keyframes film { to { transform: translateX(-100%); } }
-@keyframes drift { from { transform: translateX(calc(3900 * var(--u))); } to { transform: translateX(calc(-180 * var(--u))); } }
-@keyframes turn { to { transform: rotate(-360deg); } }
 @keyframes rock { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes swing { from { rotate: 1.4deg; } to { rotate: -1.4deg; } }
 /* As in _title_place() of scripts/interface.gd: tall windows have the ribbon lower. */
 @container (max-aspect-ratio: 2 / 3) {
-  #stage { --world-y: calc(620 * var(--u) + 21cqh); }
-  #ribbon { top: calc(186.5 * var(--u)); }
+  #ribbon { top: calc(152.5 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #splash *, .ready #sign { animation: none; }
-  .leave #world { transform: none; }
+  .leave #scene { transform: none; }
 }
 </style>
 <script>
@@ -105,7 +86,7 @@ const Audio_ = window.AudioContext || window.webkitAudioContext;
 if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options) { super(...options); sounds.push(this); } };
 </script>
 <link rel="stylesheet" href="scores/scores.css?v=d2ea53e55d">
-<script src="scores/scores.js?v=b75e64ff28"></script>
+<script src="scores/scores.js?v=14e0d25cc5"></script>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
@@ -114,25 +95,22 @@ if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options)
 <canvas id="canvas" tabindex="0">This game needs a browser with canvas support.</canvas>
 <div id="splash">
   <div id="stage">
-    <div id="day" class="sky"></div>
-    <div id="night" class="sky"></div>
-    <div id="dawn" class="sky"></div>
-    <div id="sky"><div class="clouds"></div></div>
-    <div id="world">
-      <div class="world">
-        <img class="planet" src="splash/planet.webp" alt="">
-        <div class="shadow"></div>
-        <div class="gnome"><img src="splash/gnome.webp" alt=""></div>
-      </div>
+    <div id="scene">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="splash/camp-tall.webp?v=dfa24744cf">
+        <img src="splash/camp-wide.webp?v=dfa24744cf" alt="">
+      </picture>
+      <video muted loop playsinline disablepictureinpicture aria-hidden="true"></video>
     </div>
-    <img id="ribbon" src="splash/ribbon.webp" alt="Gnome Runner">
+    <div id="vignette"></div>
+    <img id="ribbon" src="splash/ribbon.webp?v=dfa24744cf" alt="The Great Gnomescape">
     <div id="foot">
-      <div id="bar" role="progressbar" aria-label="Loading Gnome Runner" aria-valuemin="0" aria-valuemax="100">
-        <img src="splash/bar.webp" alt="">
-        <div id="trough"><div id="fill"><img src="splash/fill.webp" alt=""></div></div>
-        <div id="badge"><img src="splash/badge.webp" alt=""></div>
+      <div id="bar" role="progressbar" aria-label="Loading The Great Gnomescape" aria-valuemin="0" aria-valuemax="100">
+        <img src="splash/bar.webp?v=dfa24744cf" alt="">
+        <div id="trough"><div id="fill"><img src="splash/fill.webp?v=dfa24744cf" alt=""></div></div>
+        <div id="badge"><img src="splash/badge.webp?v=dfa24744cf" alt=""></div>
       </div>
-      <button id="sign"><img src="splash/sign.webp" alt="Come in!"></button>
+      <button id="sign"><img src="splash/sign-run.webp?v=dfa24744cf" alt="Run!"></button>
     </div>
   </div>
 </div>
@@ -149,7 +127,7 @@ const plainFetch = window.fetch;
 window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=ff9a6dd128', 'application/wasm') : plainFetch(what, ...rest);
 
 async function loadPacked(onProgress) {
-  const reader = (await unpacked('game.bin?v=e2bfc55a9b', 'application/octet-stream')).body.getReader();
+  const reader = (await unpacked('game.bin?v=0fc850e6da', 'application/octet-stream')).body.getReader();
   const parts = [];
   for (let loaded = 0; ;) {
     const { done, value } = await reader.read();
@@ -164,71 +142,30 @@ async function loadPacked(onProgress) {
 const $ = (name) => document.getElementById(name);
 const splash = $('splash');
 const canvas = $('canvas');
-const smooth = (from, to, x) => { const t = Math.min(1, Math.max(0, (x - from) / (to - from))); return t * t * (3 - 2 * t); };
 
 // --- The picture ---
 
-// Uneven, like the stars in Andrzej's birthday drawing, and fewer near the horizon: [left %, top %, size, kind].
-for (const [left, top, size, kind] of [[5, 9, 34, 'a'], [15, 27, 20, 'b'], [11, 48, 26, 'b'], [22, 6, 22, 'b'], [27, 38, 18, 'a'], [33, 3, 26, 'a'],
-    [41, 34, 20, 'b'], [47, 5, 18, 'b'], [55, 30, 28, 'a'], [62, 4, 22, 'b'], [69, 37, 18, 'b'], [74, 9, 32, 'a'], [81, 45, 22, 'a'], [84, 21, 20, 'b'],
-    [91, 5, 24, 'b'], [95, 33, 30, 'a'], [3, 66, 18, 'b'], [97, 61, 18, 'b'], [7, 34, 16, 'b'], [89, 14, 14, 'b'], [18, 15, 14, 'a'], [65, 20, 15, 'a']]) {
-  const star = new Image();
-  star.src = `splash/star-${kind}.webp`;
-  star.alt = '';
-  star.className = 'star';
-  star.style.cssText = `left: ${left}%; top: ${top}%; --size: ${size}; rotate: ${(left * 37) % 50 - 25}deg`;
-  $('night').append(star);
-}
-// Twelve clouds go round, one every 340 units, so even very wide windows have enough of them.
-const kinds = [['high', 250], ['small', 118], ['long', 242], ['small', 118], ['high', 250], ['long', 242]];
-for (let slot = 0; slot < 12; slot += 1) {
-  const [kind, wide] = kinds[slot % 6];
-  const cloud = new Image();
-  cloud.src = `splash/cloud-${kind}.webp`;
-  cloud.alt = '';
-  const level = (slot * 0.618 + 0.15) % 1;
-  const place = slot + ((slot * 0.37) % 1 - 0.5) * 0.32;
-  cloud.style.cssText = `--level: ${level}; --wide: ${wide}; animation-delay: ${-102 * (1 - (place + 0.6) / 12)}s`;
-  document.querySelector('.clouds').append(cloud);
+/** The film of the drawing for this shape of window. The drawing stays where a browser does not play it. */
+function startFilm() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const film = document.querySelector('#scene video');
+  const tall = matchMedia('(max-aspect-ratio: 1/1)');
+  const choose = () => {
+    film.classList.remove('plays');
+    film.src = `splash/camp-${tall.matches ? 'tall' : 'wide'}.mp4?v=dfa24744cf`;
+    film.play().catch(() => {});
+  };
+  film.addEventListener('playing', () => film.classList.add('plays'));
+  tall.addEventListener('change', choose);
+  choose();
 }
 
-// The same clouds and world in the colours of the night lie on top, and fade away in the morning.
-const layers = ['.clouds', '.world'].map((name) => document.querySelector(name));
-const darks = layers.map((layer) => layer.cloneNode(true));
-function paintNight() {
-  layers.forEach((layer, number) => {
-    const drawings = layer.querySelectorAll('img');
-    darks[number].classList.add('night');
-    darks[number].querySelectorAll('img').forEach((copy, index) => {
-      const drawing = drawings[index];
-      const paper = document.createElement('canvas');
-      paper.className = drawing.className;
-      paper.style.cssText = drawing.style.cssText;
-      paper.width = drawing.naturalWidth;
-      paper.height = drawing.naturalHeight;
-      const pen = paper.getContext('2d');
-      pen.fillStyle = '#8c94d9';
-      pen.fillRect(0, 0, paper.width, paper.height);
-      pen.globalCompositeOperation = 'multiply';
-      pen.drawImage(drawing, 0, 0);
-      pen.globalCompositeOperation = 'destination-in';
-      pen.drawImage(drawing, 0, 0);
-      copy.replaceWith(paper);
-    });
-    layer.after(darks[number]);
-    // Day and night move in step.
-    for (const motion of layer.parentElement.getAnimations({ subtree: true })) motion.startTime = document.timeline.currentTime;
-  });
-}
-
-/** 0 is midnight and an empty bar, 1 is morning and a full one. The picture follows within the given time. */
+/** Fills the bar, 0 to 1, within the given time. */
 function show(share, seconds = 1) {
-  for (const part of document.querySelectorAll('#night, #dawn, .night, #fill, #badge')) part.style.transitionDuration = `${seconds}s`;
+  for (const part of [$('fill'), $('badge')]) part.style.transitionDuration = `${seconds}s`;
   $('fill').style.transform = `translateX(${(share - 1) * 100}%)`;
   $('badge').style.transform = `translateX(${share * 100}%)`;
   $('bar').setAttribute('aria-valuenow', Math.round(share * 100));
-  for (const part of [$('night'), ...darks]) part.style.opacity = 1 - smooth(0.4, 0.95, share);
-  $('dawn').style.opacity = 0.85 * smooth(0.25, 0.65, share) * (1 - smooth(0.7, 1, share));
 }
 
 function fail(reason) {
@@ -241,7 +178,7 @@ function fail(reason) {
   console.error(reason);
 }
 
-/** The world turns and the sign hangs until someone comes in. */
+/** The fire burns and the sign hangs until someone comes in. */
 function invite() {
   splash.classList.add('ready');
   const enter = (event) => {
@@ -265,10 +202,22 @@ function invite() {
 
 const bytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
 
-/** tools/build_web.sh stores the game data as text in game-data.js, because some hosts block .pck files. */
+/** tools/build_web.sh stores the game data as text in these, because some hosts block .pck files or files over 32 MB. */
+const DATA_FILES = ['game-data-1.js', 'game-data-2.js'];
+const GAME_DATA = []; // They fill it if they run as scripts.
+
 async function loadData(onProgress) {
-  const response = await fetch('game-data.js');
-  if (!response.ok) throw new Error(`game-data.js: ${response.status}`);
+  const loaded = DATA_FILES.map(() => 0);
+  const parts = await Promise.all(DATA_FILES.map((file, i) => loadPart(file, (current) => {
+    loaded[i] = current;
+    onProgress(loaded.reduce((sum, size) => sum + size));
+  })));
+  return new Blob(parts.flat()).arrayBuffer();
+}
+
+async function loadPart(file, onProgress) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
   const reader = response.body.getReader();
   const letters = new TextDecoder();
   const parts = [];
@@ -290,33 +239,33 @@ async function loadData(onProgress) {
     rest = rest.slice(whole);
     if (end >= 0) place = 2;
   }
-  if (place !== 2) throw new Error('game-data.js is not complete.');
-  return new Blob(parts).arrayBuffer();
+  if (place !== 2) throw new Error(`${file} is not complete.`);
+  return parts;
 }
 
 /** For hosts that let a page run its scripts but not fetch them. */
-function runData() {
-  return new Promise((resolve, reject) => {
+async function runData() {
+  await Promise.all(DATA_FILES.map((file) => new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'game-data.js';
-    script.onload = () => resolve(bytes(GAME_DATA).buffer);
-    script.onerror = () => reject(new Error('game-data.js did not load.'));
+    script.src = file;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`${file} did not load.`));
     document.head.append(script);
-  });
+  })));
+  return new Blob(GAME_DATA.map(bytes)).arrayBuffer();
 }
 
 async function main() {
-  // The picture first: it is small, and the game is fifty times larger.
-  const skies = ['day', 'night'].map((time) => Object.assign(new Image(), { src: `splash/sky-${time}.webp` }));
-  const pictures = [...document.images, ...skies].map((image) => image.decode().catch(() => {}));
+  // The picture first: it is small, and the game is thirty times larger.
+  const pictures = [...document.images].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, 5000))]);
-  paintNight();
   show(0, 0);
   splash.classList.add('drawn');
+  startFilm();
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22349704,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":44457916,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };

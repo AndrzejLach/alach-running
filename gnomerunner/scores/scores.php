@@ -1,6 +1,6 @@
 <?php
 /**
- * The shared score board of Gnome Runner. It needs only PHP and a folder it may write to: the scores are kept in
+ * The shared score board of The Great Gnomescape. It needs only PHP and a folder it may write to: the scores are kept in
  * scores-data.php next to it. To take a run off the board, delete it from "runs" in that file.
  * Written without newer syntax or functions on purpose: the server runs an old PHP. It works from 5.2 to 8.
  *
@@ -10,6 +10,7 @@
  */
 ini_set('display_errors', '0'); // Nothing may stand before the JSON.
 define('DATA_FILE', dirname(__FILE__) . '/scores-data.php');
+define('NEW_FILE', dirname(__FILE__) . '/scores-new.php'); // Also ends in .php, so nobody can read it while it is written.
 define('GUARD', "<?php header('HTTP/1.0 404 Not Found'); exit; ?>\n"); // Whoever opens the file in a browser sees nothing.
 define('POINTS_FOR_ENEMY', 5); // As in scripts/runner_rules.gd. A second and a coin give one point.
 define('SHOWN', 10);
@@ -47,7 +48,7 @@ function lock() {
 function store($data) {
     global $lock;
     $text = GUARD . json_encode($data);
-    if (@file_put_contents(DATA_FILE . '.new', $text) !== strlen($text) || !@rename(DATA_FILE . '.new', DATA_FILE)) {
+    if (@file_put_contents(NEW_FILE, $text) !== strlen($text) || !@rename(NEW_FILE, DATA_FILE)) {
         answer(array('error' => 'storage'), 500);
     }
     flock($lock, LOCK_UN);

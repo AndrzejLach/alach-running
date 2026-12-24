@@ -3,7 +3,7 @@
    server does not answer, it shows the runs of this browser. */
 window.gnomeScores = (() => {
   const ADDRESS = document.documentElement.dataset.scores;
-  const STORE = 'gnome-runner-scores';
+  const STORE = 'gnome-runner-scores'; // The game's first name. Another one would lose the scores that players have.
   const SHOWN = 10;
   const PATIENCE = 6000; // Milliseconds to wait for the server.
   const FALL = 1400; // The gnome lies down before the board asks for a name.
