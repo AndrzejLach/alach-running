@@ -18,6 +18,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" type="image/avif" href="img/camp-tall.avif" media="(max-aspect-ratio:2/3)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="img/camp-wide.avif" media="not all and (max-aspect-ratio:2/3)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="font/ink.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="font/paint.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="font/alegreya.woff2" crossorigin>
+<script src="/consent.js?v=1" data-section="gnomescape" data-accent="#ffd25e"></script>
 </head>
 <body>
 <style>
@@ -119,7 +125,7 @@ figcaption{margin-top:12px;max-width:32em}
 
 /* 7. Best runs: under the ground */
 #best{background:var(--earth);text-align:center;padding-bottom:44px}
-.board{width:min(720px,100%);margin:34px auto 0;color:var(--ink);border:solid transparent;border-width:62px 62px 58px;border-image:url(img/panel.webp) 210 290 200 290 fill/72px 98px 68px;font-size:20px}
+.board{width:min(720px,100%);margin:34px auto 0;color:var(--ink);border:solid transparent;border-width:62px 62px 58px;border-image:var(--panel,none) 210 290 200 290 fill/72px 98px 68px;font-size:20px}
 .board{padding:0 30px}.board table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
 .board th{font:400 21px/1.2 Gothic,Georgia,serif}
 .board th,.board td{padding:6px 5px;text-align:right}.board tr>:first-child{text-align:left;overflow-wrap:anywhere}
@@ -153,8 +159,8 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 
 <main>
 <section id="top" class="dark">
- <div id="camp"><picture><source media="(max-aspect-ratio:2/3)" srcset="img/camp-tall.webp"><img src="img/camp-wide.webp" alt="A green gnome in a blue helmet laces a boot by a camp fire. A pig with an axe, a cow, a troll and many pairs of eyes watch from the bushes." fetchpriority="high"></picture></div>
- <h1><img src="img/ribbon.webp" width="1549" height="497" alt="The Great Gnomescape"></h1>
+ <div id="camp"><picture><source media="(max-aspect-ratio:2/3)" type="image/avif" srcset="img/camp-tall.avif"><source media="(max-aspect-ratio:2/3)" srcset="img/camp-tall.webp"><source type="image/avif" srcset="img/camp-wide.avif"><img src="img/camp-wide.webp" alt="A green gnome in a blue helmet laces a boot by a camp fire. A pig with an axe, a cow, a troll and many pairs of eyes watch from the bushes." fetchpriority="high"></picture></div>
+ <h1><img src="img/ribbon.webp" width="1120" height="359" alt="The Great Gnomescape"></h1>
  <div id="go">
   <a class="sign play" href="/gnomerunner/"><span class="g" data-t="Play">Play</span></a>
   <p>Everyone in this forest wants a word with the gnome. Run.</p>
@@ -173,7 +179,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 
 <section id="lands" class="band dark">
  <div class="in row"><div><h2><span class="g" data-t="Eight lands, 99 levels">Eight lands, 99 levels</span></h2>
- <p class="lead">All in one run without a stop. The whole way takes about 70 minutes. You have three hearts.</p></div>
+ <p class="lead">All in one run without a stop. The whole way takes about 75 minutes. You have three hearts.</p></div>
  <div class="ways"><button class="plain" id="hour" type="button" aria-pressed="false">Show them at night</button><button class="plain" id="prev" type="button" aria-label="Previous land">←</button><button class="plain" id="next" type="button" aria-label="Next land">→</button></div></div>
  <ul class="lands" id="strip" tabindex="0" aria-label="The eight lands"></ul>
 </section>
@@ -198,8 +204,8 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  </div>
  <div class="whole">
   <img src="img/drawing-party.webp" loading="lazy" width="1044" height="1488" alt="Coloured pencil drawing of a night birthday party: a red pig, a bear, birds and other creatures in blue party hats under the moon">
-  <div class="t"><p class="lead" style="margin:0">Andrzej Lach draws strange animals in ink and coloured pencil. The first sketch of a runner on a turning world is from 2015.</p>
-  <p class="lead">The drawings set the style of the game: the lines, the pencil grain, the long noses. The pictures you see while playing were made from them with OpenArt, an AI drawing tool, then cut out and animated.</p>
+  <div class="t"><p class="lead" style="margin:0">I am Andrzej Lach, and this game is my idea. I draw strange animals in ink and coloured pencil. The drawings on this page are from the late 1990s. The gnome and the idea of the game came in 2015.</p>
+  <p class="lead">My drawings set the style of the game: the lines, the pencil grain, the long noses. The pictures you see while playing were made from them with OpenArt, an AI drawing tool, then cut out and animated.</p>
   <p class="lead">Look for the red pig in the party hat. In the game it has an axe.</p></div>
  </div>
 </div></section>
@@ -232,7 +238,7 @@ $('strip').innerHTML=[
  ['Sand sea','Palms, bones, and a skeleton that likes bowling.'],
  ['Gnome village','Home, more or less. Mind the flying cabbages.'],
  ['Stony hills','If the ground shakes, that is the ogre.']]
- .map(([n,t],i)=>`<li><div class="pic"><img src="img/land-${i+1}-day.webp" alt="${n} by day" loading="lazy"><img class="n" data-src="img/land-${i+1}-night.webp" alt=""></div><h3>${g(n)}</h3><p>${t}</p></li>`).join('');
+ .map(([n,t],i)=>`<li><div class="pic"><img data-day="img/land-${i+1}-day.webp" alt="${n} by day" loading="lazy"><img class="n" data-src="img/land-${i+1}-night.webp" alt=""></div><h3>${g(n)}</h3><p>${t}</p></li>`).join('');
 const strip=$('strip'), step=d=>strip.scrollBy({left:d*(strip.children[1].offsetLeft-strip.children[0].offsetLeft),behavior:calm?'auto':'smooth'});
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 strip.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
@@ -256,7 +262,7 @@ const FOES=[
  ['ghoul','Ghoul','Runs on all fours and leaps at your head.','Duck under it.',.55],
  ['zombie','Zombie','Climbs out, slow, arms first.','Jump on him.',1.5],
  ['ogre','Ogre','Hits the ground until it shakes.','Jump when the club lands, and come down on him.',1]];
-const spr=(k,t,z)=>{const s=SIZE[k];return `<span class="spr" style="--w:${s.w};--h:${s.h};--n:${s.n};--t:${t}s;--z:${z(s)};--src:url(cast/${k}.webp)"></span>`};
+const spr=(k,t,z)=>{const s=SIZE[k];return `<span class="spr" style="--w:${s.w};--h:${s.h};--n:${s.n};--t:${t}s;--z:${z(s)};" data-src="cast/${k}.webp"></span>`};
 /* Everybody keeps a share of the true size, but the small ones are drawn a little larger. */
 const size=s=>(Math.min(182,50+s.units[1]*.62,235*s.h/s.w)/s.h).toFixed(3);
 $('cast').innerHTML=FOES.map(([k,n,does,beat,t,air])=>`<li><button type="button" id="foe-${k}" class="${air||''}" aria-expanded="false"><span class="stage">${spr(k,t,size)}</span><b>${g(n)}</b><span>${does}</span><span class="how"><i class="q">How to beat it?</i><i class="a">${beat}</i></span></button></li>`).join('')+`<li class="you"><a class="play go" href="/gnomerunner/"><span class="stage">${spr('gnome',.6,size)}</span><b>${g('And this is you')}</b><span>Three hearts and a bad mood.</span><span class="how">Run!</span></a></li>`;
@@ -267,9 +273,17 @@ $('cast').onpointerout=e=>{const b=e.target.closest('button');if(b&&!b.contains(
 $('friends').innerHTML=[['woman','The market woman','Sells hearts, and nothing else.',1.5],['dwarf','The dwarf','Sells axes. Good for birds, stones and shields.',1.5]]
  .map(([k,n,t,s])=>`<div class="friend"><div class="t"><h3>${g(n)}</h3><p>${t}</p></div>${spr(k,s,s=>(s.units[1]*1.62/s.h).toFixed(3))}</div>`).join('');
 
-/* Films play only while they can be seen. */
+/* Pictures further down load when the visitor comes near them. */
+const loadNear=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
+ if(!on)return;loadNear.unobserve(t);
+ if(t===film)film.poster=`film/run-${innerWidth<=860?'tall':'wide'}.webp`;
+ else if(t===$('best'))t.style.setProperty('--panel',`url("${new URL('img/panel.webp',document.baseURI)}")`);
+ else if(t===strip)t.querySelectorAll('[data-day]').forEach(i=>i.src=i.dataset.day);
+ else t.style.setProperty('--src',`url("${new URL(t.dataset.src,document.baseURI)}")`)}),{rootMargin:'700px 0px'});
+
+/* Films play only while they can be seen. The opening film waits until the page itself has loaded. */
 const upright=matchMedia('(max-aspect-ratio:2/3)'), campFilm=()=>`film/camp-${upright.matches?'tall':'wide'}.mp4`;
-const film=$('film');film.poster=`film/run-${innerWidth<=860?'tall':'wide'}.webp`;
+const film=$('film');
 let held=calm;
 const camp=document.createElement('video');Object.assign(camp,{muted:true,loop:true,playsInline:true,preload:'none'});camp.setAttribute('aria-hidden','true');
 camp.onplaying=()=>camp.classList.add('on');
@@ -279,8 +293,12 @@ const play=(v,src)=>{if(!v.getAttribute('src'))v.src=src;v.play().catch(()=>{})}
 const seen=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
  if(t===film){if(on&&!held)play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`);else film.pause()}
  else if(t===camp){if(on)play(camp,campFilm());else camp.pause()}
- else t.classList.toggle('go',on&&!calm)}),{threshold:.2});
-seen.observe(film);if(!calm)seen.observe(camp);document.querySelectorAll('.friend').forEach(f=>seen.observe(f));
+ else t.classList.toggle('go',on&&!calm)}),{threshold:.4});
+[film,strip,$('best'),...document.querySelectorAll('.spr')].forEach(t=>loadNear.observe(t));
+addEventListener('load',()=>{
+ seen.observe(film);
+ if(!calm&&!navigator.connection?.saveData)seen.observe(camp)});
+document.querySelectorAll('.friend').forEach(f=>seen.observe(f));
 const label=()=>$('hold').textContent=film.paused?'Play film':'Pause';film.onplay=film.onpause=label;label();
 $('hold').onclick=()=>{held=!film.paused;held?film.pause():play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`)};
 
@@ -310,6 +328,5 @@ const none=()=>{const c=$('runs').rows[0].cells[0];c.textContent='The board is o
 /*SCORES*/fetch('/gnomerunner/scores/scores.php').then(r=>r.json()).then(d=>show(d.boards.score)).catch(none);/*END*/
 }
 </script>
-<script src="/consent.js?v=1" data-section="gnomescape" data-accent="#ffd25e" defer></script>
 </body>
 </html>
