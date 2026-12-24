@@ -4,6 +4,7 @@
 window.gnomeScores = (() => {
   const ADDRESS = document.documentElement.dataset.scores;
   const STORE = 'gnome-runner-scores'; // The game's first name. Another one would lose the scores that players have.
+  const PRIVACY = 'https://www.alach.pl/privacy/#game';
   const SHOWN = 10;
   const PATIENCE = 6000; // Milliseconds to wait for the server.
   const FALL = 1400; // The gnome lies down before the board asks for a name.
@@ -60,13 +61,15 @@ window.gnomeScores = (() => {
     <form><label class="ink" for="scores-name"></label><input id="scores-name" maxlength="14" autocomplete="nickname" autocapitalize="words"
       spellcheck="false" enterkeyhint="done"><button class="sign"><span class="ink"></span></button></form>
     <div class="list"><table><thead><tr></tr></thead><tbody></tbody></table></div>
-    <div class="foot"><button class="sign close" type="button"><span class="ink"></span></button><button class="sign play" type="button"><span class="ink"></span></button></div></div>`;
+    <div class="foot"><button class="sign close" type="button"><span class="ink"></span></button><button class="sign play" type="button"><span class="ink"></span></button></div>
+    <a class="privacy ink" href="${PRIVACY}" target="_blank" rel="noopener"></a></div>`;
   const find = (what) => layer.querySelector(what);
   const [title, note, form, name, body, close, play] = ['h2', '.note', 'form', 'input', 'tbody', '.close', '.play'].map(find);
   write(find('label'), 'Your name');
   write(find('form span'), 'Save');
   write(find('.close span'), 'Close');
   write(find('.play span'), 'Play!');
+  write(find('.privacy'), 'Privacy policy');
   let order = 'score';
   let boards = null;
   let mine = ''; // The id of the run just saved.
@@ -175,7 +178,7 @@ window.gnomeScores = (() => {
       if (kind !== 'keydown') return;
       if (event.key === 'Escape') hide(false);
       if (event.key === 'Tab') { // Stays on the board.
-        const stops = [...layer.querySelectorAll('button, input')].filter((one) => one.offsetParent && !one.disabled);
+        const stops = [...layer.querySelectorAll('button, input, a')].filter((one) => one.offsetParent && !one.disabled);
         const next = stops.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
         event.preventDefault();
         stops[(next + stops.length) % stops.length].focus();

@@ -29,6 +29,7 @@
 #scores .chosen { background: #ef9d4540; }
 #scores .mine { background: #ef9d4570; }
 #scores .foot { display: flex; gap: 1em; margin-top: .3em; flex: none; }
+#scores .privacy { flex: none; margin-top: .15em; padding: .3em .8em; font-size: max(.72em, 13px); line-height: 1.1; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 #scores .sign { flex: none; min-width: 6.2em; height: 2.35em; padding: 0; color: #3a2519; font-size: 1.1em; background: url(sign.webp) center / 100% 100%; border: 0; cursor: pointer; }
 #scores form .sign { min-width: 4.6em; font-size: 1em; }
 #scores .sign:hover { filter: brightness(1.08); }
