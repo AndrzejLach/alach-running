@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Great Gnomescape</title>
-<meta name="description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 99 levels, for computer and phone.">
+<meta name="description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, 99 levels, for computer and phone.">
 <link rel="canonical" href="https://www.alach.pl/gnomescape/">
 <link rel="icon" type="image/png" href="/gnomerunner/index.icon.png">
 <link rel="apple-touch-icon" href="/gnomerunner/index.apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="alach.pl">
 <meta property="og:title" content="The Great Gnomescape">
-<meta property="og:description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 99 levels, for computer and phone.">
+<meta property="og:description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, 99 levels, for computer and phone.">
 <meta property="og:url" content="https://www.alach.pl/gnomescape/">
 <meta property="og:image" content="https://www.alach.pl/gnomerunner/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -76,7 +76,7 @@ h2{margin:0;font:400 clamp(38px,5.6vw,66px)/1.05 Gothic,Georgia,serif;text-wrap:
 button.plain{min-height:44px;padding:0 16px;font:500 16px Alegreya,Georgia,serif;color:inherit;background:#0a1138a8;border:1.5px solid currentColor;border-radius:22px;cursor:pointer}
 
 /* 2. The run */
-#run .in{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+#run .in,#deep .in{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
 .film{position:relative;border:5px solid var(--ink);border-radius:14px 10px 16px 9px;overflow:hidden;background:#24439a;aspect-ratio:16/9}
 .film video{width:100%;height:100%;object-fit:cover}
 .film button{position:absolute;right:10px;bottom:10px;color:#fdf1d0}
@@ -95,6 +95,10 @@ dt{font:400 25px/1.2 Gothic,Georgia,serif;color:var(--gold)}dd{margin:0;align-se
 .lands .n{opacity:0;transition:opacity .7s}.night .lands .n{opacity:1}
 .lands h3{margin:14px 0 0;font:400 31px/1.15 Gothic,Georgia,serif}
 .lands p{max-width:34em}
+
+/* The dungeons */
+#deep{background:radial-gradient(60% 70% at 68% 50%,#5b4a55,#0000 75%),linear-gradient(var(--violet),#231d38 90px)}
+#deep .in{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
 
 /* 4. Enemies */
 #foes{background:var(--paper)}
@@ -148,8 +152,10 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 #bar .sign{pointer-events:auto;width:190px;height:73px;font-size:33px;filter:drop-shadow(0 3px 6px #0008)}
 #bar.on{translate:0;visibility:visible}
 
+@media(min-width:1130px){.you{grid-column:span 2}}
 @media(max-width:860px){
- #run .in,.whole{grid-template-columns:minmax(0,1fr)}
+ #deep .film{order:-1}
+ #run .in,#deep .in,.whole{grid-template-columns:minmax(0,1fr)}
  .film{aspect-ratio:4/5;width:min(100%,540px);margin-inline:auto}
  #bar{display:flex}
 }
@@ -178,7 +184,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 </section>
 
 <section id="run" class="band dark"><div class="in">
- <div class="film"><video id="film" muted loop playsinline preload="none" aria-label="The gnome runs, jumps and ducks through meadow, swamp, cemetery, town and rocks"></video><button class="plain" id="hold" type="button">Pause</button></div>
+ <div class="film"><video data-film="run" muted loop playsinline preload="none" aria-label="The gnome runs, jumps and ducks through meadow, swamp, cemetery, town and rocks"></video><button class="plain" type="button">Pause</button></div>
  <div>
   <h2><span class="g" data-t="The world keeps turning">The world keeps turning</span></h2>
   <p class="lead">Jump over it, duck under it, land on its head. Curl up and roll through a whole herd of pigs, as long as your breath lasts.</p>
@@ -193,9 +199,18 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  <ul class="lands" id="strip" tabindex="0" aria-label="The eight lands"></ul>
 </section>
 
+<section id="deep" class="band dark"><div class="in">
+ <div>
+  <h2><span class="g" data-t="Down the stairs">Down the stairs</span></h2>
+  <p class="lead">Every fifth level lies underground: 19 caves and castle cellars. Down here the ground bends the other way, there is a ceiling, and the gnome needs his torch.</p>
+  <dl id="traps"></dl>
+ </div>
+ <div class="film"><video data-film="deep" muted loop playsinline preload="none" aria-label="The gnome runs down a stairway from the town into a dungeon, past a jailer, a swinging blade and spiked pits, with a torch in his hand"></video><button class="plain" type="button">Pause</button></div>
+</div></section>
+
 <section id="foes" class="band"><div class="in">
  <h2><span class="g" data-t="Who is after you">Who is after you</span></h2>
- <p class="lead">Fourteen of them, and each needs a different answer. Guess first, then tap.</p>
+ <p class="lead">Eighteen of them, and each needs a different answer. Guess first, then tap.</p>
  <ul class="cast" id="cast"></ul>
 </div></section>
 
@@ -235,19 +250,22 @@ const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:
 document.fonts.load('20px Paint','P').then(f=>f.length&&document.documentElement.classList.add('painted')).catch(()=>{});
 
 const g=t=>`<span class="g" data-t="${t}">${t}</span>`;
+const row=([a,b])=>`<dt>${g(a)}</dt><dd>${b}</dd>`;
 $('keys').innerHTML=[['Jump','swipe up, or ↑'],['Duck','swipe down, or ↓'],['Run','hold a swipe right, or →'],['Slow','hold a swipe left, or ←'],['Curl up','down and right together'],['Throw','tap, or X']]
- .map(([a,b])=>`<dt>${g(a)}</dt><dd>${b}</dd>`).join('');
+ .map(row).join('');
+$('traps').innerHTML=[['Duck','under the swinging blade and the falling gate'],['Jump','over the spiked pits and what drops from the ceiling'],['Shop','there is none. Buy your hearts before you go down']].map(row).join('');
 
+const FILES=[1,2,3,4,6,7,8,9]; // In the order in which the lands come. 5 was the first town, before the dungeons.
 $('strip').innerHTML=[
  ['Gnome camp','The wood by the fire, where every run begins.'],
  ['Poppy meadow','A windmill, flowers, and cows that charge.'],
  ['Frog swamp','Creeks to jump over. Something runs on all fours.'],
  ['Old cemetery','The ground is not as quiet as it looks.'],
- ['Cobble town','Knights in the street and stones that roll.'],
  ['Sand sea','Palms, bones, and a skeleton that likes bowling.'],
  ['Gnome village','Home, more or less. Mind the flying cabbages.'],
- ['Stony hills','If the ground shakes, that is the ogre.']]
- .map(([n,t],i)=>`<li><div class="pic"><img data-day="img/land-${i+1}-day.webp" alt="${n} by day" loading="lazy"><img class="n" data-src="img/land-${i+1}-night.webp" alt=""></div><h3>${g(n)}</h3><p>${t}</p></li>`).join('');
+ ['Stony hills','If the ground shakes, that is the ogre.'],
+ ['Lantern town','Lit windows, and knights in the street.']]
+ .map(([n,t],i)=>`<li><div class="pic"><img data-day="img/land-${FILES[i]}-day.webp" alt="${n} by day" loading="lazy"><img class="n" data-src="img/land-${FILES[i]}-night.webp" alt=""></div><h3>${g(n)}</h3><p>${t}</p></li>`).join('');
 const strip=$('strip'), step=d=>strip.scrollBy({left:d*(strip.children[1].offsetLeft-strip.children[0].offsetLeft),behavior:calm?'auto':'smooth'});
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 strip.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
@@ -255,7 +273,7 @@ $('hour').onclick=e=>{const on=$('lands').classList.toggle('night');strip.queryS
  e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Show them by day':'Show them at night'};
 
 /* Name, what they do, how to beat them, seconds for one round of the film. The sizes come from cast.json. */
-const SIZE={"pig":{"w":229,"h":171,"n":14,"units":[109,81],"frames":42},"beast":{"w":282,"h":258,"n":9,"units":[134,123],"frames":9},"cow":{"w":320,"h":251,"n":14,"units":[152,119],"frames":24},"bird":{"w":215,"h":240,"n":12,"units":[102,114],"frames":12},"troll":{"w":291,"h":300,"n":14,"units":[147,151],"frames":40},"skeleton":{"w":207,"h":245,"n":12,"units":[126,149],"frames":12},"drunkard":{"w":216,"h":218,"n":14,"units":[131,133],"frames":18},"peasant":{"w":203,"h":282,"n":13,"units":[124,172],"frames":13},"lancer":{"w":263,"h":205,"n":8,"units":[160,125],"frames":8},"shield":{"w":133,"h":238,"n":11,"units":[81,145],"frames":11},"necromancer":{"w":201,"h":300,"n":8,"units":[125,187],"frames":8},"ghoul":{"w":201,"h":154,"n":8,"units":[123,94],"frames":8},"zombie":{"w":196,"h":224,"n":14,"units":[120,136],"frames":16},"ogre":{"w":268,"h":300,"n":7,"units":[209,234],"frames":7},"woman":{"w":345,"h":229,"n":14,"units":[199,132],"frames":18},"dwarf":{"w":329,"h":300,"n":14,"units":[146,133],"frames":18},"gnome":{"w":222,"h":259,"n":14,"units":[106,123],"frames":51}};
+const SIZE={"pig":{"w":229,"h":171,"n":14,"units":[109,81],"frames":42},"beast":{"w":282,"h":258,"n":9,"units":[134,123],"frames":9},"cow":{"w":320,"h":251,"n":14,"units":[152,119],"frames":24},"bird":{"w":215,"h":240,"n":12,"units":[102,114],"frames":12},"troll":{"w":291,"h":300,"n":14,"units":[147,151],"frames":40},"skeleton":{"w":207,"h":245,"n":12,"units":[126,149],"frames":12},"drunkard":{"w":216,"h":218,"n":14,"units":[131,133],"frames":18},"peasant":{"w":203,"h":282,"n":13,"units":[124,172],"frames":13},"lancer":{"w":263,"h":205,"n":8,"units":[160,125],"frames":8},"shield":{"w":133,"h":238,"n":11,"units":[81,145],"frames":11},"necromancer":{"w":201,"h":300,"n":8,"units":[125,187],"frames":8},"ghoul":{"w":201,"h":154,"n":8,"units":[123,94],"frames":8},"zombie":{"w":196,"h":224,"n":14,"units":[120,136],"frames":16},"ogre":{"w":268,"h":300,"n":7,"units":[209,234],"frames":7},"woman":{"w":345,"h":229,"n":14,"units":[199,132],"frames":18},"dwarf":{"w":329,"h":300,"n":14,"units":[146,133],"frames":18},"gnome":{"w":222,"h":259,"n":14,"units":[106,123],"frames":51},"bat":{"w":318,"h":243,"n":9,"units":[194,148],"frames":9},"spider":{"w":213,"h":111,"n":10,"units":[130,68],"frames":10},"mimic":{"w":151,"h":158,"n":10,"units":[92,96],"frames":10},"jailer":{"w":258,"h":197,"n":13,"units":[157,120],"frames":13}};
 const FOES=[
  ['pig','Pig','Brings an axe.','Jump on it, or curl up and roll.',.75],
  ['beast','Balloon creature','Floats at head height and grins.','Duck.',1.1,'air'],
@@ -270,7 +288,11 @@ const FOES=[
  ['necromancer','Necromancer','Calls the dead out of the ground.','Get past them, then jump on him.',1.3],
  ['ghoul','Ghoul','Runs on all fours and leaps at your head.','Duck under it.',.55],
  ['zombie','Zombie','Climbs out, slow, arms first.','Jump on him.',1.5],
- ['ogre','Ogre','Hits the ground until it shakes.','Jump when the club lands, and come down on him.',1]];
+ ['ogre','Ogre','Hits the ground until it shakes.','Jump when the club lands, and come down on him.',1],
+ ['bat','Bat','Sleeps under the ceiling, then swoops down.','Duck. An axe reaches it too.',.6,'air'],
+ ['spider','Spider','Comes down on a thread and crawls at you.','Jump on it.',.6],
+ ['mimic','Mimic','A treasure chest. With teeth.','Jump on it, and it spits out three coins.',.9],
+ ['jailer','Jailer','Heaves an iron ball to and fro.','Jump over the ball and land on him.',1.1]];
 const spr=(k,t,z)=>{const s=SIZE[k];return `<span class="spr" style="--w:${s.w};--h:${s.h};--n:${s.n};--t:${t}s;--z:${z(s)};" data-src="cast/${k}.webp"></span>`};
 /* Everybody keeps a share of the true size, but the small ones are drawn a little larger. */
 const size=s=>(Math.min(182,50+s.units[1]*.62,235*s.h/s.w)/s.h).toFixed(3);
@@ -291,7 +313,7 @@ waiting($('camp'),arrives($('camp').querySelector('img')));
 /* Pictures further down load when the visitor comes near them. */
 const loadNear=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
  if(!on)return;loadNear.unobserve(t);
- if(t===film)film.poster=`film/run-${innerWidth<=860?'tall':'wide'}.webp`;
+ if(films.includes(t))t.poster=filmFile(t,'webp');
  else if(t===$('best'))t.style.setProperty('--panel',`url("${new URL('img/panel.webp',document.baseURI)}")`);
  else if(t===strip)t.querySelectorAll('[data-day]').forEach(i=>{i.src=i.dataset.day;waiting(i.parentElement,arrives(i))});
  else if(t.tagName==='IMG')waiting(t,arrives(t));
@@ -299,25 +321,26 @@ const loadNear=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting
 
 /* Films play only while they can be seen. The opening film waits until the page itself has loaded. */
 const upright=matchMedia('(max-aspect-ratio:2/3)'), campFilm=()=>`film/camp-${upright.matches?'tall':'wide'}.mp4`;
-const film=$('film');
-let held=calm;
+const films=[...document.querySelectorAll('.film video')], filmFile=(v,kind)=>`film/${v.dataset.film}-${innerWidth<=860?'tall':'wide'}.${kind}`;
+const held=new Set(calm?films:[]); // Films that shall stand still.
 const camp=document.createElement('video');Object.assign(camp,{muted:true,loop:true,playsInline:true,preload:'none'});camp.setAttribute('aria-hidden','true');
 camp.onplaying=()=>camp.classList.add('on');
 if(!calm)$('camp').append(camp);
 upright.onchange=()=>{if(!camp.src)return;camp.classList.remove('on');camp.src=campFilm();camp.play().catch(()=>{})};
 const play=(v,src)=>{if(!v.getAttribute('src'))v.src=src;v.play().catch(()=>{})};
 const seen=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on})=>{
- if(t===film){if(on&&!held)play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`);else film.pause()}
+ if(films.includes(t)){if(on&&!held.has(t))play(t,filmFile(t,'mp4'));else t.pause()}
  else if(t===camp){if(on)play(camp,campFilm());else camp.pause()}
  else t.classList.toggle('go',on&&!calm)}),{threshold:.4});
-[film,strip,$('best'),...document.querySelectorAll('.spr,#paper img')].forEach(t=>loadNear.observe(t));
+[...films,strip,$('best'),...document.querySelectorAll('.spr,#paper img')].forEach(t=>loadNear.observe(t));
 addEventListener('load',()=>{
- seen.observe(film);
+ films.forEach(f=>seen.observe(f));
  if(!calm&&!navigator.connection?.saveData)seen.observe(camp)});
 document.querySelectorAll('.friend').forEach(f=>seen.observe(f));
-film.addEventListener('waiting',()=>film.parentElement.classList.add('wait'));for(const e of ['playing','pause','error'])film.addEventListener(e,()=>film.parentElement.classList.remove('wait'));
-const label=()=>$('hold').textContent=film.paused?'Play film':'Pause';film.onplay=film.onpause=label;label();
-$('hold').onclick=()=>{held=!film.paused;held?film.pause():play(film,`film/run-${innerWidth<=860?'tall':'wide'}.mp4`)};
+films.forEach(film=>{const box=film.parentElement,hold=box.querySelector('button'),label=()=>hold.textContent=film.paused?'Play film':'Pause';
+ film.addEventListener('waiting',()=>box.classList.add('wait'));for(const e of ['playing','pause','error'])film.addEventListener(e,()=>box.classList.remove('wait'));
+ film.onplay=film.onpause=label;label();
+ hold.onclick=()=>{if(film.paused){held.delete(film);play(film,filmFile(film,'mp4'))}else{held.add(film);film.pause()}}});
 
 /* On a phone the Play sign comes along, except where the page has one of its own. */
 const near=new Set,signs=new IntersectionObserver(es=>{es.forEach(e=>near[e.isIntersecting?'add':'delete'](e.target));$('bar').classList.toggle('on',!near.size)});
