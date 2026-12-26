@@ -115,7 +115,7 @@ if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options)
   </div>
 </div>
 <script>
-const PACK_FILES = {"1": "game-1.bin?v=68164862a3", "2": "game-2.bin?v=585e3c0fad", "3": "game-3.bin?v=9100567cb4", "4": "game-4.bin?v=6a8b049a97", "5": "game-5.bin?v=94c4a0f902"};
+const PACK_FILES = {"1": "game-1.bin?v=dd8ea9c570", "2": "game-2.bin?v=585e3c0fad", "3": "game-3.bin?v=9100567cb4", "4": "game-4.bin?v=6a8b049a97", "5": "game-5.bin?v=4c94c05660"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
   if (!window.DecompressionStream) throw new Error('This browser is too old for the game.');
@@ -280,7 +280,7 @@ async function main() {
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17152784,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17167584,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };
