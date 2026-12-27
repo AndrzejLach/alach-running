@@ -84,9 +84,119 @@ canvas { display: block; outline: none; }
 const sounds = [];
 const Audio_ = window.AudioContext || window.webkitAudioContext;
 if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options) { super(...options); sounds.push(this); } };
+
+// --- When a connection drops ---
+
+const TRIES = 6;
+const SILENCE = 20000; // Milliseconds. When nothing at all arrives for so long, the connection is dead.
+
+/** Does the task again when it fails, after longer and longer pauses. An error that is final counts at once. */
+async function insist(task, tries = TRIES) {
+  for (let turn = 1; ; turn++) {
+    try {
+      return await task(turn);
+    } catch (error) {
+      if (turn >= tries || error.final) throw error;
+      console.warn('Trying again.', error);
+      await new Promise((resolve) => setTimeout(resolve, Math.min(250 * 2 ** turn, 10000)));
+    }
+  }
+}
+
+/**
+ * As fetch(), but once the file has begun to arrive, it arrives whole: when the connection drops on the way, this asks for the
+ * file again, skips what is there already, and goes on.
+ */
+const plainFetch = window.fetch.bind(window);
+async function steadyFetch(file, type, options = {}) {
+  let stop, reader;
+  let given = 0;
+  const inTime = (step) => {
+    const clock = setTimeout(() => stop.abort(new Error(`${file}: no answer.`)), SILENCE);
+    return step.finally(() => clearTimeout(clock));
+  };
+  const open = async () => {
+    stop = new AbortController();
+    const response = await inTime(plainFetch(file, { ...options, signal: stop.signal }));
+    if (!response.ok) throw new Error(`${file}: ${response.status}`);
+    reader = response.body.getReader();
+  };
+  let skip = 0;
+  const next = async () => {
+    try {
+      if (!reader) {
+        skip = given;
+        await open();
+      }
+      for (;;) {
+        const { done, value } = await inTime(reader.read());
+        if (done && skip) throw new Error(`${file} is shorter now.`);
+        if (done || value.length > skip) {
+          const part = done ? null : value.subarray(skip);
+          skip = 0;
+          return part;
+        }
+        skip -= value.length;
+      }
+    } catch (error) {
+      reader = null;
+      throw error;
+    }
+  };
+  await open();
+  const body = new ReadableStream({
+    async pull(controller) {
+      const part = await insist(next, Infinity); // The connection may come back.
+      if (!part) return controller.close();
+      given += part.length;
+      controller.enqueue(part);
+    },
+    cancel() { stop.abort(); },
+  });
+  return new Response(body, { headers: { 'Content-Type': type } });
+}
+
+// Godot fetches its engine by itself.
+window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm')
+  ? insist(() => unpacked('engine.bin?v=8225513323', 'application/wasm')) : plainFetch(what, ...rest);
+
+function bringScript(file) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.dataset.again = 'yes';
+    script.src = file;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`${file} did not load.`));
+    document.head.append(script);
+  });
+}
+
+/** The same for what the page itself is made of: scripts, styles and pictures. */
+const late = []; // Scripts that are on their way again. main() waits for them.
+window.addEventListener('error', ({ target: part }) => {
+  if (!(part instanceof HTMLElement) || !part.matches('script, link, img') || part.dataset.again) return;
+  part.dataset.again = 'yes';
+  const again = () => part.localName === 'script' ? bringScript(part.src) : new Promise((resolve, reject) => {
+    const fresh = part.localName === 'link' ? part.cloneNode() : part; // Browsers do not load a style twice for the same link.
+    fresh.onload = resolve;
+    fresh.onerror = () => reject(new Error(`${part.src || part.href} did not load.`));
+    if (fresh === part) part.src = part.getAttribute('src');
+    else document.head.append(fresh);
+  });
+  const arrives = new Promise((resolve) => setTimeout(resolve, 300)).then(() => insist(again)).catch(console.warn);
+  if (part.localName === 'script') late.push(arrives);
+}, true);
+
+// And for the two small files that play the sound. A browser never asks twice for the same address there.
+if (window.AudioWorklet) {
+  const add = AudioWorklet.prototype.addModule;
+  AudioWorklet.prototype.addModule = function (file, ...rest) {
+    return insist((turn) => add.call(this, turn === 1 ? file : `${file}?again=${turn}`, ...rest));
+  };
+}
 </script>
 <link rel="stylesheet" href="scores/scores.css?v=d688cce600">
-<script src="scores/scores.js?v=d197d51c7f"></script>
+<script src="scores/scores.js?v=70051edb24"></script>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
@@ -115,17 +225,13 @@ if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options)
   </div>
 </div>
 <script>
-const PACK_FILES = {"1": "game-1.bin?v=c6fa7d668c", "2": "game-2.bin?v=92abae75b9", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=86041c5c5d", "5": "game-5.bin?v=aaab83b4ae"};
+const PACK_FILES = {"1": "game-1.bin?v=ff22dff709", "2": "game-2.bin?v=92abae75b9", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=86041c5c5d", "5": "game-5.bin?v=aaab83b4ae"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
-  if (!window.DecompressionStream) throw new Error('This browser is too old for the game.');
-  const response = await fetch(file, { priority: 'low' }); // The picture of the splash screen goes first.
-  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  if (!window.DecompressionStream) throw Object.assign(new Error('This browser is too old for the game.'), { final: true });
+  const response = await steadyFetch(file, type, { priority: 'low' }); // The picture of the splash screen goes first.
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
 }
-// Godot fetches its engine by itself.
-const plainFetch = window.fetch;
-window.fetch = (what, ...rest) => String(what.url || what).endsWith('index.wasm') ? unpacked('engine.bin?v=8225513323', 'application/wasm') : plainFetch(what, ...rest);
 
 async function loadPacked(number, onProgress) {
   const reader = (await unpacked(PACK_FILES[number], 'application/octet-stream')).body.getReader();
@@ -156,6 +262,8 @@ function startFilm() {
     film.src = `splash/camp-${tall.matches ? 'tall' : 'wide'}.mp4?v=dfa24744cf`;
     film.play().catch(() => {});
   };
+  let tries = 0;
+  film.addEventListener('error', () => { if (tries++ < TRIES) setTimeout(choose, 1000 * tries); });
   film.addEventListener('playing', () => film.classList.add('plays'));
   tall.addEventListener('change', choose);
   choose();
@@ -212,8 +320,7 @@ const GAME_DATA = []; // They fill it if they run as scripts.
 const packFile = (number) => `game-data-${number}.js`;
 
 async function loadPack(number, onProgress) {
-  const response = await fetch(packFile(number), { priority: 'low' }); // The picture of the splash screen goes first.
-  if (!response.ok) throw new Error(`${packFile(number)}: ${response.status}`);
+  const response = await steadyFetch(packFile(number), 'text/javascript', { priority: 'low' }); // The picture of the splash screen goes first.
   const reader = response.body.getReader();
   const letters = new TextDecoder();
   const parts = [];
@@ -241,13 +348,7 @@ async function loadPack(number, onProgress) {
 
 /** For hosts that let a page run its scripts but not fetch them. */
 async function runPack(number) {
-  await new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = packFile(number);
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`${packFile(number)} did not load.`));
-    document.head.append(script);
-  });
+  await bringScript(packFile(number));
   return bytes(GAME_DATA[number]).buffer;
 }
 
@@ -314,6 +415,8 @@ async function main() {
   show(0, 0);
   showSplash();
 
+  if (typeof Engine === 'undefined') await Promise.all(late);
+  if (typeof Engine === 'undefined') throw new Error('The engine did not load.');
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
   const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18678644,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
@@ -332,11 +435,12 @@ async function main() {
   config.onProgress = (current) => { loaded.engine = current; progress(); };
   const engine = new Engine(config);
   const [data] = await Promise.all([
-    loadPacked(1, (current) => { loaded.data = current; progress(); }),
+    insist(() => loadPacked(1, (current) => { loaded.data = current; progress(); })),
     Engine.load(config.executable, size('.wasm')), // Reports a failed download, which init() does not.
     engine.init(config.executable),
   ]);
   show(0.98, 3);
+  await Promise.all(late); // The game looks for the score board only once, when it starts.
   await engine.preloadFile(data, 'game.pck');
   await new Promise((resolve) => setTimeout(resolve, 50)); // Lets the picture set off before the game keeps the page busy.
   await engine.start({ ...config, args: ['--main-pack', 'game.pck'] });

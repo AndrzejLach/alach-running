@@ -1,4 +1,4 @@
-/* The score board, on top of the game. scripts/scores.gd calls it.
+/* The score board, on top of the game. scripts/scores.gd calls it. insist() is in web/shell.html.
    With an address in <html data-scores="..."> the board is shared by all players (scores.php). Without one, or when the
    server does not answer, it shows the runs of this browser. */
 window.gnomeScores = (() => {
@@ -39,10 +39,12 @@ window.gnomeScores = (() => {
 
   // --- The shared board ---
 
-  async function ask(message) {
+  /** Asking twice does no harm: the server counts a run only once. What it refuses, it would refuse again. */
+  const ask = (message, tries = 2) => insist(() => askOnce(message), tries);
+  async function askOnce(message) {
     const response = await fetch(ADDRESS, message ? { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(message), signal: AbortSignal.timeout(PATIENCE) } : { cache: 'no-store', signal: AbortSignal.timeout(PATIENCE) });
-    if (!response.ok) throw new Error(`${ADDRESS}: ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(`${ADDRESS}: ${response.status}`), { final: response.status < 500 });
     return response.json();
   }
   const getsOn = (run, boards) => Object.keys(ORDERS).some((order) => run[order] > 0
@@ -185,13 +187,29 @@ window.gnomeScores = (() => {
       }
     }, { passive: true });
   }
-  document.addEventListener('DOMContentLoaded', () => document.body.append(layer));
+  if (document.body) document.body.append(layer); // This script came late.
+  else document.addEventListener('DOMContentLoaded', () => document.body.append(layer));
+
+  /** Browsers do not ask twice for the pictures and fonts of a style. So they are fetched before the board needs them. */
+  let dressed = false;
+  function dress() {
+    if (dressed) return;
+    dressed = true;
+    for (const file of ['ink.ttf', 'paint.ttf', 'panel.webp', 'sign.webp']) {
+      insist(async () => {
+        const response = await fetch(`scores/${file}`);
+        if (!response.ok) throw new Error(`${file}: ${response.status}`);
+        await response.arrayBuffer();
+      }).catch(console.warn);
+    }
+  }
 
   const api = {
     onClosed: null, // Set by the game.
     begin() {
       number += 1;
-      ticket = ADDRESS ? ask({ do: 'begin' }).then((answer) => answer.ticket) : null;
+      dress();
+      ticket = ADDRESS ? ask({ do: 'begin' }, 4).then((answer) => answer.ticket) : null;
       ticket?.catch(() => {}); // Heard when the run is saved.
     },
     async finish(time, coins, enemies) {
@@ -210,6 +228,7 @@ window.gnomeScores = (() => {
       show(`${done.score} points: on the board!`, true);
     },
     async open() {
+      dress();
       mine = '';
       boards = null;
       say('One moment');
