@@ -115,7 +115,7 @@ if (Audio_) window.AudioContext = class extends Audio_ { constructor(...options)
   </div>
 </div>
 <script>
-const PACK_FILES = {"1": "game-1.bin?v=1275342510", "2": "game-2.bin?v=585e3c0fad", "3": "game-3.bin?v=66475fa25a", "4": "game-4.bin?v=8ee538be2b", "5": "game-5.bin?v=fc3b78d2da"};
+const PACK_FILES = {"1": "game-1.bin?v=195104e000", "2": "game-2.bin?v=92abae75b9", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=86041c5c5d", "5": "game-5.bin?v=aaab83b4ae"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
   if (!window.DecompressionStream) throw new Error('This browser is too old for the game.');
@@ -193,7 +193,7 @@ function invite() {
     canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true, cancelable: true }));
     splash.classList.add('leave');
     canvas.focus();
-    setTimeout(() => splash.remove(), 850);
+    setTimeout(() => { splash.remove(); keepPace(); }, 850);
   };
   window.addEventListener('keydown', enter, true);
   splash.addEventListener('click', enter);
@@ -266,6 +266,42 @@ async function loadRest(engine) {
   }
 }
 
+/**
+ * Phones with very fine screens can have more points than their graphics chip can draw in time. Then the game is drawn with fewer,
+ * one step at a time. If a step does not make it faster, something else holds the pictures back, such as a phone that saves power,
+ * and all points come back.
+ */
+function keepPace() {
+  const steps = [2, 1.5].filter((step) => step < window.devicePixelRatio);
+  const full = window.devicePixelRatio;
+  const draw = (points) => Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => points });
+  const SLOW = 22; // Milliseconds from one picture to the next. 17 is usual.
+  let gaps = [], last = 0, slow = 0, before = 0;
+  const look = (now) => {
+    const gap = now - last;
+    last = now;
+    if (gap < 250) gaps.push(gap); // Longer ones are pauses.
+    if (gaps.length === 90) {
+      const usual = gaps.sort((a, b) => a - b)[45]; // Single slow pictures do not count.
+      gaps = [];
+      if (before && usual > before * 0.85) {
+        draw(full);
+        return;
+      }
+      before = 0;
+      slow = usual > SLOW ? slow + 1 : 0;
+      if (slow === 2) {
+        if (!steps.length) return;
+        draw(steps.shift());
+        before = usual;
+        slow = 1;
+      }
+    }
+    requestAnimationFrame(look);
+  };
+  if (steps.length) requestAnimationFrame(look);
+}
+
 /** The drawing of the splash screen, and then its film. */
 async function showSplash() {
   const pictures = [...document.images].map((image) => image.decode().catch(() => {}));
@@ -280,7 +316,7 @@ async function main() {
 
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17543728,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18670436,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   const all = { engine: size('.wasm'), data: size('.pck') };
