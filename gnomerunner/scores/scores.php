@@ -158,17 +158,27 @@ foreach (array('json_encode', 'hash_hmac', 'preg_match') as $needed) {
         exit;
     }
 }
+// The game's own page may write, and its copy on itch.io, whose games run on addresses that end in .itch.zone.
+$origin = get($_SERVER, 'HTTP_ORIGIN', '');
+$from_itch = preg_match('#^https://[a-z0-9-]+\.itch\.zone$#', $origin) === 1;
+header('Vary: Origin');
+if ($from_itch) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Methods: GET, POST');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Max-Age: 86400');
+}
 $method = get($_SERVER, 'REQUEST_METHOD', 'GET');
+if ($method === 'OPTIONS' && $from_itch) answer(array()); // The browser asks first whether it may send JSON from there.
 if ($method === 'GET') {
     $data = read_data();
     answer(array('boards' => boards($data['runs'])));
 }
 if ($method !== 'POST') answer(array('error' => 'method'), 405);
 
-// Only the game's own page may write. Others would have to ask the browser first, because of the JSON.
-$origin = get($_SERVER, 'HTTP_ORIGIN', '');
+// Nobody else may write. They would have to ask the browser first, because of the JSON.
 $host = explode(':', get($_SERVER, 'HTTP_HOST', ''));
-if ($origin !== '' && @parse_url($origin, PHP_URL_HOST) !== $host[0]) answer(array('error' => 'origin'), 403);
+if (!$from_itch && $origin !== '' && @parse_url($origin, PHP_URL_HOST) !== $host[0]) answer(array('error' => 'origin'), 403);
 if (strpos(get($_SERVER, 'CONTENT_TYPE', ''), 'application/json') !== 0) answer(array('error' => 'type'), 415);
 $sent = json_decode(substr((string) file_get_contents('php://input'), 0, 2000), true);
 if (!is_array($sent)) answer(array('error' => 'json'), 400);
