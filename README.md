@@ -13,6 +13,7 @@ Source of Andrzej Lach's site. One folder per page; each maps to a folder on the
 | `allsky/` | https://www.alach.pl/allsky/ | `allsky/` (`live/` is uploaded by the camera and lives only on the server) |
 | `gnomerunner/` | https://www.alach.pl/gnomerunner/ | `gnomerunner/` |
 | `gnomescape/` | https://www.alach.pl/gnomescape/ | `gnomescape/` |
+| `family/` | https://www.alach.pl/family/… | `family/` |
 
 ## Publishing
 
@@ -45,6 +46,8 @@ Secrets (Settings → Secrets and variables → Actions): `FTP_SERVER`, `FTP_USE
 - **gnomescape/** – the page about that game, The Great Gnomescape, with a Play link to `gnomerunner/` and the live top ten from its score
   board. Built by `build.py` in the project files (`game-page/`) and copied here as is. `consent.js` as on the other pages; the page makes
   room for the banner so that it never covers the Play sign.
+- **family/** – private pages, not linked and `noindex`. `ski2027/` is encrypted (AES-256-GCM, key from the password by PBKDF2):
+  the `.bin` files hold the page and its pictures and open only with the password, which is never kept here. Built files only.
 - **home/** – the landing page: cards for Astro, Running and Work, footer links to
   Planets and AstroSoft. Also `404.html` (needs an `ErrorDocument 404 /404.html` line in the server's root
   `.htaccess`, added by the "Server .htaccess lines" workflow from `server/htaccess-lines.txt`), `sitemap.xml` and `robots.txt`.
