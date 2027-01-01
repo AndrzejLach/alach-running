@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strona prywatna</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--color-fg:#1d1c1a;--color-fg-muted:#63615b;--color-bg:#fff;--font-anthropic-sans:Geist,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--color-fg:#f2f1ee;--color-fg-muted:#9b9890;--color-bg:#0b0b0b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:400 15px/1.5 var(--font-anthropic-sans)}
+#app{max-width:1280px;margin:0 auto;padding:16px 16px 48px}
+#lock{min-height:100svh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0e1e32,#24466c)}
+#lock form{width:100%;max-width:360px;padding:30px 28px;border-radius:22px;background:rgba(10,22,38,.7);border:1px solid rgba(255,255,255,.14);color:#fff}
+#lock h1{margin:0 0 18px;font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:650}
+#lock label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+#lock input[type=password]{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px}
+#lock input[type=password]:focus{outline:2px solid #ffb27a;outline-offset:1px}
+#lock .r{display:flex;gap:9px;align-items:center;font-weight:400;margin:14px 0 18px;color:#c9d8e8}
+#lock .r input{width:17px;height:17px;margin:0;accent-color:#ff8a4a}
+#lock button{width:100%;height:46px;border:0;border-radius:12px;background:#ff8a4a;color:#14273d;font:inherit;font-weight:650;cursor:pointer}
+#lock button:disabled{opacity:.6;cursor:default}#lock button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#msg{margin:12px 0 0;min-height:1.5em;font-size:13px;color:#ffc9b0}
+</style></head><body>
+<div id="lock"><form id="f"><h1>Strona prywatna</h1>
+<label for="pw">Hasło</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required autofocus>
+<label class="r"><input id="keep" type="checkbox" checked>Zapamiętaj na tym urządzeniu</label>
+<button id="go">Otwórz</button><p id="msg" role="alert"></p>
+<noscript><p>Ta strona wymaga włączonego JavaScriptu.</p></noscript></form></div>
+<main id="app" hidden></main>
+<script>
+(() => {
+const SALT = 'JDDITv716v5s0ZkRLq3j6w==', IT = 600000, MAIN = 'p9ac533.bin', LS = 'remont-' + SALT, $ = (i) => document.getElementById(i);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const say = (t) => { $('msg').textContent = t; };
+const store = (f) => { try { return f(); } catch (e) { return null; } };
+const get = async (n) => { const r = await fetch(n); if (!r.ok) throw new Error('net'); return new Uint8Array(await r.arrayBuffer()); };
+const open = (key, b) => crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12)}, key, b.subarray(12));
+const derive = async (pw, salt) => new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(salt), iterations: IT}, await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), 256));
+const start = async (raw) => {
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const bin = await get(MAIN); let plain;
+  try { plain = await open(key, bin); } catch (e) { throw new Error('pw'); }
+  const html = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  setTimeout(() => { document.open(); document.write(html); document.close(); }, 0);
+};
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('go').disabled = true; say('Otwieram…');
+  try { const raw = await derive($('pw').value.trim(), SALT); await start(raw); const box = $('keep').checked ? 'localStorage' : 'sessionStorage', put = (k, v) => store(() => window[box].setItem(k, btoa(String.fromCharCode(...v)))); put(LS, raw); $('pw').value = ''; say(''); }
+  catch (x) { say(x.message === 'pw' ? 'Nieprawidłowe hasło.' : 'Nie udało się wczytać strony. Spróbuj ponownie.'); $('pw').select(); }
+  $('go').disabled = false;
+});
+if (!window.crypto || !crypto.subtle) { say('Otwórz stronę przez https://'); $('go').disabled = true; return; }
+const k = store(() => localStorage.getItem(LS) || sessionStorage.getItem(LS));
+if (k) { $('lock').style.visibility = 'hidden'; start(b64(k)).catch((x) => { $('lock').style.visibility = ''; if (x.message === 'pw') store(() => { localStorage.removeItem(LS); sessionStorage.removeItem(LS); }); else say('Nie udało się wczytać strony. Spróbuj ponownie.'); }); }
+})();
+</script></body></html>
