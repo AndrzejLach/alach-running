@@ -41,6 +41,17 @@ canvas { display: block; outline: none; }
 #vignette { inset: 0; background: radial-gradient(farthest-corner at 50% 64%, #0c091800 26%, #0c09182e 38%, #0c09187a 52%, #0c0918bd 68%, #0c0918e6 84%, #0c0918f2); }
 
 #ribbon { width: calc(704 * var(--u)); left: 50%; top: calc(94.5 * var(--u)); translate: -50%; }
+/* The story, one line after another, in the sky between the ribbon and the gnome. Each letter glows like an ember when it is
+   written and cools to cream; a told line goes up like smoke. */
+#stage #tale { position: absolute; left: 50%; top: calc(342 * var(--u)); width: min(calc(1300 * var(--u)), 92cqw); translate: -50%; margin: 0; text-align: center; pointer-events: none;
+  font: calc(44 * var(--u)) / 1.12 "Tale", Georgia, serif; color: #fff0c4; text-wrap: balance; }
+#tale.smoke { opacity: 0; transform: translateY(calc(-22 * var(--u))); filter: blur(calc(5 * var(--u))); transition: opacity .7s ease-in, transform .7s ease-in, filter .7s ease-in; }
+#tale span { white-space: nowrap; }
+#tale i { position: relative; display: inline-block; font-style: normal; white-space: pre; opacity: 0;
+  text-shadow: 0 0 calc(5 * var(--u)) #0b1130, 0 0 calc(12 * var(--u)) #0b1130, 0 calc(2 * var(--u)) calc(3 * var(--u)) #0b1130; animation: ember .75s ease-out both; }
+#tale i::before { content: attr(data-letter); position: absolute; left: 0; top: 0; color: #e0503a; text-shadow: none; font-family: "Tale Paint", Georgia, serif; }
+#tale i::after { content: attr(data-letter); position: absolute; left: 0; top: 0; text-shadow: none; }
+
 #foot { left: 50%; top: calc(100cqh - (13cqh - 32 * var(--u))); width: 0; height: 0; }
 #bar { width: calc(536 * var(--u)); height: calc(99 * var(--u)); left: calc(-268 * var(--u)); top: calc(-50 * var(--u)); transition: opacity .3s, scale .3s; }
 #bar > img { width: 100%; }
@@ -68,15 +79,23 @@ canvas { display: block; outline: none; }
 #problem { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(420px, 80%); box-sizing: border-box; padding: 20px 24px;
   background: #fbe9bd; border: 4px solid #1f1b19; border-radius: 10px; color: #3a2519; font: 600 18px/1.45 Georgia, serif; text-align: center; }
 
+@keyframes ember {
+  from { opacity: 0; translate: 0 calc(7 * var(--u)); filter: brightness(1.6) sepia(1) saturate(6) hue-rotate(-18deg) blur(calc(2.5 * var(--u))); }
+  45% { opacity: 1; translate: 0; filter: brightness(1.25) sepia(1) saturate(5) hue-rotate(-12deg) blur(0); }
+  to { opacity: 1; filter: none; }
+}
 @keyframes rock { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes swing { from { rotate: 1.4deg; } to { rotate: -1.4deg; } }
 /* As in _title_place() of scripts/interface.gd: tall windows have the ribbon lower. */
 @container (max-aspect-ratio: 2 / 3) {
+  #stage #tale { top: calc(425 * var(--u)); width: 88cqw; font-size: calc(54 * var(--u)); }
   #ribbon { top: calc(152.5 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #splash *, .ready #sign { animation: none; }
   .leave #scene { transform: none; }
+  #tale i { opacity: 1; }
+  #tale.smoke { transform: none; filter: none; }
 }
 </style>
 <script>
@@ -214,6 +233,7 @@ if (window.AudioWorklet) {
     </div>
     <div id="vignette"></div>
     <img id="ribbon" src="splash/ribbon.webp?v=dfa24744cf" alt="The Great Gnomescape">
+    <p id="tale" aria-hidden="true"></p>
     <div id="foot">
       <div id="bar" role="progressbar" aria-label="Loading The Great Gnomescape" aria-valuemin="0" aria-valuemax="100">
         <img src="splash/bar.webp?v=dfa24744cf" alt="">
@@ -225,7 +245,7 @@ if (window.AudioWorklet) {
   </div>
 </div>
 <script>
-const PACK_FILES = {"1": "game-1.bin?v=ff22dff709", "2": "game-2.bin?v=92abae75b9", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=86041c5c5d", "5": "game-5.bin?v=aaab83b4ae"};
+const PACK_FILES = {"1": "game-1.bin?v=ce9f9ba13e", "2": "game-2.bin?v=5e0942d8ad", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=71a5b2f6d8", "5": "game-5.bin?v=23ae13ae34", "6": "game-6.bin?v=a7a12b4777"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
   if (!window.DecompressionStream) throw Object.assign(new Error('This browser is too old for the game.'), { final: true });
@@ -269,6 +289,53 @@ function startFilm() {
   choose();
 }
 
+// --- The story ---
+
+const TALE = ['Every night the forest takes one gnome from the camp.', 'Tonight you are the only one left.', 'You just want a warm bed and a door that locks.',
+  'The bushes want you.', 'Far away shines the town of Everlight.', 'There the lanterns never go out.', 'Go for it!'];
+const LETTER = 42; // Milliseconds from one letter to the next.
+const READ = 1900; // And so long a line stays when it is written.
+
+/** Writes the story over the scene while the game loads. The last line stays. Nobody has to wait for it. */
+async function tell() {
+  const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+  // Under names of their own: a browser never asks again for a font of a style that failed once, and the score board needs those.
+  const bring = async ([name, file]) => {
+    const font = new FontFace(name, await insist(async () => {
+      const response = await plainFetch(`scores/${file}`);
+      if (!response.ok) throw new Error(`${file}: ${response.status}`);
+      return response.arrayBuffer();
+    }));
+    document.fonts.add(await font.load());
+  };
+  try {
+    await Promise.all([['Tale', 'ink.ttf'], ['Tale Paint', 'paint.ttf']].map(bring));
+  } catch (error) { // Then there is only the scene.
+    console.warn('The story has no letters.', error);
+    return;
+  }
+  await wait(900);
+  const tale = $('tale');
+  for (const line of TALE) {
+    tale.classList.remove('smoke');
+    let count = 0;
+    tale.replaceChildren(...line.split(' ').flatMap((word) => {
+      const whole = document.createElement('span'); // Lines break between words only.
+      for (const letter of word) {
+        const part = document.createElement('i');
+        part.textContent = part.dataset.letter = letter;
+        part.style.animationDelay = `${count++ * LETTER}ms`;
+        whole.append(part);
+      }
+      return [whole, ' '];
+    }));
+    await wait(count * LETTER + READ);
+    if (line === TALE.at(-1)) return;
+    tale.classList.add('smoke');
+    await wait(800);
+  }
+}
+
 /** Fills the bar, 0 to 1, within the given time. */
 function show(share, seconds = 1) {
   for (const part of [$('fill'), $('badge')]) part.style.transitionDuration = `${seconds}s`;
@@ -299,6 +366,7 @@ function invite() {
     for (const sound of sounds) sound.resume();
     // The tune waits for a first input. A turn of the mouse wheel is one that does nothing else: any key would start the run.
     canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true, cancelable: true }));
+    window.gnomeEntered?.(); // Straight on to the first run or the map: one press is enough for the splash screen and the title.
     splash.classList.add('leave');
     canvas.focus();
     setTimeout(() => { splash.remove(); keepPace(); }, 850);
@@ -309,13 +377,21 @@ function invite() {
 
 // --- Loading ---
 
-const bytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+// The game runs while the later files are unpacked here, so this must be quick: a function called for each letter took half a second for 4 MB.
+const bytes = (text) => {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+  const letters = atob(text);
+  const made = new Uint8Array(letters.length);
+  for (let i = 0; i < letters.length; i++) made[i] = letters.charCodeAt(i);
+  return made;
+};
 
 /**
  * The game data comes in several files. The first one has all that the title and the first level need, and the others arrive
  * while the player is there already. tools/build_web.sh stores them as text in these, because some hosts block .pck files.
  */
-const PACKS = 5; // As in tools/split_art.py.
+const PACKS = 6; // As in tools/split_art.py.
+const PACK_BYTES = [0, 20346856, 6624224, 6776784, 11298620, 15322728, 12566000, ];
 const GAME_DATA = []; // They fill it if they run as scripts.
 const packFile = (number) => `game-data-${number}.js`;
 
@@ -352,12 +428,38 @@ async function runPack(number) {
   return bytes(GAME_DATA[number]).buffer;
 }
 
+const bringPack = (number, onProgress) => loadPacked(number, onProgress);
+
+/**
+ * Whether the game has saved a chapter in this browser, where the next run can begin. The game keeps its files in this database, and
+ * scripts/journal.gd writes this one. Looking must not hold anything up, and must not make a database where there is none.
+ */
+function hasChapter() {
+  const look = new Promise((resolve) => {
+    const open = indexedDB.open('/userfs');
+    open.onupgradeneeded = () => open.transaction.abort();
+    open.onerror = () => resolve(false);
+    open.onsuccess = () => {
+      const base = open.result;
+      const answer = (found) => { base.close(); resolve(found); };
+      if (!base.objectStoreNames.contains('FILE_DATA')) return answer(false);
+      const files = base.transaction('FILE_DATA').objectStore('FILE_DATA');
+      files.getAllKeys().onsuccess = ({ target }) => {
+        const name = target.result.find((key) => String(key).endsWith('/journal.cfg'));
+        if (!name) return answer(false);
+        files.get(name).onsuccess = ({ target }) => answer(/\[chapters\]\s+\d+=/.test(new TextDecoder().decode(target.result.contents)));
+      };
+    };
+  });
+  return Promise.race([look, new Promise((resolve) => setTimeout(resolve, 1500, false))]).catch(() => false);
+}
+
 /** Hands the other files to the running game, one after another. scripts/art.gd looks for them, and a run waits for those it needs. */
-async function loadRest(engine) {
-  for (let number = 2; number <= PACKS; number++) {
+async function loadRest(engine, first) {
+  for (let number = first; number <= PACKS; number++) {
     for (let pause = 1; ; pause = Math.min(pause * 2, 30)) {
       try {
-        engine.copyToFS(`/pack-${number}.pck`, await loadPacked(number, () => {}));
+        engine.copyToFS(`/pack-${number}.pck`, await bringPack(number, () => {}));
         break;
       } catch (error) { // The connection may come back.
         console.warn(error);
@@ -409,6 +511,7 @@ async function showSplash() {
   await Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, 5000))]);
   splash.classList.add('drawn');
   startFilm();
+  tell();
 }
 
 async function main() {
@@ -419,11 +522,21 @@ async function main() {
   if (typeof Engine === 'undefined') throw new Error('The engine did not load.');
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18678644,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20346856,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
-  const all = { engine: size('.wasm'), data: size('.pck') };
+  // Everything that the first steps need comes before the sign: for somebody new a little, and for who goes on from a later chapter
+  // all of it, or the run would stand still in the land of the first level until the right one is there.
+  const early = Array.from({ length: (await hasChapter() ? PACKS : 2) - 1 }, (_, i) => i + 2);
+  const more = early.reduce((sum, number) => sum + PACK_BYTES[number], 0);
+  const all = { engine: size('.wasm'), data: size('.pck') + more };
   const loaded = { engine: 0, data: 0 };
+  const parts = [];
+  const count = (number) => (current) => {
+    parts[number] = current;
+    loaded.data = parts.reduce((sum, part) => sum + part, 0);
+    progress();
+  };
   let shown = 0;
   const progress = () => {
     // The last tenth of the bar is for starting the game.
@@ -434,20 +547,27 @@ async function main() {
   };
   config.onProgress = (current) => { loaded.engine = current; progress(); };
   const engine = new Engine(config);
+  const rest = early.map((number) => bringPack(number, count(number)).catch((error) => { console.warn(error); })); // Then loadRest() tries again.
   const [data] = await Promise.all([
-    insist(() => loadPacked(1, (current) => { loaded.data = current; progress(); })),
+    insist(() => loadPacked(1, count(1))),
     Engine.load(config.executable, size('.wasm')), // Reports a failed download, which init() does not.
     engine.init(config.executable),
   ]);
   show(0.98, 3);
   await Promise.all(late); // The game looks for the score board only once, when it starts.
   await engine.preloadFile(data, 'game.pck');
+  let next = 2;
+  for (const file of rest) {
+    const pack = await file;
+    if (!pack) break;
+    engine.copyToFS(`/pack-${next++}.pck`, pack);
+  }
   await new Promise((resolve) => setTimeout(resolve, 50)); // Lets the picture set off before the game keeps the page busy.
   await engine.start({ ...config, args: ['--main-pack', 'game.pck'] });
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   show(1, 0.6);
   setTimeout(invite, 600);
-  loadRest(engine);
+  loadRest(engine, next);
 }
 main().catch((error) => fail(error.message || error));
 </script>
