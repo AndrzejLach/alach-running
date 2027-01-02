@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Great Gnomescape</title>
-<meta name="description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, 99 levels, for computer and phone.">
+<meta name="description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, ten chapters with a boss at each end, for computer and phone.">
 <link rel="canonical" href="https://www.alach.pl/gnomescape/">
 <link rel="icon" type="image/png" href="/gnomerunner/index.icon.png">
 <link rel="apple-touch-icon" href="/gnomerunner/index.apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="alach.pl">
 <meta property="og:title" content="The Great Gnomescape">
-<meta property="og:description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, 99 levels, for computer and phone.">
+<meta property="og:description" content="A free browser game: a grumpy gnome runs around a turning cartoon world, past ogres, knights and pigs with axes. Eight lands, 19 dungeons, ten chapters with a boss at each end, for computer and phone.">
 <meta property="og:url" content="https://www.alach.pl/gnomescape/">
 <meta property="og:image" content="https://www.alach.pl/gnomerunner/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -83,6 +83,12 @@ button.plain{min-height:44px;padding:0 16px;font:500 16px Alegreya,Georgia,serif
 dl{margin:26px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 20px}
 dt{font:400 25px/1.2 Gothic,Georgia,serif;color:var(--gold)}dd{margin:0;align-self:center;line-height:1.3}
 
+/* The story, and the map of the chapters */
+#story{background:linear-gradient(var(--night),#20244f 60%,var(--violet))}
+#story .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:clamp(28px,4vw,60px);align-items:center}
+.chart{display:block;border:5px solid var(--ink);border-radius:12px 16px 10px 15px;overflow:hidden;transition:scale .18s}.chart:hover{scale:1.01}
+.chart img{width:100%}
+
 /* 3. Lands */
 #lands{background:var(--violet)}
 .row{display:flex;gap:16px 30px;align-items:end;justify-content:space-between;flex-wrap:wrap}
@@ -113,6 +119,11 @@ dt{font:400 25px/1.2 Gothic,Georgia,serif;color:var(--gold)}dd{margin:0;align-se
 .how{display:block;margin-top:auto;translate:0 4px;padding:5px 12px 6px;border-radius:9px 12px 8px 13px;background:#fff6da;border:2px solid var(--ink);font-weight:600}
 .how i{font-style:normal}.how .a{display:none}
 [aria-expanded=true] .how{background:var(--red);color:#fff}[aria-expanded=true] .q{display:none}[aria-expanded=true] .how .a{display:inline}
+
+/* The bosses: in the dark of a cave */
+#bosses{background:radial-gradient(70% 60% at 50% 45%,#6b5463,#0000 78%),#231d38}
+#kings{grid-template-columns:repeat(5,minmax(0,1fr))}
+#kings .stage{height:236px;border-color:#0c0a18}#kings .how{color:var(--ink)}#kings [aria-expanded=true] .how{color:#fff}
 
 /* 5. Merchants: in the street of a market town. The picture hangs on the merchants' feet: 38% of it is below the top of the path. */
 #shop{background:linear-gradient(#1e1d49 150px,#6a4c98 65%,#433132 75%);padding-bottom:0;overflow:hidden}#shop h2,#shop .lead{position:relative;z-index:2;text-shadow:0 1px 10px #1e1d49}#shop h2{text-shadow:none}
@@ -173,16 +184,17 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 @media(min-width:1130px){.you{grid-column:span 2}}
 @media(max-width:860px){
  #deep .film{order:-1}
- #run .in,#deep .in,.whole{grid-template-columns:minmax(0,1fr)}
+ #run .in,#deep .in,#story .in,.whole{grid-template-columns:minmax(0,1fr)}
  .film{aspect-ratio:4/5;width:min(100%,540px);margin-inline:auto}
  #bar{display:flex}
 }
+@media(max-width:1130px){#kings{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dress{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
  .thrown{--far:30px}.cards{gap:10px}#talents .card,.gear .card{grid-template-columns:1fr;justify-items:center;align-content:start;text-align:center;padding:10px 8px 12px}.card b{font-size:21px}.gear li:last-child{grid-column:span 2}
  #quests{margin-top:96px!important}
  body{font-size:17px}
- .cast{grid-template-columns:1fr 1fr;gap:28px 14px}.stage{height:150px}.spr{zoom:.78}
+ .cast,#kings{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}#kings .stage{height:150px}#kings .spr{zoom:.6}.stage{height:150px}.spr{zoom:.78}
  .cast b{font-size:23px}.how{padding-inline:8px}
  .pairs{grid-template-columns:minmax(0,1fr)}
  .shop{gap:12px}.shop .t{padding-top:40px}.shop .t h3{font-size:25px}.shop .spr{zoom:.56}.shop{margin-top:104px}.world{--wide:max(640px,100vw);--high:calc(var(--wide)*.99655);bottom:calc(10px - .38*var(--high))}.world::after{inset-block-start:69%}.you{grid-column:span 2}
@@ -213,9 +225,16 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  </div>
 </div></section>
 
+<section id="story" class="band dark"><div class="in">
+ <div class="t"><h2><span class="g" data-t="The last gnome in the camp">The last gnome in the camp</span></h2>
+ <p class="lead">Every night the forest takes one gnome from the camp. Tonight you are the only one left. You just want a warm bed and a door that locks, and far away shines Everlight, the town where the lanterns never go out.</p>
+ <p class="lead">The way there has ten chapters. Your browser remembers each one you reach, with your talents, equipment and coins, so you can stop and go on another day.</p></div>
+ <a class="play chart" href="/gnomerunner/"><img src="img/map.webp" loading="lazy" width="1600" height="900" alt="The map in the game, drawn in ink on old parchment: a road with ten numbered shields leads from the camp past a village, a wood, mountains and castles to the walled town of Everlight. The gnome stands at the fourth shield."></a>
+</div></section>
+
 <section id="lands" class="band dark">
  <div class="in row"><div><h2><span class="g" data-t="Eight lands, 99 levels">Eight lands, 99 levels</span></h2>
- <p class="lead">All in one run without a stop. The whole way takes about 75 minutes. You have three hearts.</p></div>
+ <p class="lead">The whole way takes about 75 minutes. You have three hearts.</p></div>
  <div class="ways"><button class="plain" id="hour" type="button" aria-pressed="false">Show them at night</button><button class="plain" id="prev" type="button" aria-label="Previous land">←</button><button class="plain" id="next" type="button" aria-label="Next land">→</button></div></div>
  <ul class="lands" id="strip" tabindex="0" aria-label="The eight lands"></ul>
 </section>
@@ -235,6 +254,12 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
  <ul class="cast" id="cast"></ul>
 </div></section>
 
+<section id="bosses" class="band dark"><div class="in">
+ <h2><span class="g" data-t="Ten who want to keep you">Ten who want to keep you</span></h2>
+ <p class="lead">At the end of each chapter the gates fall shut and the world stops turning. Get past the attacks until the boss is stuck, then jump on its head. Three times.</p>
+ <ul class="cast" id="kings"></ul>
+</div></section>
+
 <section id="shop" class="band dark"><div class="in">
  <h2><span class="g" data-t="Friends, for a price">Friends, for a price</span></h2>
  <p class="lead">Jump into the bell and the world stops for a moment. They only take coins you picked up on the way. There is no other money in this game.</p>
@@ -243,7 +268,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
 
 <section id="grow" class="band dark"><div class="in">
  <h2><span class="g" data-t="Stronger on the way">Stronger on the way</span></h2>
- <p class="lead">Every beaten enemy gives experience. At a new rank you pick one of three talents. All of it lasts for one run, so everybody starts equal.</p>
+ <p class="lead">Every beaten enemy gives experience. At a new rank you pick one of three talents, and each can grow twice more. What you have when you reach a new chapter is saved with it.</p>
  <ul class="cards" id="talents"></ul>
  <div class="dress"><div class="wearer" id="wearer"></div>
   <div><h3><span class="g" data-t="A chest in every dungeon">A chest in every dungeon</span></h3><p class="lead">One helmet, one pair of boots and one axe, that is all he can carry. Tap to try them on.</p><ul class="cards gear" id="gear"></ul></div></div>
@@ -289,7 +314,7 @@ $('traps').innerHTML=[['Duck','under the swinging blade and the falling gate'],[
 
 const FILES=[1,2,3,4,6,7,8,9]; // In the order in which the lands come. 5 was the first town, before the dungeons.
 $('strip').innerHTML=[
- ['Gnome camp','The wood by the fire, where every run begins.'],
+ ['Gnome camp','The wood by the fire, where the way begins.'],
  ['Poppy meadow','A windmill, flowers, and cows that charge.'],
  ['Frog swamp','Creeks to jump over. Something runs on all fours.'],
  ['Old cemetery','The ground is not as quiet as it looks.'],
@@ -305,7 +330,7 @@ $('hour').onclick=e=>{const on=$('lands').classList.toggle('night');strip.queryS
  e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Show them by day':'Show them at night'};
 
 /* Name, what they do, how to beat them, seconds for one round of the film. The sizes come from cast.json. */
-const SIZE={"pig":{"w":229,"h":171,"n":14,"units":[109,81],"frames":42},"beast":{"w":282,"h":258,"n":9,"units":[134,123],"frames":9},"cow":{"w":320,"h":251,"n":14,"units":[152,119],"frames":24},"bird":{"w":215,"h":240,"n":12,"units":[102,114],"frames":12},"troll":{"w":291,"h":300,"n":14,"units":[147,151],"frames":40},"skeleton":{"w":207,"h":245,"n":12,"units":[126,149],"frames":12},"drunkard":{"w":216,"h":218,"n":14,"units":[131,133],"frames":18},"peasant":{"w":203,"h":282,"n":13,"units":[124,172],"frames":13},"lancer":{"w":263,"h":205,"n":8,"units":[160,125],"frames":8},"shield":{"w":133,"h":238,"n":11,"units":[81,145],"frames":11},"necromancer":{"w":201,"h":300,"n":8,"units":[125,187],"frames":8},"ghoul":{"w":201,"h":154,"n":8,"units":[123,94],"frames":8},"zombie":{"w":196,"h":224,"n":14,"units":[120,136],"frames":16},"ogre":{"w":268,"h":300,"n":7,"units":[209,234],"frames":7},"woman":{"w":345,"h":229,"n":14,"units":[199,132],"frames":18},"dwarf":{"w":329,"h":300,"n":14,"units":[146,133],"frames":18},"gnome":{"w":222,"h":259,"n":14,"units":[106,123],"frames":51},"bat":{"w":318,"h":243,"n":9,"units":[194,148],"frames":9},"spider":{"w":213,"h":111,"n":10,"units":[130,68],"frames":10},"mimic":{"w":151,"h":158,"n":10,"units":[92,96],"frames":10},"jailer":{"w":258,"h":197,"n":13,"units":[157,120],"frames":13},"knight":{"w":182,"h":300,"n":14,"units":[90,148],"frames":14},"witch":{"w":281,"h":300,"n":14,"units":[121,129],"frames":14}};
+const SIZE={"pig":{"w":229,"h":171,"n":14,"units":[109,81],"frames":42},"beast":{"w":282,"h":258,"n":9,"units":[134,123],"frames":9},"cow":{"w":320,"h":251,"n":14,"units":[152,119],"frames":24},"bird":{"w":215,"h":240,"n":12,"units":[102,114],"frames":12},"troll":{"w":291,"h":300,"n":14,"units":[147,151],"frames":40},"skeleton":{"w":207,"h":245,"n":12,"units":[126,149],"frames":12},"drunkard":{"w":216,"h":218,"n":14,"units":[131,133],"frames":18},"peasant":{"w":203,"h":282,"n":13,"units":[124,172],"frames":13},"lancer":{"w":263,"h":205,"n":8,"units":[160,125],"frames":8},"shield":{"w":133,"h":238,"n":11,"units":[81,145],"frames":11},"necromancer":{"w":201,"h":300,"n":8,"units":[125,187],"frames":8},"ghoul":{"w":201,"h":154,"n":8,"units":[123,94],"frames":8},"zombie":{"w":196,"h":224,"n":14,"units":[120,136],"frames":16},"ogre":{"w":268,"h":300,"n":7,"units":[209,234],"frames":7},"woman":{"w":345,"h":229,"n":14,"units":[199,132],"frames":18},"dwarf":{"w":329,"h":300,"n":14,"units":[146,133],"frames":18},"gnome":{"w":222,"h":259,"n":14,"units":[106,123],"frames":51},"bat":{"w":318,"h":243,"n":9,"units":[194,148],"frames":9},"spider":{"w":213,"h":111,"n":10,"units":[130,68],"frames":10},"mimic":{"w":151,"h":158,"n":10,"units":[92,96],"frames":10},"jailer":{"w":258,"h":197,"n":13,"units":[157,120],"frames":13},"knight":{"w":182,"h":300,"n":14,"units":[90,148],"frames":14},"witch":{"w":281,"h":300,"n":14,"units":[121,129],"frames":14},"moleking":{"w":420,"h":296,"n":13,"units":[280,197],"frames":13},"mushroom":{"w":351,"h":300,"n":8,"units":[247,211],"frames":8},"headjailer":{"w":268,"h":300,"n":8,"units":[211,237],"frames":8},"boarking":{"w":325,"h":245,"n":8,"units":[217,163],"frames":8},"spiderqueen":{"w":371,"h":222,"n":14,"units":[247,148],"frames":14},"mudgiant":{"w":417,"h":299,"n":10,"units":[278,199],"frames":10},"blackknight":{"w":304,"h":300,"n":8,"units":[232,229],"frames":8},"dragon":{"w":467,"h":290,"n":14,"units":[311,193],"frames":14},"oldroot":{"w":452,"h":300,"n":10,"units":[321,213],"frames":10},"lastboss":{"w":279,"h":300,"n":8,"units":[219,235],"frames":8}};
 const FOES=[
  ['pig','Pig','Brings an axe.','Jump on it, or curl up and roll.',.75],
  ['beast','Balloon creature','Floats at head height and grins.','Duck.',1.1,'air'],
@@ -316,7 +341,7 @@ const FOES=[
  ['drunkard','Drunkard','Staggers forwards. And backwards.','Wait for the right moment, then jump on him.',1.4],
  ['peasant','Peasant','Flings a cabbage in a high arc.','Run under it, then jump on him.',.9],
  ['lancer','Knight on a hobby horse','Charges with a lance.','Jump over the lance, onto his back.',.6],
- ['shield','Knight with a shield','Holds it over his head. Jumps bounce off.','Curl up, or throw an axe.',.9],
+ ['shield','Knight with a shield','Holds it over his head. Jumps bounce off.','Curl up and roll past him.',.9],
  ['necromancer','Necromancer','Calls the dead out of the ground.','Get past them, then jump on him.',1.3],
  ['ghoul','Ghoul','Runs on all fours and leaps at your head.','Duck under it.',.55],
  ['zombie','Zombie','Climbs out, slow, arms first.','Jump on him.',1.5],
@@ -329,21 +354,35 @@ const spr=(k,t,z)=>{const s=SIZE[k];return `<span class="spr" style="--w:${s.w};
 /* Everybody keeps a share of the true size, but the small ones are drawn a little larger. */
 const size=s=>(Math.min(182,50+s.units[1]*.62,235*s.h/s.w)/s.h).toFixed(3);
 $('cast').innerHTML=FOES.map(([k,n,does,beat,t,air])=>`<li><button type="button" id="foe-${k}" class="${air||''}" aria-expanded="false"><span class="stage">${spr(k,t,size)}</span><b>${g(n)}</b><span>${does}</span><span class="how"><i class="q">How to beat it?</i><i class="a">${beat}</i></span></button></li>`).join('')+`<li class="you"><a class="play go" href="/gnomerunner/"><span class="stage">${spr('gnome',.6,size)}</span><b>${g('And this is you')}</b><span>Three hearts and a bad mood.</span><span class="how">Run!</span></a></li>`;
-$('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);b.classList.toggle('go',on)};
-$('cast').onpointerover=e=>{if(e.pointerType==='mouse')e.target.closest('button')?.classList.add('go')};
-$('cast').onpointerout=e=>{const b=e.target.closest('button');if(b&&!b.contains(e.relatedTarget)&&b.getAttribute('aria-expanded')!=='true')b.classList.remove('go')};
+/* The bosses. What they say and how to get past them is as in the game. The pictures come from tools/boss_cast.py. */
+const KINGS=[
+ ['moleking','The mole king','Nobody leaves my forest!','Keep away from the mound.',1.5],
+ ['mushroom','The mushroom giant','Sit down. Take root.','Jump over the wave when he lands.',.9],
+ ['headjailer','The head jailer','Name? Papers? Cell nine.','Duck under the keys, and out from under the weights.',1],
+ ['boarking','The boar king','Whoever catches the gnome eats first!','Jump over him when he charges.',.6],
+ ['spiderqueen','The spider queen','Stay for dinner.','Keep out of her webs. One day she gets caught herself.',1.5],
+ ['mudgiant','The mud giant','I keep what sinks.','Wait on a stone until he has dried out.',1.3],
+ ['blackknight','The black knight','I ran for that town too, once.','Let his own great blade hit him.',1.1],
+ ['dragon','The dragon','You woke me up.','Hide behind the chest until he is out of breath.',1.7],
+ ['oldroot','Old Root','Ninety-nine came by. You are the last.','Step into the gaps until he has knotted his roots.',1.3],
+ ['lastboss','The necromancer','Ninety-nine. You make a hundred.','Hold out until his staff goes dark.',1.2]];
+const tall=s=>(s.units[1]*.94/s.h).toFixed(3);
+$('kings').innerHTML=KINGS.map(([k,n,says,beat,t],i)=>`<li><button type="button" id="boss-${k}" aria-expanded="false"><span class="stage">${spr(k,t,tall)}</span><b>${g(n)}</b><span>“${says}”</span><span class="how"><i class="q">Chapter ${i+1}: how?</i><i class="a">${beat}</i></span></button></li>`).join('');
+for(const list of ['cast','kings'])$(list).onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);b.classList.toggle('go',on)};
+$('cast').onpointerover=$('kings').onpointerover=e=>{if(e.pointerType==='mouse')e.target.closest('button')?.classList.add('go')};
+$('cast').onpointerout=$('kings').onpointerout=e=>{const b=e.target.closest('button');if(b&&!b.contains(e.relatedTarget)&&b.getAttribute('aria-expanded')!=='true')b.classList.remove('go')};
 
 /* People by the path, in front of a picture of the land: img/<land>-wide and -tall. */
 const people=(box,land,list)=>box.innerHTML=`<div class="world"><picture><source media="(max-width:640px)" type="image/avif" srcset="img/${land}-tall.avif"><source media="(max-width:640px)" srcset="img/${land}-tall.webp"><source type="image/avif" srcset="img/${land}-wide.avif"><img src="img/${land}-wide.webp" alt="" loading="lazy"></picture></div>`+
  list.map(([k,n,t,s])=>`<div class="friend"><div class="t"><h3>${g(n)}</h3><p>${t}</p></div>${spr(k,s,s=>(s.units[1]*1.62/s.h).toFixed(3))}</div>`).join('');
-people($('friends'),'street',[['woman','The market woman','Sells hearts, and nothing else.',1.5],['dwarf','The dwarf','Sells axes. Good for birds, stones and shields.',1.5]]);
+people($('friends'),'street',[['woman','The market woman','Sells hearts, and nothing else.',1.5],['dwarf','The dwarf','Sells axes. Good for birds and stones.',1.5]]);
 people($('quests'),'wood',[['knight','The old knight','Wants enemies beaten. Pays coins.',1.8],['witch','The witch','Wants coins, or no life lost. Pays experience, coins or equipment.',1.8]]);
 
 /* Talents and equipment. The number is the place of the icon in img/growth.webp; both come from tools/growth.py. */
 const card=(i,n,t)=>`<span class="icon" style="--i:${i}"></span><span><b>${g(n)}</b>${t}</span>`;
 $('talents').innerHTML=[['Second jump','Jump once more in the air.'],['Long breath','Stay curled up much longer.'],['Big heart','A fourth life, right now.'],['Strong arm','Axes fly on through one enemy.'],['Deep pockets','Carry five axes, not three.'],['Thick beard','A hit takes no more coins.'],['Coin magnet','Coins close by fly to you.'],['Haggler','Pay a quarter less in shops.']]
  .map(([n,t],i)=>`<li class="card">${card(i,n,t)}</li>`).join('');
-const GEAR=[['steel_helmet','helmet','Steel helmet','Takes one hit, then breaks.'],['jester_helmet','helmet','Jester helmet','Each beaten enemy pays a coin.'],['spring_boots','boots','Spring boots','Jump a good deal higher.'],['frog_boots','boots','Frog boots','Hop out of rivers and pits unhurt.'],['homing_axe','axe','Homing axe','Every axe you throw comes back.']];
+const GEAR=[['steel_helmet','helmet','Steel helmet','Takes one hit, then breaks.'],['jester_helmet','helmet','Jester helmet','Each beaten enemy pays a coin.'],['spring_boots','boots','Spring boots','Jump a good deal higher.'],['frog_boots','boots','Frog boots','Hop out of rivers and pits unhurt.'],['homing_axe','axe','Homing axe','Comes back when you throw it, then rests.']];
 $('gear').innerHTML=GEAR.map(([k,,n,t],i)=>`<li><button type="button" class="card" id="gear-${k}" aria-pressed="false">${card(i+8,n,t)}</button></li>`).join('');
 /* His coloured helmets and boots are strips of their own that lie on top of his and keep step with him. */
 const big=s=>(s.units[1]*1.75/s.h).toFixed(3);
@@ -383,7 +422,7 @@ const seen=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:on}
  if(films.includes(t)){if(on&&!held.has(t))play(t,filmFile(t,'mp4'));else t.pause()}
  else if(t===camp){if(on)play(camp,campFilm());else camp.pause()}
  else t.classList.toggle('go',on&&!calm)}),{threshold:.4});
-[...films,strip,$('best'),$('grow'),...document.querySelectorAll('.spr[data-src],#paper img')].forEach(t=>loadNear.observe(t));
+[...films,strip,$('best'),$('grow'),...document.querySelectorAll('.spr[data-src],#paper img,#story img')].forEach(t=>loadNear.observe(t));
 addEventListener('load',()=>{
  films.forEach(f=>seen.observe(f));
  if(!calm&&!navigator.connection?.saveData)seen.observe(camp)});
@@ -407,7 +446,7 @@ addEventListener('resize',makeRoom);
 /* What people use. alachTrack sends nothing until the visitor allows analytics. */
 const track=(name,more)=>window.alachTrack?.(name,more);
 document.addEventListener('click',e=>{const a=e.target.closest('a.play');if(a)track('play_click',{place:a.closest('#bar')?'phone_bar':a.closest('section').id})},true);
-$('cast').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.getAttribute('aria-expanded')==='true')track('open_enemy',{enemy:b.id.slice(4)})});
+for(const list of ['cast','kings'])$(list).addEventListener('click',e=>{const b=e.target.closest('button');if(b?.getAttribute('aria-expanded')==='true')track('open_enemy',{enemy:b.id.split('-')[1]})});
 $('gear').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.getAttribute('aria-pressed')==='true')track('try_gear',{gear:b.id.slice(5)})});
 $('hour').addEventListener('click',e=>track('lands_hour',{hour:e.target.getAttribute('aria-pressed')==='true'?'night':'day'}));
 
