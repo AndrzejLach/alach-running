@@ -245,7 +245,7 @@ if (window.AudioWorklet) {
   </div>
 </div>
 <script>
-const PACK_FILES = {"1": "game-1.bin?v=ce9f9ba13e", "2": "game-2.bin?v=5e0942d8ad", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=71a5b2f6d8", "5": "game-5.bin?v=23ae13ae34", "6": "game-6.bin?v=a7a12b4777"};
+const PACK_FILES = {"1": "game-1.bin?v=8f620fb39c", "2": "game-2.bin?v=5e0942d8ad", "3": "game-3.bin?v=bea29af10f", "4": "game-4.bin?v=71a5b2f6d8", "5": "game-5.bin?v=23ae13ae34", "6": "game-6.bin?v=a7a12b4777"};
 /** Fetches a packed file and unpacks it on the way. tools/build_site.py makes them. */
 async function unpacked(file, type) {
   if (!window.DecompressionStream) throw Object.assign(new Error('This browser is too old for the game.'), { final: true });
@@ -391,7 +391,7 @@ const bytes = (text) => {
  * while the player is there already. tools/build_web.sh stores them as text in these, because some hosts block .pck files.
  */
 const PACKS = 6; // As in tools/split_art.py.
-const PACK_BYTES = [0, 20346856, 6624224, 6776784, 11298620, 15322728, 12566000, ];
+const PACK_BYTES = [0, 20346792, 6624224, 6776784, 11298620, 15322728, 12566000, ];
 const GAME_DATA = []; // They fill it if they run as scripts.
 const packFile = (number) => `game-data-${number}.js`;
 
@@ -522,7 +522,7 @@ async function main() {
   if (typeof Engine === 'undefined') throw new Error('The engine did not load.');
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) throw new Error(missing.join(' '));
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20346856,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20346792,"index.wasm":18164067},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const sizes = Object.entries(config.fileSizes);
   const size = (end) => (sizes.find(([name]) => name.endsWith(end)) || [0, 1])[1];
   // Everything that the first steps need comes before the sign: for somebody new a little, and for who goes on from a later chapter
